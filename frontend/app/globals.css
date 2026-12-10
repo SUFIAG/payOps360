@@ -187,3 +187,35 @@ body {
 .prose-ai table { width: 100%; border-collapse: collapse; margin: 0.5rem 0; font-size: 0.8rem; }
 .prose-ai th, .prose-ai td { border-bottom: 1px solid var(--border); padding: 0.3rem 0.4rem; text-align: left; }
 .prose-ai th { color: var(--muted); font-weight: 500; }
+
+/* ------------------------------------------------------------------ Arabic and RTL */
+/* Arabic text uses IBM Plex Sans Arabic; Latin fragments (references, codes) fall back to Inter. */
+:root[lang="ar"] {
+  --font-sans: var(--font-arabic), var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-arabic), var(--font-heading), ui-sans-serif, sans-serif;
+}
+/* Letter spacing and forced capitals break Arabic shaping. */
+:root[lang="ar"] .uppercase { text-transform: none; }
+:root[lang="ar"] [class*="tracking-"] { letter-spacing: 0; }
+/* Identifiers, amounts and codes stay left-to-right inside right-to-left text. */
+.ltr-nums, code, kbd, .font-mono { unicode-bidi: plaintext; }
+
+/* ------------------------------------------------------------------ accessibility */
+.skip-link {
+  position: fixed;
+  inset-inline-start: 1rem;
+  top: -4rem;
+  z-index: 100;
+  border-radius: 0.5rem;
+  background: var(--fg);
+  color: var(--bg);
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: top 0.15s ease;
+}
+.skip-link:focus { top: 1rem; outline: 2px solid var(--jade-400); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

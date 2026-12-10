@@ -1,0 +1,109 @@
+{
+  "title": "Account security",
+  "signedInAs": "Signed in as {email}",
+  "subtitle": "Manage your password, MFA and sessions",
+  "required": {
+    "title": "Password change required",
+    "body": "Your password was issued by an administrator or has expired. Set a new password to continue using PayOps360."
+  },
+  "code": {
+    "label": "6-digit code",
+    "authenticator": "Authenticator code",
+    "placeholder": "123456",
+    "hint": "Enter the 6 digits shown in your authenticator app."
+  },
+  "password": {
+    "title": "Change password",
+    "subtitle": "Use a long, unique passphrase",
+    "current": "Current password",
+    "new": "New password",
+    "confirm": "Confirm new password",
+    "requirements": "Password requirements",
+    "met": "(met)",
+    "notMet": "(not met)",
+    "rules": {
+      "length": "At least 12 characters",
+      "upper": "An uppercase letter",
+      "lower": "A lowercase letter",
+      "digit": "A digit",
+      "special": "A special character",
+      "match": "Passwords match"
+    },
+    "updated": "Password updated.",
+    "submit": "Update password"
+  },
+  "recovery": {
+    "warning": "Save these recovery codes now. Each works once and they will not be shown again.",
+    "listLabel": "Recovery codes",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copiedToast": "Recovery codes copied",
+    "download": "Download .txt",
+    "fileHeader": "PayOps360 recovery codes",
+    "fileGenerated": "Generated {date}",
+    "saved": "I have saved these recovery codes somewhere safe",
+    "done": "Done"
+  },
+  "mfa": {
+    "title": "Two-factor authentication",
+    "subtitle": "Time-based one-time passwords (TOTP)",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "intro": "Protect your account with a second factor. Even if your password leaks, attackers cannot sign in without your device.",
+    "enable": "Enable authenticator",
+    "steps": {
+      "scan": "Scan the QR code with an authenticator app (Google Authenticator, 1Password, Authy…).",
+      "manual": "Or enter the setup key manually.",
+      "confirm": "Enter the 6-digit code the app shows to confirm."
+    },
+    "qrTitle": "Authenticator QR code",
+    "setupKey": "Setup key",
+    "copySetupKey": "Copy setup key",
+    "setupKeyCopied": "Setup key copied",
+    "verify": "Verify & enable",
+    "cancel": "Cancel",
+    "enabledToast": "Two-factor authentication is on",
+    "regenerate": {
+      "title": "Regenerate recovery codes",
+      "hint": "Invalidates all previous recovery codes.",
+      "submit": "Regenerate",
+      "confirmTitle": "Regenerate recovery codes?",
+      "confirmBody": "All of your current recovery codes stop working immediately.",
+      "toast": "New recovery codes generated"
+    },
+    "disable": {
+      "title": "Disable MFA",
+      "hint": "Not recommended. Your organisation may require MFA.",
+      "password": "Password",
+      "submit": "Disable MFA",
+      "confirmTitle": "Disable two-factor authentication?",
+      "confirmBody": "Your account will be protected by your password only.",
+      "toast": "Two-factor authentication is off"
+    },
+    "emailCode": "Code from your e-mail",
+    "emailCodeHint": "We e-mailed you a code to confirm it's you.",
+    "startPassword": "Current password",
+    "startPasswordHint": "Confirm your password to link an authenticator. Single sign-on users can leave this empty; we'll e-mail a code instead."
+  },
+  "sessions": {
+    "title": "Active sessions",
+    "subtitle": "Devices currently signed in to your account",
+    "empty": "No active sessions",
+    "thisDevice": "This device",
+    "unknownIp": "unknown IP",
+    "signedIn": "Signed in {date}",
+    "lastActive": "Last active {time}",
+    "revoke": "Revoke",
+    "revokeLabel": "Revoke session {device}",
+    "confirmTitle": "Revoke this session?",
+    "confirmBody": "{device} will be signed out immediately.",
+    "revoked": "Session revoked",
+    "listLabel": "Signed-in devices",
+    "agent": {
+      "unknown": "Unknown device",
+      "apiClient": "API client",
+      "browser": "Browser",
+      "on": "{browser} on {os}"
+    }
+  }
+}

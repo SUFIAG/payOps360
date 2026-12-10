@@ -1,0 +1,84 @@
+{
+  "title": "Provider connectors",
+  "subtitle": "Native Stripe, Checkout.com and Tap Payments (mada, KNET, Benefit, Apple Pay, STC Pay) connections: signed webhooks in, payment status kept in sync.",
+  "add": "Add connection",
+  "restricted": {
+    "title": "Connector management is restricted",
+    "hint": "Ask an administrator for the connector management permission."
+  },
+  "empty": {
+    "title": "No connections yet",
+    "hint": "Connect a Stripe, Checkout.com or Tap Payments account to receive its webhooks."
+  },
+  "columns": {
+    "provider": "Provider",
+    "status": "Status",
+    "webhook": "Webhook path",
+    "events24h": "Events (24 h)",
+    "lastEvent": "Last event",
+    "actions": "Actions"
+  },
+  "types": { "STRIPE": "Stripe", "CHECKOUT": "Checkout.com", "TAP": "Tap Payments (GCC)" },
+  "environments": { "SANDBOX": "Sandbox", "LIVE": "Live" },
+  "eventStatus": { "PROCESSED": "processed", "IGNORED": "ignored", "FAILED": "failed", "DUPLICATE": "duplicate" },
+  "active": "Active",
+  "inactive": "Inactive",
+  "apiKeyStored": "API key stored",
+  "apiKeyNone": "No API key",
+  "settlesOnCapture": "Settles on capture",
+  "never": "Never",
+  "noEvents": "None",
+  "copied": "Webhook path copied",
+  "copyWebhook": "Copy webhook path",
+  "webhookNote": "Register this console's address followed by the path in the provider dashboard (for example https://payops.example.com/api/v1/webhooks/…). The console forwards webhooks to the API.",
+  "eventsFor": "Recent events for {provider}",
+  "editFor": "Edit {provider} connection",
+  "deactivateFor": "Deactivate {provider} connection",
+  "created": "{provider} connection created",
+  "updated": "{provider} connection updated",
+  "deactivated": "{provider} connection deactivated",
+  "confirmDeactivate": {
+    "title": "Deactivate the {provider} connection?",
+    "body": "Webhooks from this account will be rejected until the connection is activated again.",
+    "action": "Deactivate"
+  },
+  "create": {
+    "title": "Add a provider connection",
+    "description": "Secrets are encrypted at rest and never shown again."
+  },
+  "edit": {
+    "title": "Edit {provider} connection",
+    "description": "Leave a secret blank to keep the stored value."
+  },
+  "fields": {
+    "provider": "Provider",
+    "providerPlaceholder": "Choose a provider",
+    "connectorType": "Connector",
+    "environment": "Environment",
+    "webhookSecret": "Webhook signing secret",
+    "webhookSecretHint": "From the provider's webhook settings; at least {min} characters. For Tap, enter the account's secret API key (sk_…): Tap signs webhooks with it.",
+    "apiKey": "API secret key (optional)",
+    "apiKeyHint": "Needed only to issue refunds through the provider.",
+    "rotateSecret": "New webhook signing secret",
+    "rotateApiKey": "New API secret key",
+    "keepCurrent": "Leave blank to keep the current value",
+    "removeApiKey": "Remove API key",
+    "keepApiKey": "Keep API key",
+    "removeApiKeyNote": "The stored API key will be deleted when you save.",
+    "active": "Active",
+    "activeHint": "Inactive connections reject incoming webhooks.",
+    "settleOnCapture": "Settle on capture",
+    "settleOnCaptureHint": "Mark payments as settled when the provider reports a capture, instead of waiting for a payout or settlement event."
+  },
+  "events": {
+    "title": "Recent webhook events",
+    "empty": "No events received yet.",
+    "close": "Close"
+  },
+  "errors": {
+    "CONNECTION_EXISTS": "This provider already has a connection of that type.",
+    "INVALID_WEBHOOK_SECRET": "The webhook signing secret must be 16 to 500 characters.",
+    "INVALID_API_KEY": "The API key must be at most 500 characters.",
+    "INVALID_CONNECTOR": "Choose Stripe or Checkout.com as the connector."
+  }
+}

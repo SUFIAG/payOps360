@@ -18,4 +18,8 @@ interface PaymentJpaRepository extends JpaRepository<PaymentEntity, Long>, JpaSp
 
     @Query("select p from PaymentEntity p where p.status = :status and p.stuck = false and p.statusChangedAt < :before order by p.statusChangedAt")
     List<PaymentEntity> findStuckCandidates(@Param("status") String status, @Param("before") Instant before, Pageable pageable);
+
+    long countByOrganizationIdAndCreatedAtGreaterThanEqualAndCreatedAtLessThan(Long organizationId,
+                                                                             java.time.Instant from,
+                                                                             java.time.Instant to);
 }

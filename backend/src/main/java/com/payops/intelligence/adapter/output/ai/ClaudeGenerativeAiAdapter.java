@@ -15,6 +15,7 @@ import com.anthropic.models.messages.TextBlockParam;
 import com.anthropic.models.messages.Tool;
 import com.anthropic.models.messages.ToolResultBlockParam;
 import com.anthropic.models.messages.ToolUseBlock;
+// The Anthropic SDK is built on Jackson 2, so its JsonValue.convert takes a Jackson 2 TypeReference.
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.payops.intelligence.application.port.output.GenerativeAiPort;
 import lombok.extern.slf4j.Slf4j;

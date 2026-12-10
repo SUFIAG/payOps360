@@ -22,4 +22,7 @@ public interface ActionTokenRepository {
     int invalidateOutstanding(long userId, TokenPurpose purpose, Instant now);
 
     Optional<Instant> lastIssuedAt(long userId, TokenPurpose purpose);
+
+    /** When the user last redeemed a token of any of these purposes. */
+    Optional<Instant> lastConsumedAt(long userId, java.util.Collection<TokenPurpose> purposes);
 }

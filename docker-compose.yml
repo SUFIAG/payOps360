@@ -1,0 +1,63 @@
+# Full local stack: PostgreSQL + API + web console, built from this repository.
+#
+#   PAYOPS_ADMIN_PASSWORD='<choose one>' docker compose up --build
+#   open http://localhost:3417  (admin@payops360.io / your PAYOPS_ADMIN_PASSWORD)
+#
+# Runs the dev profile (demo tenant, simulator, dev keys). Never use this file for a
+# deployment: staging and production run on AWS (see infra/ and docs/DEPLOYMENT.md).
+name: payops360
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: payops360
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d payops360"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [payops]
+
+  backend:
+    build: ./backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      DB_URL: jdbc:postgresql://postgres:5432/payops360
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      PAYOPS_ADMIN_PASSWORD: ${PAYOPS_ADMIN_PASSWORD:?Set PAYOPS_ADMIN_PASSWORD}
+      ALLOWED_ORIGINS: http://localhost:3417
+      APP_BASE_URL: http://localhost:3417
+      # The web console proxies API calls; trust its X-Forwarded-For (compose network only).
+      TRUSTED_PROXIES: '172\.28\.\d+\.\d+'
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    ports:
+      - "8417:8417"
+    networks: [payops]
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        BACKEND_URL: http://backend:8417
+    depends_on: [backend]
+    ports:
+      - "3417:3417"
+    networks: [payops]
+
+volumes:
+  pgdata:
+
+networks:
+  payops:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16

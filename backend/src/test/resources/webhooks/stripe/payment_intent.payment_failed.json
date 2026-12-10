@@ -1,0 +1,26 @@
+{
+  "id": "evt_3QaT9aJ2eZvKYlo20QwErTyU",
+  "object": "event",
+  "api_version": "2024-06-20",
+  "created": 1765101900,
+  "livemode": false,
+  "type": "payment_intent.payment_failed",
+  "data": {
+    "object": {
+      "id": "pi_3QaT9aJ2eZvKYlo20gH7jK1L",
+      "object": "payment_intent",
+      "amount": 4999,
+      "amount_received": 0,
+      "currency": "usd",
+      "customer": null,
+      "last_payment_error": {
+        "type": "card_error",
+        "code": "card_declined",
+        "decline_code": "insufficient_funds",
+        "message": "Your card has insufficient funds."
+      },
+      "metadata": {},
+      "status": "requires_payment_method"
+    }
+  }
+}

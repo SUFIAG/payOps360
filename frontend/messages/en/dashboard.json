@@ -1,0 +1,129 @@
+{
+  "greeting": {
+    "morning": "Good morning, {name}",
+    "afternoon": "Good afternoon, {name}",
+    "evening": "Good evening, {name}"
+  },
+  "subtitle": "Your payment operations at a glance — monitored continuously by PayOps AI.",
+  "windows": { "PT1H": "1H", "PT24H": "24H", "P7D": "7D" },
+  "askAi": "Ask AI",
+  "openCopilot": "Open AI copilot",
+  "kpis": {
+    "volume": "Volume",
+    "transactions": "Transactions",
+    "successRate": "Success rate",
+    "p95Latency": "p95 latency",
+    "revenueAtRisk": "Revenue at risk",
+    "highRisk": "High-risk payments",
+    "stuck": "Stuck payments",
+    "customers": "Customers"
+  },
+  "kpi": {
+    "vsPrev": "vs prev.",
+    "noPrior": "No prior period",
+    "increase": "Up {value}",
+    "decrease": "Down {value}",
+    "trendLabel": "{metric} trend over the selected window"
+  },
+  "units": { "ms": "{value} ms" },
+  "health": {
+    "label": "Ops health",
+    "scoreLabel": "Operations health score {score} out of 100",
+    "status": { "OPTIMAL": "Optimal", "WATCH": "Watch", "DEGRADED": "Degraded", "CRITICAL": "Critical" },
+    "anomalies": "{count, plural, one {<b>#</b> anomaly} other {<b>#</b> anomalies}}",
+    "actions": "{count, plural, one {<b>#</b> AI action} other {<b>#</b> AI actions}}",
+    "updated": "updated {time}"
+  },
+  "traffic": {
+    "title": "Traffic, success rate & AI forecast",
+    "subtitleForecast": "Next 12 hours forecast with 80% confidence band",
+    "subtitle": "Volume and authorisation success",
+    "chartLabel": "Payments per interval and success rate for the selected window, with the AI volume forecast",
+    "axisPayments": "payments",
+    "series": {
+      "payments": "Payments",
+      "successRate": "Success rate",
+      "forecast": "AI forecast",
+      "bandLow": "Forecast lower bound",
+      "band": "Forecast confidence band"
+    }
+  },
+  "feed": {
+    "title": "Live transaction stream",
+    "subtitle": "Real-time via secure event stream",
+    "live": "LIVE",
+    "waiting": "Waiting for payments…",
+    "waitingHint": "New payments appear here the moment they are ingested."
+  },
+  "providers": {
+    "title": "Provider health matrix",
+    "subtitle": "15-minute rolling window vs contracted SLA",
+    "all": "All providers",
+    "success": "Success",
+    "p95": "p95",
+    "volume": "Volume",
+    "belowSla": "Below SLA"
+  },
+  "insights": {
+    "title": "AI insights & next best actions",
+    "subtitle": "Anomaly detection + prescriptive recommendations",
+    "emptyTitle": "No anomalies detected",
+    "emptyHint": "The AI is continuously scanning provider failure rates, latency and volume.",
+    "priority": "P{priority}",
+    "priorityLabel": "Priority {priority}",
+    "anomalyTypes": {
+      "PROVIDER_DOWN": "Provider down",
+      "FAILURE_RATE_SPIKE": "Failure rate spike",
+      "LATENCY_SPIKE": "Latency spike",
+      "VOLUME_DROP": "Volume drop",
+      "VOLUME_SURGE": "Volume surge"
+    },
+    "categories": {
+      "CAPACITY": "Capacity",
+      "COST": "Cost",
+      "OPERATIONS": "Operations",
+      "RISK": "Risk",
+      "ROUTING": "Routing"
+    }
+  },
+  "routing": {
+    "title": "Smart routing leaderboard",
+    "subtitle": "AI ranking: success · latency · cost",
+    "scoreLabel": "Score {score} out of 100"
+  },
+  "failures": {
+    "title": "Failure drivers",
+    "subtitle": "Top decline and error codes",
+    "chartLabel": "Share of failed payments by failure reason for the selected window"
+  },
+  "corridors": {
+    "title": "Top corridors",
+    "subtitle": "Destination volume ({currency}, indicative FX)"
+  },
+  "notifications": {
+    "incidentTitle": "Incident {reference}"
+  },
+  "palette": {
+    "title": "Command palette",
+    "description": "Navigate, search payments or ask the AI copilot",
+    "placeholder": "Type a page, a PAY- reference, or a question…",
+    "inputLabel": "Search pages, payments or ask a question",
+    "openPayment": "Open payment {reference}",
+    "searchPayments": "Search payments: “{query}”",
+    "askCopilot": "Ask Copilot: “{query}”",
+    "hints": { "payment": "Payment", "goTo": "Go to", "aiSearch": "AI search", "ai": "AI" },
+    "pages": {
+      "dashboard": "Command Center",
+      "payments": "Payments",
+      "providers": "Providers",
+      "alerts": "Alerts",
+      "incidents": "Incidents",
+      "reconciliation": "Reconciliation",
+      "analytics": "Analytics",
+      "copilot": "AI Copilot",
+      "users": "Users & Roles",
+      "audit": "Audit Trail",
+      "security": "Security settings"
+    }
+  }
+}

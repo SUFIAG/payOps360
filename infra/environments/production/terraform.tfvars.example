@@ -1,0 +1,7 @@
+# Copy to terraform.tfvars (git-ignored) and fill in.
+certificate_arn = "arn:aws:acm:me-central-1:123456789012:certificate/00000000-0000-0000-0000-000000000000"
+backend_image   = "123456789012.dkr.ecr.me-central-1.amazonaws.com/payops360/backend:<git-sha>"
+frontend_image  = "123456789012.dkr.ecr.me-central-1.amazonaws.com/payops360/frontend:<git-sha>"
+# domain_name   = "app.payops360.example"
+# smtp_host     = "email-smtp.me-central-1.amazonaws.com"
+# alarm_email   = "ops@example.com"

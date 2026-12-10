@@ -41,6 +41,44 @@ public class OneTimeTokens {
         return raw;
     }
 
+    private static final char[] CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789".toCharArray();
+
+    /** Issues a short code (XXXX-XXXX, about 40 bits) for the user to type; same storage and single use as links. */
+    public String issueCode(long userId, TokenPurpose purpose) {
+        Instant now = clock.instant();
+        repository.invalidateOutstanding(userId, purpose, now);
+        StringBuilder code = new StringBuilder(9);
+        for (int i = 0; i < 8; i++) {
+            if (i == 4) {
+                code.append('-');
+            }
+            code.append(CODE_ALPHABET[RANDOM.nextInt(CODE_ALPHABET.length)]);
+        }
+        String raw = code.toString();
+        repository.save(ActionToken.issue(userId, purpose, normalizeCode(raw), now));
+        return raw;
+    }
+
+    /** Resolves a typed code for one user; anything else is rejected like an unknown token. */
+    public ActionToken resolveCode(long userId, String typed, TokenPurpose purpose) {
+        if (typed == null || typed.isBlank() || typed.length() > 20) {
+            throw new InvalidTokenException();
+        }
+        ActionToken token = resolve(normalizeCode(typed), purpose);
+        if (token.userId() != userId) {
+            throw new InvalidTokenException();
+        }
+        return token;
+    }
+
+    public java.util.Optional<Instant> lastConsumedAt(long userId, java.util.Collection<TokenPurpose> purposes) {
+        return repository.lastConsumedAt(userId, purposes);
+    }
+
+    private static String normalizeCode(String code) {
+        return code.replace("-", "").replace(" ", "").trim().toUpperCase(java.util.Locale.ROOT);
+    }
+
     /** Looks a token up without using it. Unknown, expired, used or wrong-purpose tokens are rejected alike. */
     public ActionToken resolve(String rawToken, TokenPurpose purpose) {
         if (rawToken == null || rawToken.isBlank() || rawToken.length() > MAX_TOKEN_LENGTH) {

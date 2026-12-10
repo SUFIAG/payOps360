@@ -1,0 +1,24 @@
+{
+  "title": "Language & Region",
+  "subtitle": "How dates, times, numbers and money appear in the console.",
+  "languages": { "en": "English", "ar": "Arabic" },
+  "calendars": { "GREGORIAN": "Gregorian", "HIJRI": "Hijri (Umm al-Qura)" },
+  "personal": {
+    "title": "Your preferences",
+    "subtitle": "Only affects your own account.",
+    "language": "Language",
+    "followOrganization": "Organisation default ({language})",
+    "calendar": "Calendar",
+    "utcNote": "Data is stored in UTC. Dates are shown in your organisation's time zone."
+  },
+  "organization": {
+    "title": "Organisation defaults",
+    "subtitle": "Apply to everyone in your organisation.",
+    "readOnly": "Only administrators can change these settings.",
+    "currency": "Base currency",
+    "currencyHint": "Dashboards show totals in this currency (indicative rates).",
+    "timeZone": "Time zone",
+    "defaultLanguage": "Default language",
+    "save": "Save organisation defaults"
+  }
+}

@@ -41,8 +41,21 @@ class SessionIssuer {
     private final Clock clock;
 
     AuthOutcome.Authenticated issue(User user, RequestContext context, List<String> recoveryCodes, String factor) {
+        return issue(user, context, recoveryCodes, factor, true);
+    }
+
+    /**
+     * Session for a sign-in through the organisation's identity provider. Password age is not
+     * checked: the password played no part in this sign-in.
+     */
+    AuthOutcome.Authenticated issueFederated(User user, RequestContext context, String factor) {
+        return issue(user, context, List.of(), factor, false);
+    }
+
+    private AuthOutcome.Authenticated issue(User user, RequestContext context, List<String> recoveryCodes,
+                                            String factor, boolean passwordUsed) {
         Instant now = clock.instant();
-        user.registerSuccessfulLogin(context.ipAddress(), now, settings.passwordMaxAge());
+        user.registerSuccessfulLogin(context.ipAddress(), now, passwordUsed ? settings.passwordMaxAge() : null);
         User saved = users.save(user);
 
         String refreshToken = tokens.newRefreshToken();

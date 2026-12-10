@@ -2,6 +2,8 @@ package com.payops.identity.adapter.output.security;
 
 import com.payops.identity.adapter.config.SecurityProperties;
 import com.payops.identity.application.port.output.SecretCipher;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.Cipher;
@@ -24,14 +26,19 @@ class AesGcmSecretCipher implements SecretCipher {
     private static final String VERSION = "v1:";
     private static final int NONCE_BYTES = 12;
     private static final int TAG_BITS = 128;
+    /** Base64 of "dev-only-": every key published in application-dev.yml starts with it. */
+    private static final String DEV_KEY_MARKER = "ZGV2LW9ubHkt";
 
     private final SecretKeySpec key;
     private final SecureRandom random = new SecureRandom();
 
-    AesGcmSecretCipher(SecurityProperties properties) {
+    AesGcmSecretCipher(SecurityProperties properties, Environment environment) {
         String encoded = properties.dataEncryptionKey();
         if (encoded == null || encoded.isBlank()) {
             throw new IllegalStateException("payops.security.data-encryption-key (DATA_ENCRYPTION_KEY) must be set");
+        }
+        if (encoded.startsWith(DEV_KEY_MARKER) && !environment.acceptsProfiles(Profiles.of("dev", "test"))) {
+            throw new IllegalStateException("The development data-encryption key must not be used outside the dev profile");
         }
         byte[] raw = Base64.getDecoder().decode(encoded);
         if (raw.length != 32) {

@@ -1,10 +1,13 @@
 package com.payops.identity.adapter.input.web;
 
 import com.payops.identity.adapter.config.SecurityProperties;
+import com.payops.identity.adapter.config.SsoProperties;
 import com.payops.identity.application.port.input.AuthOutcome;
 import com.payops.identity.application.port.input.AuthenticationUseCase;
 import com.payops.identity.application.port.input.InvitationUseCase;
 import com.payops.identity.application.port.input.MfaEnrollment;
+import com.payops.identity.application.port.input.SamlLoginUseCase;
+import com.payops.identity.application.port.input.SsoLoginUseCase;
 import com.payops.identity.application.port.input.UserView;
 import com.payops.shared.adapter.web.ApiResponse;
 import com.payops.shared.adapter.web.ClientInfo;
@@ -19,12 +22,17 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.ResponseCookie;
 import org.springframework.web.bind.annotation.CookieValue;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.Duration;
@@ -44,12 +52,18 @@ class AuthController {
 
     static final String REFRESH_COOKIE = "po_rt";
     static final String SESSION_HINT_COOKIE = "po_session";
+    /** Binds an SSO sign-in to the browser that started it; read only by the callback. */
+    static final String SSO_BINDING_COOKIE = "po_sso";
+    private static final String SSO_PATH = "/api/v1/auth/sso";
     private static final String REFRESH_PATH = "/api/v1/auth";
     private static final String CSRF_HEADER_VALUE = "payops";
 
     private final AuthenticationUseCase authentication;
     private final InvitationUseCase invitations;
+    private final SsoLoginUseCase sso;
+    private final SamlLoginUseCase saml;
     private final SecurityProperties properties;
+    private final SsoProperties ssoProperties;
 
     @PostMapping("/login")
     ApiResponse<AuthResponse> login(@Valid @RequestBody LoginRequest request, HttpServletRequest http,
@@ -64,15 +78,15 @@ class AuthController {
     }
 
     @PostMapping("/mfa/enroll/start")
-    ApiResponse<MfaEnrollment> startEnrollment(@Valid @RequestBody ChallengeRequest request) {
-        return ApiResponse.ok(authentication.beginEnrollment(request.challengeToken()));
+    ApiResponse<MfaEnrollment> startEnrollment(@Valid @RequestBody ChallengeRequest request, HttpServletRequest http) {
+        return ApiResponse.ok(authentication.beginEnrollment(request.challengeToken(), context(http)));
     }
 
     @PostMapping("/mfa/enroll/confirm")
-    ApiResponse<AuthResponse> confirmEnrollment(@Valid @RequestBody MfaRequest request, HttpServletRequest http,
+    ApiResponse<AuthResponse> confirmEnrollment(@Valid @RequestBody MfaEnrolRequest request, HttpServletRequest http,
                                                 HttpServletResponse response) {
-        return ApiResponse.ok(toResponse(
-                authentication.completeEnrollment(request.challengeToken(), request.code(), context(http)), response));
+        return ApiResponse.ok(toResponse(authentication.completeEnrollment(request.challengeToken(), request.code(),
+                request.emailCode(), context(http)), response));
     }
 
     /**
@@ -86,6 +100,89 @@ class AuthController {
         RequestContext context = context(http);
         String email = invitations.accept(request.token(), request.password(), context);
         return ApiResponse.ok(toResponse(authentication.login(email, request.password(), context), response));
+    }
+
+    /**
+     * Starts single sign-on for the e-mail's domain. The browser is sent to
+     * {@code authorizationUrl}; a short-lived HttpOnly cookie ties the attempt to this browser.
+     * Known and unknown domains get the same status, body shape and cookie (an unknown domain's
+     * URL is the console's neutral /sso/continue page), and both are padded to the same minimum
+     * response time with a little jitter, so the endpoint does not reveal which domains use SSO.
+     */
+    @PostMapping("/sso/start")
+    ApiResponse<SsoStartResponse> startSso(@Valid @RequestBody SsoStartRequest request, HttpServletRequest http,
+                                           HttpServletResponse response) {
+        long started = System.nanoTime();
+        SsoLoginUseCase.SsoStart start = sso.start(request.email(), context(http));
+        response.addHeader(HttpHeaders.SET_COOKIE, ResponseCookie.from(SSO_BINDING_COOKIE, start.browserBinding())
+                .httpOnly(true).secure(properties.cookieSecure()).sameSite("Strict").path(SSO_PATH)
+                .maxAge(Duration.ofMinutes(10)).build().toString());
+        padResponseTime(started);
+        return ApiResponse.ok(new SsoStartResponse(start.authorizationUrl()));
+    }
+
+    private void padResponseTime(long startedNanos) {
+        long minimum = ssoProperties.startMinResponseTime().toNanos();
+        if (minimum <= 0) {
+            return;
+        }
+        long jitter = java.util.concurrent.ThreadLocalRandom.current().nextLong(minimum / 5 + 1);
+        long remaining = minimum + jitter - (System.nanoTime() - startedNanos);
+        if (remaining > 0) {
+            try {
+                java.util.concurrent.TimeUnit.NANOSECONDS.sleep(remaining);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+    }
+
+    /**
+     * Completes single sign-on with the {@code code} and {@code state} the identity provider
+     * returned to the web console's /sso/callback page. Answers like {@link #login}.
+     */
+    @PostMapping("/sso/callback")
+    ApiResponse<AuthResponse> completeSso(@Valid @RequestBody SsoCallbackRequest request,
+                                          @CookieValue(name = SSO_BINDING_COOKIE, required = false) String binding,
+                                          HttpServletRequest http, HttpServletResponse response) {
+        response.addHeader(HttpHeaders.SET_COOKIE, ResponseCookie.from(SSO_BINDING_COOKIE, "")
+                .httpOnly(true).secure(properties.cookieSecure()).sameSite("Strict").path(SSO_PATH)
+                .maxAge(0).build().toString());
+        return ApiResponse.ok(toResponse(sso.complete(request.code(), request.state(), binding, context(http)), response));
+    }
+
+    /** SAML service provider metadata for the identity provider to import. */
+    @GetMapping(value = "/sso/saml/metadata", produces = "application/samlmetadata+xml")
+    ResponseEntity<String> samlMetadata() {
+        return ResponseEntity.ok().contentType(MediaType.parseMediaType("application/samlmetadata+xml"))
+                .body(saml.serviceProviderMetadata());
+    }
+
+    /**
+     * SAML Assertion Consumer Service (HTTP-POST binding). The identity provider's auto-submitted
+     * form lands here; after verification the browser is sent (303) to the console's callback page
+     * with a one-time hand-off code, or with a generic error.
+     */
+    @PostMapping(value = "/sso/saml/acs", consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE)
+    ResponseEntity<Void> samlAcs(@RequestParam(name = "SAMLResponse", required = false) String samlResponse,
+                                 @RequestParam(name = "RelayState", required = false) String relayState,
+                                 HttpServletRequest http) {
+        String target = saml.consume(samlResponse, relayState, context(http));
+        return ResponseEntity.status(HttpStatus.SEE_OTHER).header(HttpHeaders.LOCATION, target).build();
+    }
+
+    /**
+     * Completes SAML sign-in with the hand-off code from the ACS redirect and the browser binding
+     * cookie set at start. Answers like {@link #login}.
+     */
+    @PostMapping("/sso/saml/complete")
+    ApiResponse<AuthResponse> completeSaml(@Valid @RequestBody SamlCompleteRequest request,
+                                           @CookieValue(name = SSO_BINDING_COOKIE, required = false) String binding,
+                                           HttpServletRequest http, HttpServletResponse response) {
+        response.addHeader(HttpHeaders.SET_COOKIE, ResponseCookie.from(SSO_BINDING_COOKIE, "")
+                .httpOnly(true).secure(properties.cookieSecure()).sameSite("Strict").path(SSO_PATH)
+                .maxAge(0).build().toString());
+        return ApiResponse.ok(toResponse(saml.complete(request.handoff(), binding, context(http)), response));
     }
 
     @PostMapping("/refresh")
@@ -170,6 +267,24 @@ class AuthController {
 
     record MfaRequest(@NotBlank @Size(max = 2048) String challengeToken,
                       @NotBlank @Size(max = 32) String code) {
+    }
+
+    /** {@code emailCode} is required when the enrolment start answered {@code emailCodeRequired: true}. */
+    record MfaEnrolRequest(@NotBlank @Size(max = 2048) String challengeToken,
+                           @NotBlank @Size(max = 32) String code,
+                           @Size(max = 20) String emailCode) {
+    }
+
+    record SsoStartRequest(@NotBlank @Email @Size(max = 320) String email) {
+    }
+
+    record SsoStartResponse(String authorizationUrl) {
+    }
+
+    record SamlCompleteRequest(@NotBlank @Size(max = 256) String handoff) {
+    }
+
+    record SsoCallbackRequest(@NotBlank @Size(max = 4096) String code, @NotBlank @Size(max = 256) String state) {
     }
 
     record AuthResponse(String status, String accessToken, Instant accessTokenExpiresAt, UserView user,

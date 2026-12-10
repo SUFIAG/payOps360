@@ -1,0 +1,102 @@
+{
+  "title": "Developers",
+  "subtitle": "API keys for your own servers and signed webhooks for payment, refund, dispute, payout and KYC events.",
+  "restricted": {
+    "title": "Restricted",
+    "hint": "You need the Developer management permission to see this page."
+  },
+  "secret": {
+    "description": "Copy it now and store it in your secrets manager.",
+    "warning": "This value is shown only once. If you lose it, create a new one.",
+    "copy": "Copy",
+    "done": "Done"
+  },
+  "keys": {
+    "title": "API keys",
+    "subtitle": "Server-to-server access to the merchant API. A key acts as you, limited to its scopes.",
+    "create": "Create key",
+    "createTitle": "Create API key",
+    "createHint": "Approval steps (refund, payout and KYC sign-off) always need a person, so keys cannot carry them.",
+    "name": "Name",
+    "namePlaceholder": "ERP integration",
+    "scopes": "Scopes",
+    "scopesHint": "Choose only what the integration needs. You can grant only permissions you hold.",
+    "expiry": "Expires after",
+    "days": "{count} days",
+    "noExpiry": "Never (not recommended)",
+    "key": "Key",
+    "lastUsed": "Last used",
+    "status": "Status",
+    "never": "Never",
+    "active": "Active",
+    "revokedBadge": "Revoked",
+    "expired": "Expired",
+    "expires": "Expires {date}",
+    "revoke": "Revoke",
+    "revoked": "API key revoked",
+    "empty": "No API keys yet",
+    "emptyHint": "Create a key to call the API from your own systems.",
+    "secretTitle": "Your new API key",
+    "revokeConfirm": {
+      "title": "Revoke this key?",
+      "body": "Systems that use \"{name}\" stop working at once.",
+      "action": "Revoke key"
+    }
+  },
+  "webhooks": {
+    "title": "Webhooks",
+    "subtitle": "We POST signed JSON to your HTTPS endpoint when an event happens.",
+    "add": "Add endpoint",
+    "addTitle": "Add webhook endpoint",
+    "addHint": "Use a public HTTPS URL. Private and local addresses are refused.",
+    "url": "Endpoint URL",
+    "description": "Description",
+    "events": "Events",
+    "active": "Active",
+    "paused": "Paused",
+    "test": "Send test",
+    "testOk": "Test event delivered",
+    "testFailed": "Test failed: {detail}",
+    "pause": "Pause",
+    "resume": "Resume",
+    "rotate": "Rotate secret",
+    "showLog": "Delivery log",
+    "hideLog": "Hide log",
+    "delete": "Delete",
+    "deleted": "Endpoint deleted",
+    "noDeliveries": "No deliveries yet.",
+    "event": "Event",
+    "subject": "Subject",
+    "status": "Status",
+    "attempts": "Attempts",
+    "created": "Created",
+    "retry": "Retry",
+    "deliveryStatus": {
+      "PENDING": "Pending",
+      "DELIVERED": "Delivered",
+      "DEAD": "Failed"
+    },
+    "empty": "No webhook endpoints",
+    "emptyHint": "Add an endpoint to receive events in your systems.",
+    "secretTitle": "Signing secret",
+    "rotateConfirm": {
+      "title": "Rotate the signing secret?",
+      "body": "Signatures made with the old secret stop matching at once. Update your receiver right after.",
+      "action": "Rotate"
+    },
+    "deleteConfirm": {
+      "title": "Delete this endpoint?",
+      "body": "Pending deliveries to it are dropped.",
+      "action": "Delete endpoint"
+    }
+  },
+  "docs": {
+    "title": "How it works",
+    "authTitle": "Authenticate",
+    "authBody": "Send the key in the Authorization header. Keys work only on the merchant API (payments, refunds, disputes, payouts, schedules, reconciliation, ledger, analytics, KYC, providers).",
+    "verifyTitle": "Verify webhooks",
+    "verifyBody": "Compute HMAC-SHA256 of the timestamp, a dot and the raw body with your signing secret, and compare it to v1. Reject old timestamps. Use X-PayOps-Event-Id to drop duplicates.",
+    "retryTitle": "Retries",
+    "retryBody": "Any 2xx answer counts as delivered. Other answers are retried 8 times over about 2 days (1 min to 24 h), then marked failed. You can retry by hand from the log."
+  }
+}

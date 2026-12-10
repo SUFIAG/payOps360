@@ -2,21 +2,25 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Sparkles, X } from "lucide-react";
 import { reconciliationApi } from "@/lib/api/endpoints";
 import { errorMessage } from "@/lib/api/client";
 import { usePermission, useSession } from "@/lib/auth/session";
-import { formatDateTime, formatMoney, humanize, timeAgo } from "@/lib/utils";
+import { notify } from "@/lib/toast";
+import { formatDateTime, formatMoney, formatReporting, reportingCurrency, timeAgo } from "@/lib/utils";
 import { Badge, Button, ErrorNote, Input, Label, Segmented, Select, Skeleton, Textarea } from "@/components/ui/primitives";
-import { EXCEPTION_TYPE_META, ExceptionStatusBadge, ExceptionTypeBadge, RESOLUTION_REASONS, ageLabel } from "./shared";
+import { useEnumLabel } from "@/components/ui/enum-label";
+import { ExceptionStatusBadge, ExceptionTypeBadge, RESOLUTION_REASONS, useAgeLabel, useReconLabel } from "./shared";
 import type { ReconExceptionDetails, ResolutionReason } from "@/types/api";
 
 type Action = "assign" | "resolve" | "match" | "writeoff";
 
 /** Side drawer with exception evidence, workflow actions and "Explain with AI". */
 export function ExceptionDrawer({ reference, onClose }: { reference: string | null; onClose: () => void }) {
+  const t = useTranslations("reconciliation.drawer");
   const details = useQuery({
     queryKey: ["recon", "exception", reference],
     queryFn: () => reconciliationApi.exception(reference as string),
@@ -27,14 +31,14 @@ export function ExceptionDrawer({ reference, onClose }: { reference: string | nu
     <DialogPrimitive.Root open={!!reference} onOpenChange={(o) => !o && onClose()}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-ink-950/50 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=open]:fade-in-0" />
-        <DialogPrimitive.Content className="fixed inset-y-0 right-0 z-50 flex w-full max-w-lg flex-col border-l border-jade-500/20 bg-[var(--bg)] shadow-2xl data-[state=open]:animate-in data-[state=open]:slide-in-from-right">
+        <DialogPrimitive.Content className="fixed inset-y-0 end-0 z-50 flex w-full max-w-lg flex-col border-s border-jade-500/20 bg-[var(--bg)] shadow-2xl data-[state=open]:animate-in data-[state=open]:slide-in-from-right rtl:data-[state=open]:slide-in-from-left">
           <div className="flex items-center justify-between border-b border-border px-5 py-3">
             <div>
-              <DialogPrimitive.Title className="font-display font-semibold">Reconciliation exception</DialogPrimitive.Title>
-              <DialogPrimitive.Description className="font-mono text-xs text-muted">{reference}</DialogPrimitive.Description>
+              <DialogPrimitive.Title className="font-display font-semibold">{t("title")}</DialogPrimitive.Title>
+              <DialogPrimitive.Description className="font-mono text-xs text-muted" dir="ltr">{reference}</DialogPrimitive.Description>
             </div>
-            <DialogPrimitive.Close className="cursor-pointer rounded-md p-1.5 text-muted hover:text-foreground" aria-label="Close">
-              <X className="h-4 w-4" />
+            <DialogPrimitive.Close className="cursor-pointer rounded-md p-1.5 text-muted hover:text-foreground" aria-label={t("close")}>
+              <X className="h-4 w-4" aria-hidden />
             </DialogPrimitive.Close>
           </div>
           <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4">
@@ -52,10 +56,16 @@ export function ExceptionDrawer({ reference, onClose }: { reference: string | nu
 }
 
 function DrawerBody({ details }: { details: ReconExceptionDetails }) {
+  const t = useTranslations("reconciliation.drawer");
+  const label = useReconLabel();
+  const enumLabel = useEnumLabel();
+  const ageLabel = useAgeLabel();
   const { exception: e, line, payment } = details;
   const canManage = usePermission("RECON_MANAGE");
   const canAi = usePermission("AI_USE");
   const closed = e.status === "RESOLVED" || e.status === "WRITTEN_OFF";
+  const fee = e.type === "FEE_OVERCHARGE";
+  const money = (v: number, c: string) => <span className="ltr-nums">{formatMoney(v, c)}</span>;
 
   return (
     <>
@@ -65,20 +75,20 @@ function DrawerBody({ details }: { details: ReconExceptionDetails }) {
           <ExceptionStatusBadge status={e.status} />
           <Badge tone="gray">{e.providerName}</Badge>
         </div>
-        <p className="text-sm text-muted">{e.detail ?? EXCEPTION_TYPE_META[e.type].hint}</p>
+        <p className="text-sm text-muted">{e.detail ?? label("typeHints", e.type)}</p>
         <dl className="grid grid-cols-2 gap-3 text-sm">
-          <Field label="Amount at risk" value={<span className="font-semibold text-danger">{formatMoney(e.amountAtRisk, e.currency)}</span>} />
-          <Field label="≈ USD" value={formatMoney(e.amountAtRiskUsd, "USD")} />
-          {e.expectedAmount !== undefined && <Field label={e.type === "FEE_OVERCHARGE" ? "Expected fee" : "Expected"} value={formatMoney(e.expectedAmount, e.currency)} />}
-          {e.actualAmount !== undefined && <Field label={e.type === "FEE_OVERCHARGE" ? "Charged fee" : "Settled"} value={formatMoney(e.actualAmount, e.currency)} />}
-          <Field label="Age" value={`${ageLabel(e.ageHours)} · ${timeAgo(e.createdAt)}`} />
-          <Field label="Assignee" value={e.assignee ?? "Unassigned"} />
-          {e.batchReference && <Field label="Batch" value={<span className="font-mono text-xs">{e.batchReference}</span>} />}
-          {e.resolvedBy && <Field label="Closed by" value={`${e.resolvedBy} · ${formatDateTime(e.resolvedAt)}`} />}
+          <Field label={t("amountAtRisk")} value={<span className="font-semibold text-danger">{money(e.amountAtRisk, e.currency)}</span>} />
+          <Field label={t("reporting", { currency: reportingCurrency() })} value={<span className="ltr-nums">{formatReporting(e.amountAtRiskUsd)}</span>} />
+          {e.expectedAmount !== undefined && <Field label={fee ? t("expectedFee") : t("expected")} value={money(e.expectedAmount, e.currency)} />}
+          {e.actualAmount !== undefined && <Field label={fee ? t("chargedFee") : t("settled")} value={money(e.actualAmount, e.currency)} />}
+          <Field label={t("age")} value={`${ageLabel(e.ageHours)} · ${timeAgo(e.createdAt)}`} />
+          <Field label={t("assignee")} value={e.assignee ? <span dir="ltr">{e.assignee}</span> : t("unassigned")} />
+          {e.batchReference && <Field label={t("batch")} value={<span className="font-mono text-xs" dir="ltr">{e.batchReference}</span>} />}
+          {e.resolvedBy && <Field label={t("closedBy")} value={<><span dir="ltr">{e.resolvedBy}</span> · {formatDateTime(e.resolvedAt)}</>} />}
         </dl>
         {e.resolutionNote && (
           <div className="rounded-lg border border-border bg-surface-2/50 px-3 py-2 text-sm">
-            <p className="text-[11px] uppercase tracking-wider text-muted">{e.resolutionReason ? humanize(e.resolutionReason) : "Resolution"}</p>
+            <p className="text-[11px] uppercase tracking-wider text-muted">{e.resolutionReason ? label("reasons", e.resolutionReason) : t("resolution")}</p>
             <p className="mt-0.5">{e.resolutionNote}</p>
           </div>
         )}
@@ -86,30 +96,30 @@ function DrawerBody({ details }: { details: ReconExceptionDetails }) {
 
       {line && (
         <section>
-          <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-muted">Settlement line #{line.lineNo}</h3>
+          <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-muted">{t("line", { lineNo: line.lineNo })}</h3>
           <dl className="grid grid-cols-2 gap-3 rounded-lg border border-border p-3 text-sm">
-            <Field label="Reference" value={<span className="font-mono text-xs">{line.providerReference ?? "—"}</span>} />
-            <Field label="Type" value={humanize(line.type)} />
-            <Field label="Amount" value={formatMoney(line.amount, line.currency)} />
-            <Field label="Fee" value={line.fee !== undefined ? formatMoney(line.fee, line.currency) : "—"} />
-            <Field label="Settled" value={formatDateTime(line.settledAt)} />
-            <Field label="Match" value={`${humanize(line.matchStatus)}${line.matchMethod ? ` · ${humanize(line.matchMethod)}` : ""}`} />
+            <Field label={t("reference")} value={<span className="font-mono text-xs" dir="ltr">{line.providerReference ?? "—"}</span>} />
+            <Field label={t("type")} value={label("lineTypes", line.type)} />
+            <Field label={t("amount")} value={money(line.amount, line.currency)} />
+            <Field label={t("fee")} value={line.fee !== undefined ? money(line.fee, line.currency) : "—"} />
+            <Field label={t("settled")} value={formatDateTime(line.settledAt)} />
+            <Field label={t("match")} value={`${label("matchStatuses", line.matchStatus)}${line.matchMethod ? ` · ${label("matchMethods", line.matchMethod)}` : ""}`} />
           </dl>
         </section>
       )}
 
       {payment && (
         <section>
-          <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-muted">Ledger payment</h3>
+          <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-muted">{t("ledgerPayment")}</h3>
           <dl className="grid grid-cols-2 gap-3 rounded-lg border border-border p-3 text-sm">
-            <Field label="Reference" value={
-              <Link href={`/payments/${encodeURIComponent(payment.reference)}`} className="font-mono text-xs text-jade-400 hover:underline">{payment.reference}</Link>
+            <Field label={t("reference")} value={
+              <Link href={`/payments/${encodeURIComponent(payment.reference)}`} className="font-mono text-xs text-jade-400 hover:underline" dir="ltr">{payment.reference}</Link>
             } />
-            <Field label="Status" value={humanize(payment.status)} />
-            <Field label="Amount" value={formatMoney(payment.amount, payment.currency)} />
-            <Field label="Method" value={humanize(payment.method)} />
-            <Field label="Created" value={formatDateTime(payment.createdAt)} />
-            <Field label="Provider" value={payment.providerCode ?? "—"} />
+            <Field label={t("status")} value={enumLabel("paymentStatus", payment.status)} />
+            <Field label={t("amount")} value={money(payment.amount, payment.currency)} />
+            <Field label={t("method")} value={enumLabel("method", payment.method)} />
+            <Field label={t("created")} value={formatDateTime(payment.createdAt)} />
+            <Field label={t("provider")} value={<span dir="ltr">{payment.providerCode ?? "—"}</span>} />
           </dl>
         </section>
       )}
@@ -131,32 +141,33 @@ function Field({ label, value }: { label: string; value: React.ReactNode }) {
 }
 
 function ExplainPanel({ reference }: { reference: string }) {
-  const explain = useMutation({ mutationFn: () => reconciliationApi.explain(reference) });
+  const t = useTranslations("reconciliation.drawer.ai");
+  const label = useReconLabel();
+  const explain = useMutation({ mutationFn: () => reconciliationApi.explain(reference), onError: (e) => notify.error(e) });
   return (
-    <section className="rounded-xl border border-jade-500/20 bg-jade-500/5 p-4">
+    <section className="rounded-xl border border-jade-500/20 bg-jade-500/5 p-4" aria-live="polite">
       <div className="flex items-center justify-between gap-3">
-        <h3 className="flex items-center gap-2 text-sm font-medium"><Sparkles className="h-4 w-4 text-brass-400" /> AI analysis</h3>
+        <h3 className="flex items-center gap-2 text-sm font-medium"><Sparkles className="h-4 w-4 text-brass-400" aria-hidden /> {t("title")}</h3>
         <Button variant="outline" size="sm" onClick={() => explain.mutate()} loading={explain.isPending}>
-          {explain.data ? "Explain again" : "Explain with AI"}
+          {explain.data ? t("again") : t("explain")}
         </Button>
       </div>
-      <ErrorNote message={explain.isError ? errorMessage(explain.error) : null} />
       {explain.data && (
         <div className="mt-3 space-y-3 text-sm">
           <div>
-            <p className="text-[11px] uppercase tracking-wider text-muted">Likely cause</p>
+            <p className="text-[11px] uppercase tracking-wider text-muted">{t("likelyCause")}</p>
             <p className="mt-0.5">{explain.data.likelyCause}</p>
           </div>
           <div>
-            <p className="text-[11px] uppercase tracking-wider text-muted">Suggested action</p>
+            <p className="text-[11px] uppercase tracking-wider text-muted">{t("suggestedAction")}</p>
             <p className="mt-0.5 font-medium">{explain.data.suggestedAction}</p>
           </div>
           {explain.data.checks.length > 0 && (
-            <ul className="list-disc space-y-0.5 pl-5 text-muted">{explain.data.checks.map((c) => <li key={c}>{c}</li>)}</ul>
+            <ul className="list-disc space-y-0.5 ps-5 text-muted">{explain.data.checks.map((c) => <li key={c}>{c}</li>)}</ul>
           )}
           <div className="flex gap-2">
             <Badge tone="brass">{explain.data.engine}</Badge>
-            <Badge tone="gray">Confidence: {humanize(explain.data.confidence)}</Badge>
+            <Badge tone="gray">{t("confidence", { level: label("confidence", explain.data.confidence) })}</Badge>
           </div>
         </div>
       )}
@@ -165,15 +176,17 @@ function ExplainPanel({ reference }: { reference: string }) {
 }
 
 function Actions({ details }: { details: ReconExceptionDetails }) {
+  const t = useTranslations("reconciliation.drawer.actions");
+  const label = useReconLabel();
   const e = details.exception;
   const qc = useQueryClient();
   const me = useSession((s) => s.user?.email);
   const canMatch = e.type !== "MISSING_IN_SETTLEMENT" && !!details.line;
   const options: { value: Action; label: string }[] = [
-    { value: "assign", label: "Assign" },
-    { value: "resolve", label: "Resolve" },
-    ...(canMatch ? [{ value: "match" as Action, label: "Manual match" }] : []),
-    { value: "writeoff", label: "Write off" },
+    { value: "assign", label: t("assign") },
+    { value: "resolve", label: t("resolve") },
+    ...(canMatch ? [{ value: "match" as Action, label: t("match") }] : []),
+    { value: "writeoff", label: t("writeoff") },
   ];
   const [action, setAction] = useState<Action>("assign");
   const [assignee, setAssignee] = useState(e.assignee ?? "");
@@ -191,9 +204,11 @@ function Actions({ details }: { details: ReconExceptionDetails }) {
       }
     },
     onSuccess: () => {
+      notify.success(t(`done.${action}`));
       setNote("");
       qc.invalidateQueries({ queryKey: ["recon"] });
     },
+    onError: (err) => notify.error(err),
   });
 
   const needsNote = action === "resolve" || action === "writeoff";
@@ -201,7 +216,7 @@ function Actions({ details }: { details: ReconExceptionDetails }) {
 
   return (
     <section className="space-y-3 border-t border-border pt-4">
-      <h3 className="text-xs font-medium uppercase tracking-wider text-muted">Actions</h3>
+      <h3 className="text-xs font-medium uppercase tracking-wider text-muted">{t("title")}</h3>
       <Segmented<Action> value={action} options={options} onChange={(a) => { setAction(a); run.reset(); }} />
       <form
         className="space-y-3"
@@ -212,37 +227,38 @@ function Actions({ details }: { details: ReconExceptionDetails }) {
       >
         {action === "assign" && (
           <div>
-            <Label htmlFor="rex-assignee">Assignee e-mail</Label>
+            <Label htmlFor="rex-assignee">{t("assignee")}</Label>
             <div className="flex gap-2">
-              <Input id="rex-assignee" type="email" value={assignee} onChange={(ev) => setAssignee(ev.target.value)} placeholder="ops@company.com" maxLength={320} />
-              {me && <Button type="button" variant="secondary" onClick={() => setAssignee(me)}>Me</Button>}
+              <Input id="rex-assignee" type="email" dir="ltr" value={assignee} onChange={(ev) => setAssignee(ev.target.value)} placeholder="ops@company.com" maxLength={320}
+                aria-describedby="rex-assignee-hint" />
+              {me && <Button type="button" variant="secondary" onClick={() => setAssignee(me)}>{t("me")}</Button>}
             </div>
-            <p className="mt-1 text-xs text-muted">Assigning an open exception moves it to Investigating.</p>
+            <p id="rex-assignee-hint" className="mt-1 text-xs text-muted">{t("assignHint")}</p>
           </div>
         )}
         {action === "resolve" && (
           <div>
-            <Label htmlFor="rex-reason">Reason</Label>
+            <Label htmlFor="rex-reason">{t("reason")}</Label>
             <Select id="rex-reason" className="w-full" value={reason} onChange={(ev) => setReason(ev.target.value as ResolutionReason)}>
-              {RESOLUTION_REASONS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
+              {RESOLUTION_REASONS.map((r) => <option key={r} value={r}>{label("reasons", r)}</option>)}
             </Select>
           </div>
         )}
         {action === "match" && (
           <div>
-            <Label htmlFor="rex-payment">Payment reference</Label>
-            <Input id="rex-payment" value={paymentRef} onChange={(ev) => setPaymentRef(ev.target.value)} placeholder="PAY-…" className="font-mono" maxLength={100} />
-            <p className="mt-1 text-xs text-muted">Links the settlement line to this payment and resolves the exception.</p>
+            <Label htmlFor="rex-payment">{t("paymentReference")}</Label>
+            <Input id="rex-payment" dir="ltr" value={paymentRef} onChange={(ev) => setPaymentRef(ev.target.value)} placeholder="PAY-…" className="font-mono" maxLength={100}
+              aria-describedby="rex-payment-hint" required />
+            <p id="rex-payment-hint" className="mt-1 text-xs text-muted">{t("matchHint")}</p>
           </div>
         )}
         {action !== "assign" && (
           <div>
-            <Label htmlFor="rex-note">{needsNote ? "Note (required)" : "Note"}</Label>
-            <Textarea id="rex-note" rows={3} value={note} onChange={(ev) => setNote(ev.target.value)} maxLength={1000}
-              placeholder={action === "writeoff" ? "Why is this amount being written off?" : "What was found and done?"} />
+            <Label htmlFor="rex-note">{needsNote ? t("noteRequired") : t("note")}</Label>
+            <Textarea id="rex-note" rows={3} value={note} onChange={(ev) => setNote(ev.target.value)} maxLength={1000} required={needsNote}
+              placeholder={action === "writeoff" ? t("notePlaceholderWriteoff") : t("notePlaceholder")} />
           </div>
         )}
-        <ErrorNote message={run.isError ? errorMessage(run.error) : null} />
         <div className="flex justify-end">
           <Button type="submit" variant={action === "writeoff" ? "danger" : "primary"} loading={run.isPending} disabled={disabled}>
             {options.find((o) => o.value === action)?.label}

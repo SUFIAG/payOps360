@@ -1,10 +1,13 @@
+import { translateCommon, translateErrorCode } from "@/lib/i18n-runtime";
 import type { ApiEnvelope, ApiError, AuthResponse } from "@/types/api";
 import { useSession } from "@/lib/auth/session";
 
 /**
  * Same-origin fetch wrapper. The access token lives only in memory; the
  * refresh token is an HttpOnly cookie the browser sends to /api/v1/auth.
- * Concurrent 401s share a single refresh (single-flight).
+ * Concurrent 401s share a single refresh (single-flight). Across tabs the
+ * refresh runs under a Web Lock, so two tabs never present the same refresh
+ * token: the server treats a replay from a different client as token theft.
  */
 export class ApiRequestError extends Error {
   constructor(public status: number, public error: ApiError) {
@@ -19,7 +22,10 @@ export async function refreshSession(): Promise<boolean> {
   if (!refreshInFlight) {
     refreshInFlight = (async () => {
       try {
-        const res = await fetch("/api/v1/auth/refresh", { method: "POST", headers: CSRF_HEADER, credentials: "same-origin" });
+        const call = () => fetch("/api/v1/auth/refresh", { method: "POST", headers: CSRF_HEADER, credentials: "same-origin" });
+        const res = typeof navigator !== "undefined" && navigator.locks
+          ? await navigator.locks.request("payops-refresh", call)
+          : await call();
         if (!res.ok) return false;
         const body = (await res.json()) as ApiEnvelope<AuthResponse>;
         if (body.data.status !== "AUTHENTICATED" || !body.data.accessToken) return false;
@@ -115,12 +121,18 @@ export async function apiDownload(path: string): Promise<void> {
   URL.revokeObjectURL(url);
 }
 
+/**
+ * User-facing message for an error: the translation of the backend error code when one
+ * exists (messages/<locale>/errors.json), else the server's English message.
+ */
 export function errorMessage(error: unknown): string {
   if (error instanceof ApiRequestError) {
+    const translated = translateErrorCode(error.error.code);
+    if (translated) return translated;
     const fields = error.error.fields ? Object.values(error.error.fields).join(" ") : "";
     return [error.error.message, fields].filter(Boolean).join(" — ");
   }
-  return error instanceof Error ? error.message : "Something went wrong";
+  return error instanceof Error ? error.message : translateCommon("errors.generic", "Something went wrong");
 }
 
 export function qs(params: Record<string, string | number | boolean | undefined | null | string[]>): string {

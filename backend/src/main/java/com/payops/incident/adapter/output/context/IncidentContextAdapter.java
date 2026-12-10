@@ -1,5 +1,6 @@
 package com.payops.incident.adapter.output.context;
 
+import com.payops.analytics.domain.FxRates;
 import com.payops.incident.application.port.output.IncidentContextPort;
 import com.payops.provider.application.port.input.ProviderCatalogUseCase;
 import com.payops.provider.application.port.input.ProviderView;
@@ -29,14 +30,19 @@ class IncidentContextAdapter implements IncidentContextPort {
         return providers.findByCode(organizationId, providerCode).map(ProviderView::id);
     }
 
+    /** Amount at risk in USD (payments of every currency converted at the indicative rate). */
+    private static String amountUsd() {
+        return FxRates.sqlToUsd("amount", "currency");
+    }
+
     @Override
     public Impact impactSince(long organizationId, Long providerId, Instant since) {
         return jdbc.queryForObject("""
-                SELECT count(*) AS payments, coalesce(sum(amount), 0) AS amount FROM payments
+                SELECT count(*) AS payments, coalesce(sum(%s), 0) AS amount FROM payments
                 WHERE organization_id = ? AND created_at >= ?
                   AND (CAST(? AS BIGINT) IS NULL OR provider_id = ?)
                   AND (status IN ('FAILED', 'RETRY_FAILED') OR stuck)
-                """,
+                """.formatted(amountUsd()),
                 (rs, i) -> new Impact(rs.getInt("payments"), rs.getBigDecimal("amount").setScale(2, RoundingMode.HALF_UP)),
                 organizationId, Timestamp.from(since), providerId, providerId);
     }

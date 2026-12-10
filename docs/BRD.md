@@ -76,16 +76,44 @@ PayOps360 replaces reactive, manual payment monitoring with an **AI-native comma
 | F9 | Identity and access | Admin-provisioned users, 5 least-privilege roles, MFA (TOTP + recovery codes), sessions, password policy |
 | F10 | Audit and governance | Tamper-evident audit trail with integrity verification; AI usage ledger |
 | F11 | Multi-tenancy | Every business record scoped to an organisation; tenant-isolated live stream |
+| F12 | Arabic and right-to-left console | Full Arabic (Modern Standard, Saudi fintech terminology) and English for every screen, sign-in and error message; per-user language with an organisation default; right-to-left layout; Arabic typeface (IBM Plex Sans Arabic) |
+| F13 | GCC regional defaults | New organisations default to SAR and Asia/Riyadh; per-organisation base currency, time zone and default language; per-user Gregorian or Hijri (Umm al-Qura) calendar. Data is stored in UTC. Dashboards show USD aggregates in the base currency at indicative rates |
+| F14 | Plans, metering and statements | Three plans priced in SAR (VAT exclusive), usage metered from the system of record (payments, AI tokens, seats), enforced seat and AI limits, payment overage billing, monthly statements with 15 % VAT, CSV export, plan change audit |
+| F15 | Usability and accessibility | Toast feedback, styled confirmation dialogs, 404 and error pages, sortable tables, server-side full export of payments (up to 100,000 rows, audited), saved payment views, skip link, chart text alternatives, status never shown by colour alone |
+| F16 | Provider connectors | Stripe and Checkout.com connections with signed inbound webhooks (signature, replay and duplicate checks); payments created and moved through their lifecycle from provider events; refunds sent to the provider API |
+| F17 | Refunds and disputes | Refund requests with maker-checker approval (four-eyes), partial refunds, no over-refund; dispute case handling (evidence, due dates, won/lost/accepted) with chargeback status |
+| F18 | Sanctions screening | Counterparty name and country screened at ingest against OFAC SDN and UN consolidated lists (daily refresh, fuzzy matching, Arabic letter normalisation); review queue with false-positive/confirmed decisions; high-risk country rule |
+| F19 | FX rates | ECB daily reference rates for dashboard conversion, with fixed SAR/AED pegs and a built-in fallback; indicative only |
+| F20 | ISO 20022 exports | pacs.002 status report per payment and camt.053 statement per period and currency |
+| F21 | Enterprise identity | OIDC single sign-on per organisation (Entra ID, Okta, Google) with optional enforcement and just-in-time provisioning; SCIM 2.0 user and role provisioning |
 
 ### 4.2 Out of scope (v1.0), roadmap candidates
 
 - Executing payments or holding funds. PayOps360 is an operations layer, not a processor.
 - Automatic traffic rerouting. v1 recommends; a human executes in the orchestration layer. Closed-loop routing is planned for v1.2.
-- SSO (SAML/OIDC) and SCIM provisioning. Planned for v1.1.
+- SAML single sign-on (OIDC and SCIM are built, F21).
 - Email, SMS, Slack and PagerDuty notifications. Planned for v1.1.
-- Self-service password reset by email. In v1 an admin resets the password.
-- Reconciliation and settlement matching, chargeback workflow.
+- Automatic collection of statements through a payment gateway.
 - Mobile apps.
+
+### 4.3 Commercial model (Phase 3)
+
+Indicative list prices; the commercial team sets the final figures. All prices exclude 15 % VAT.
+
+| Plan | Monthly price | Payments included | Overage | Users | AI tokens / month |
+|---|---|---|---|---|---|
+| Starter | SAR 1,900 | 50,000 | SAR 40 per extra 1,000 | 5 | 1 million |
+| Growth | SAR 7,500 | 500,000 | SAR 30 per extra 1,000 | 25 | 10 million |
+| Enterprise | from SAR 25,000 | unlimited | — | unlimited | 50 million |
+
+Rules:
+- The billing month is a calendar month in the organisation's time zone. Statements of closed months are frozen and never change.
+- Payments are never refused for commercial reasons: volume above the plan is billed as overage. Blocking payment monitoring would hurt the customer's operations.
+- Seats (active and invited users) are a hard limit: inviting, creating or re-enabling a user beyond it is refused with HTTP 402 and audited.
+- AI tokens are a hard limit: when used up, AI features fall back to the deterministic engine until the next month. Nothing fails.
+- Plan changes take effect immediately and are not prorated; the statement uses the plan in force at the end of the month. A downgrade is refused while more users are active than the target plan allows.
+- New self-service sign-ups start on Starter (configurable). Organisations that existed before Phase 3 were moved to Growth so nobody lost access.
+- Collection through a payment gateway (Moyasar, HyperPay, Stripe…) is a port with no adapter yet; statements are invoiced manually until one is chosen.
 
 ## 5. AI and generative AI capabilities
 
@@ -116,7 +144,8 @@ PayOps360 replaces reactive, manual payment monitoring with an **AI-native comma
 | Observability | Correlation IDs on every request and log line, Prometheus metrics, health/readiness probes |
 | Auditability | Security-relevant actions recorded in a hash-chained trail; integrity verifiable on demand |
 | AI governance | Tenant-level AI toggle, PII masking, prompt-injection guardrails, read-only tools, usage ledger, deterministic fallback |
-| Accessibility | WCAG 2.1 AA colour contrast in both themes; keyboard navigation (Ctrl K, Ctrl J) |
+| Accessibility | WCAG 2.1 AA: colour contrast in both themes, keyboard navigation (Ctrl K, Ctrl J, skip link), labelled controls, `aria-sort` on sortable tables, chart text alternatives, status shown with text as well as colour, reduced-motion support |
+| Localisation | English and Arabic with identical message keys (checked in CI); right-to-left layout with logical CSS; Latin digits in both languages for amounts and references; tenant time zone and optional Hijri calendar for display only |
 
 ## 7. Success metrics (KPIs for customers)
 

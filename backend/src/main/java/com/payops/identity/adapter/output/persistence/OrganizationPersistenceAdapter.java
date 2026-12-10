@@ -41,6 +41,8 @@ class OrganizationPersistenceAdapter implements OrganizationRepository {
         entity.setMfaRequired(organization.mfaRequired());
         entity.setAiEnabled(organization.aiEnabled());
         entity.setBaseCurrency(organization.baseCurrency());
+        entity.setTimeZone(organization.timeZone());
+        entity.setDefaultLocale(organization.defaultLocale());
         entity.setUpdatedAt(now);
         return toDomain(jpa.save(entity));
     }
@@ -57,6 +59,6 @@ class OrganizationPersistenceAdapter implements OrganizationRepository {
 
     private static Organization toDomain(OrganizationEntity e) {
         return new Organization(e.getId(), e.getPublicId(), e.getName(), e.getSlug(), e.isMfaRequired(),
-                e.isAiEnabled(), e.getBaseCurrency());
+                e.isAiEnabled(), e.getBaseCurrency(), e.getTimeZone(), e.getDefaultLocale());
     }
 }

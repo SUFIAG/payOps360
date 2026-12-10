@@ -55,6 +55,9 @@ class UserEntity {
     private Instant createdAt;
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
+    /** Display language; null means the organisation's default. Not part of the User aggregate. */
+    private String locale;
+    private String calendar = "GREGORIAN";
     @Version
     private long version;
 }

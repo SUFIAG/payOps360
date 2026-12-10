@@ -1,0 +1,187 @@
+{
+  "meta": {
+    "title": "PayOps360 — عمليات المدفوعات بالذكاء الاصطناعي",
+    "description": "مركز قيادة لعمليات المدفوعات مبني على الذكاء الاصطناعي: مراقبة لحظية، واكتشاف الحالات الشاذة، وتحليل الحوادث، ومساعد ذكي للعمليات."
+  },
+  "actions": {
+    "save": "حفظ",
+    "saving": "جارٍ الحفظ…",
+    "cancel": "إلغاء",
+    "confirm": "تأكيد",
+    "close": "إغلاق",
+    "delete": "حذف",
+    "edit": "تعديل",
+    "create": "إنشاء",
+    "add": "إضافة",
+    "remove": "إزالة",
+    "retry": "إعادة المحاولة",
+    "refresh": "تحديث",
+    "export": "تصدير",
+    "exportCsv": "تصدير CSV",
+    "download": "تنزيل",
+    "search": "بحث",
+    "filter": "تصفية",
+    "clear": "مسح",
+    "clearFilters": "مسح عوامل التصفية",
+    "apply": "تطبيق",
+    "back": "رجوع",
+    "next": "التالي",
+    "previous": "السابق",
+    "viewAll": "عرض الكل",
+    "view": "عرض",
+    "copy": "نسخ",
+    "copied": "تم النسخ",
+    "submit": "إرسال",
+    "continue": "متابعة",
+    "enable": "تفعيل",
+    "disable": "تعطيل",
+    "test": "اختبار",
+    "upload": "رفع",
+    "assign": "إسناد",
+    "resolve": "حل",
+    "acknowledge": "إقرار",
+    "open": "فتح",
+    "send": "إرسال",
+    "showMore": "عرض المزيد",
+    "showLess": "عرض أقل"
+  },
+  "states": {
+    "loading": "جارٍ التحميل…",
+    "empty": "لا توجد بيانات بعد.",
+    "noResults": "لا توجد نتائج مطابقة لعوامل التصفية.",
+    "error": "تعذّر تحميل هذه البيانات.",
+    "never": "أبدًا",
+    "none": "لا يوجد",
+    "unknown": "غير معروف",
+    "yes": "نعم",
+    "no": "لا",
+    "on": "مفعّل",
+    "off": "معطّل",
+    "all": "الكل",
+    "optional": "اختياري",
+    "required": "مطلوب"
+  },
+  "table": {
+    "sortBy": "الترتيب حسب {column}",
+    "page": "صفحة {page} من {pages}",
+    "rows": "{count, plural, zero {لا صفوف} one {صف واحد} two {صفان} few {# صفوف} many {# صفًا} other {# صف}}",
+    "showing": "عرض {from}–{to} من {total}",
+    "actions": "الإجراءات"
+  },
+  "toast": {
+    "saved": "تم حفظ التغييرات",
+    "deleted": "تم الحذف",
+    "exportStarted": "بدأ التصدير",
+    "exportDone": "تم تنزيل الملف المُصدَّر",
+    "copied": "تم النسخ إلى الحافظة"
+  },
+  "errors": {
+    "generic": "حدث خطأ ما"
+  },
+  "notFound": {
+    "title": "الصفحة غير موجودة",
+    "body": "الصفحة التي تبحث عنها غير موجودة أو تم نقلها.",
+    "home": "الانتقال إلى مركز القيادة"
+  },
+  "errorPage": {
+    "title": "حدث خطأ ما",
+    "body": "واجهت هذه الصفحة خطأً غير متوقع. حاول مرة أخرى، وإذا تكرر الخطأ فتواصل مع الدعم مع ذكر المرجع أدناه.",
+    "reference": "المرجع: {id}",
+    "retry": "إعادة المحاولة",
+    "home": "الانتقال إلى مركز القيادة"
+  },
+  "time": {
+    "last1h": "آخر ساعة",
+    "last24h": "آخر 24 ساعة",
+    "last7d": "آخر 7 أيام",
+    "last30d": "آخر 30 يومًا",
+    "last90d": "آخر 90 يومًا"
+  },
+  "enums": {
+    "paymentStatus": {
+      "INITIATED": "مُنشأة",
+      "AUTHORIZED": "مُفوَّضة",
+      "CAPTURED": "مُحصَّلة",
+      "PROCESSING": "قيد المعالجة",
+      "SETTLED": "مُسوّاة",
+      "FAILED": "فاشلة",
+      "RETRY_PENDING": "بانتظار إعادة المحاولة",
+      "RETRY_IN_PROGRESS": "إعادة المحاولة جارية",
+      "RETRY_FAILED": "فشلت إعادة المحاولة",
+      "REFUNDED": "مستردّة",
+      "CHARGEBACK": "اعتراض على عملية",
+      "CANCELLED": "ملغاة"
+    },
+    "severity": {
+      "LOW": "منخفضة",
+      "MEDIUM": "متوسطة",
+      "HIGH": "عالية",
+      "CRITICAL": "حرجة"
+    },
+    "risk": {
+      "LOW": "منخفضة",
+      "MEDIUM": "متوسطة",
+      "HIGH": "عالية",
+      "CRITICAL": "حرجة"
+    },
+    "health": {
+      "HEALTHY": "سليم",
+      "DEGRADED": "متراجع",
+      "CRITICAL": "حرج",
+      "UNKNOWN": "غير معروف"
+    },
+    "status": {
+      "OPEN": "مفتوح",
+      "ACKNOWLEDGED": "تم الإقرار",
+      "RESOLVED": "تم الحل",
+      "INVESTIGATING": "قيد التحقيق",
+      "IDENTIFIED": "تم تحديد السبب",
+      "MONITORING": "قيد المراقبة",
+      "CLOSED": "مغلق",
+      "ASSIGNED": "مُسند",
+      "MATCHED": "مطابق",
+      "WRITTEN_OFF": "مشطوب",
+      "PENDING": "معلّق",
+      "SENT": "مُرسل",
+      "DELIVERED": "تم التسليم",
+      "FAILED": "فشل",
+      "SKIPPED": "تم التخطي",
+      "DRAFT": "مسودة",
+      "PUBLISHED": "منشور",
+      "ACTIVE": "نشط",
+      "INACTIVE": "غير نشط",
+      "PROCESSING": "قيد المعالجة",
+      "COMPLETED": "مكتمل"
+    },
+    "role": {
+      "ADMIN": "مسؤول النظام",
+      "OPERATIONS_MANAGER": "مدير العمليات",
+      "ANALYST": "محلل",
+      "SUPPORT": "الدعم",
+      "AUDITOR": "مدقق"
+    },
+    "userStatus": {
+      "ACTIVE": "نشط",
+      "DISABLED": "معطّل",
+      "INVITED": "مدعو",
+      "PENDING_VERIFICATION": "بانتظار التحقق"
+    },
+    "method": {
+      "CARD": "بطاقة",
+      "DIGITAL_WALLET": "محفظة رقمية",
+      "BANK_TRANSFER": "تحويل بنكي",
+      "REAL_TIME_PAYMENT": "دفع فوري",
+      "CASH_PICKUP": "استلام نقدي",
+      "BNPL": "اشترِ الآن وادفع لاحقًا"
+    },
+    "providerType": {
+      "CARD_ACQUIRER": "جهة استحواذ البطاقات",
+      "PAYMENT_GATEWAY": "بوابة دفع",
+      "DIGITAL_WALLET": "محفظة رقمية",
+      "BANK_TRANSFER": "تحويل بنكي",
+      "REAL_TIME_PAYMENTS": "المدفوعات الفورية",
+      "REMITTANCE_CORRIDOR": "ممر تحويلات",
+      "BNPL": "اشترِ الآن وادفع لاحقًا"
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "title": "المبالغ المستردة",
+  "subtitle": "تتطلب طلبات الاسترداد موافقة شخص ثانٍ قبل إرسالها إلى مزوّد الخدمة.",
+  "provider": "مزوّد الخدمة",
+  "tabs": { "label": "تصفية المبالغ المستردة حسب الحالة", "all": "الكل" },
+  "status": {
+    "REQUESTED": "بانتظار الموافقة",
+    "APPROVED": "تمت الموافقة",
+    "SUBMITTED": "تم الإرسال",
+    "SUCCEEDED": "ناجح",
+    "FAILED": "فاشل",
+    "REJECTED": "مرفوض"
+  },
+  "table": {
+    "caption": "المبالغ المستردة",
+    "payment": "الدفعة",
+    "amount": "المبلغ",
+    "status": "الحالة",
+    "requestedBy": "مقدّم الطلب",
+    "approvedBy": "صاحب القرار",
+    "reason": "السبب",
+    "requested": "تاريخ الطلب",
+    "decided": "تاريخ القرار",
+    "actions": "الإجراءات"
+  },
+  "empty": { "title": "لا توجد مبالغ مستردة هنا", "hint": "يُطلب الاسترداد من صفحة تفاصيل دفعة مُسوّاة." },
+  "actions": {
+    "approve": "موافقة",
+    "reject": "رفض",
+    "approveAria": "الموافقة على استرداد {amount} للدفعة {reference}",
+    "rejectAria": "رفض استرداد {amount} للدفعة {reference}",
+    "approveTitle": "الموافقة على استرداد {amount}؟",
+    "approveDescription": "سيُرسل استرداد الدفعة {reference} إلى مزوّد الخدمة. لا يمكن التراجع عن هذا الإجراء.",
+    "approved": "تمت الموافقة على استرداد {amount} للدفعة {reference}",
+    "rejectTitle": "رفض استرداد {amount}؟",
+    "rejectDescription": "سيُغلق طلب استرداد الدفعة {reference} دون رد المبلغ إلى العميل.",
+    "rejectReason": "السبب (اختياري)",
+    "rejectReasonPlaceholder": "لماذا يُرفض هذا الاسترداد؟",
+    "confirmReject": "رفض الاسترداد",
+    "rejected": "تم رفض استرداد {amount} للدفعة {reference}"
+  },
+  "errors": {
+    "FOUR_EYES_REQUIRED": "لا يمكنك الموافقة على طلب استرداد قدّمته بنفسك",
+    "fourEyesHint": "يجب أن يوافق عليه أو يرفضه عضو آخر في الفريق يملك صلاحية الموافقة على الاسترداد.",
+    "REFUND_EXCEEDS_PAYMENT": "هذا المبلغ يتجاوز المتبقي القابل للاسترداد من الدفعة.",
+    "PAYMENT_NOT_REFUNDABLE": "لا يمكن استرداد إلا الدفعات المُسوّاة.",
+    "REFUND_NOT_PENDING": "تم البت في هذا الاسترداد مسبقًا.",
+    "CURRENCY_MISMATCH": "يجب أن يكون الاسترداد بعملة الدفعة."
+  },
+  "request": {
+    "button": "طلب استرداد",
+    "title": "طلب استرداد",
+    "description": "للدفعة {reference}. يجب أن يوافق شخص ثانٍ على الطلب.",
+    "amount": "المبلغ ({currency})",
+    "amountHint": "المتبقي القابل للاسترداد حتى {remaining}.",
+    "invalidAmount": "أدخل مبلغًا أكبر من صفر ولا يتجاوز {remaining}.",
+    "reason": "السبب",
+    "reasonPlaceholder": "مثال: أعاد العميل البضاعة",
+    "fourEyesNote": "لن تتمكن من الموافقة على استرداد طلبته بنفسك.",
+    "submit": "طلب استرداد",
+    "requested": "تم طلب استرداد {amount} — بانتظار الموافقة",
+    "nothingRemaining": "لم يتبقَّ أي مبلغ قابل للاسترداد من هذه الدفعة"
+  },
+  "card": {
+    "title": "المبالغ المستردة",
+    "remaining": "المتبقي القابل للاسترداد: {amount}",
+    "empty": "لا توجد مبالغ مستردة لهذه الدفعة.",
+    "onlySettled": "يمكن طلب الاسترداد بعد تسوية الدفعة."
+  },
+  "pagination": {
+    "range": "{from}–{to} من {total}",
+    "refreshing": "جارٍ التحديث…",
+    "page": "الصفحة {page} من {pages}",
+    "previousPage": "الصفحة السابقة",
+    "nextPage": "الصفحة التالية"
+  }
+}

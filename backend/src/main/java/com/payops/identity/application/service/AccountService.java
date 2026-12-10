@@ -51,6 +51,7 @@ public class AccountService implements AccountUseCase {
     private final RecoveryCodes recoveryCodes;
     private final AuditTrail auditTrail;
     private final IdentitySettings settings;
+    private final MfaEnrolmentGuard enrolmentGuard;
     private final Clock clock;
 
     @Override
@@ -88,22 +89,32 @@ public class AccountService implements AccountUseCase {
     }
 
     @Override
-    public MfaEnrollment beginMfaEnrollment(Actor actor) {
+    public MfaEnrollment beginMfaEnrollment(Actor actor, String password, RequestContext context) {
         User user = load(actor);
         if (user.mfaEnabled()) {
             throw new DomainException("MFA_ALREADY_ENABLED", "MFA is already enabled");
         }
+        // Step-up: a hijacked session alone must not be able to bind an attacker's authenticator.
+        boolean emailCode = user.signsInWithSsoOnly();
+        if (emailCode) {
+            enrolmentGuard.sendCode(user, context.ipAddress());
+        } else if (password == null || !passwordHasher.matches(password, user.passwordHash())) {
+            throw new AuthenticationFailedException("INVALID_CREDENTIALS", "Your current password is incorrect");
+        }
         String secret = Totp.generateSecret();
         user.stageMfaSecret(cipher.encrypt(secret));
         users.save(user);
-        return new MfaEnrollment(secret, Totp.otpauthUri(settings.mfaIssuer(), user.email(), secret));
+        return new MfaEnrollment(secret, Totp.otpauthUri(settings.mfaIssuer(), user.email(), secret), emailCode);
     }
 
     @Override
-    public List<String> confirmMfaEnrollment(Actor actor, String code, RequestContext context) {
+    public List<String> confirmMfaEnrollment(Actor actor, String code, String emailCode, RequestContext context) {
         User user = load(actor);
         if (user.mfaEnabled()) {
             throw new DomainException("MFA_ALREADY_ENABLED", "MFA is already enabled");
+        }
+        if (user.signsInWithSsoOnly()) {
+            enrolmentGuard.verifyCode(user, emailCode);
         }
         OptionalLong step = secondFactor.verifyStaged(user, code);
         if (step.isEmpty()) {

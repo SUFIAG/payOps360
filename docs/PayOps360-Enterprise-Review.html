@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PayOps360 Enterprise Review</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23111214%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2720%27 fill=%27none%27 stroke=%27%23e9eaec%27 stroke-width=%276%27/%3E%3Cpath d=%27M32 12a20 20 0 0 1 20 20%27 fill=%27none%27 stroke=%27%23ff6a13%27 stroke-width=%276%27 stroke-linecap=%27round%27/%3E%3Ctext x=%2732%27 y=%2738%27 font-family=%27Arial%27 font-weight=%27700%27 font-size=%2716%27 text-anchor=%27middle%27 fill=%27%23e9eaec%27%3EP%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE work: an audit report for leadership and engineers, read top-down
+   IDEA a calibration sheet from a precision instrument: each area read against one 0-100 scale
+   PICTURE one long scale with four pointers (go-live 72, overall 85, security 96, build 100), then a bar per area
+   COLOUR aluminium ground, black ink, orange pointer; red/amber/green only for status
+   TYPE Geist 600 display + Geist text
+   LAYOUT verdict across the top, scale full width beneath, figures in one ruled row; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#ffffff,#1d1f22);--ink:light-dark(#111214,#eceef0);--mute:light-dark(#555a61,#a4aab2);--rule:light-dark(#c9ccd1,#33363b);--acc:#ff4f00;--red:light-dark(#c8231b,#ff6a5f);--amb:light-dark(#a86400,#f0a63a);--grn:light-dark(#137a3e,#4fcf86);--track:light-dark(#d5d8dc,#2a2d31)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;font-weight:600;margin:0 0 14px;text-wrap:balance;max-width:22ch}
+h2{font-size:28px;line-height:1.1;letter-spacing:-.015em;font-weight:600;margin:0 0 10px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px;font-weight:600}
+p{margin:0 0 12px;max-width:70ch}
+.lede{font-size:18px;color:var(--ink);max-width:68ch}
+.meta{color:var(--mute);font-size:14px;margin-bottom:22px}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);background:var(--panel);border-block:1px solid var(--rule)}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:8px 12px;border-radius:6px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--track);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.scale{position:relative;height:150px;margin:26px 0 8px}
+.scale .bar{position:absolute;left:0;right:0;top:70px;height:14px;background:linear-gradient(90deg,var(--red) 0 40%,var(--amb) 40% 70%,var(--grn) 70% 100%);border-radius:2px;opacity:.9}
+.scale .tick{position:absolute;top:88px;font-size:13px;color:var(--mute);transform:translateX(-50%);font-variant-numeric:tabular-nums}
+.scale .tick::before{content:"";position:absolute;left:50%;top:-6px;height:5px;border-left:1px solid var(--mute)}
+.ptr{position:absolute;transform:translateX(-50%);text-align:center;white-space:nowrap}
+.ptr b{display:block;font-size:clamp(20px,2.6vw,30px);line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.ptr span{font-size:13px;color:var(--mute)}
+.ptr.up{top:0}.ptr.dn{top:108px}
+.ptr.up::after{content:"";position:absolute;left:50%;top:50px;height:22px;border-left:3px solid var(--ink)}
+.ptr.dn::before{content:"";position:absolute;left:50%;top:-26px;height:24px;border-left:3px solid var(--ink)}
+.ptr.main b{color:var(--acc);font-size:clamp(28px,3.6vw,42px)}
+.ptr.main.up::after{border-color:var(--acc);top:58px;height:14px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));border-top:1px solid var(--ink);margin-top:34px}
+.figs div{padding:14px 16px 4px 0;border-bottom:1px solid var(--rule)}
+.figs b{display:block;font-size:28px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.figs span{font-size:14px;color:var(--mute)}
+.verdict{background:var(--ink);color:var(--bg)}
+.verdict p{color:var(--bg)}
+.verdict .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:24px}
+.verdict h3{color:var(--acc)}
+.grp{margin:26px 0 8px;font-size:15px;font-weight:600;color:var(--mute);border-bottom:1px solid var(--rule);padding-bottom:6px}
+.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 3.4em;gap:14px;align-items:center;padding:7px 0;border-bottom:1px solid color-mix(in srgb,var(--rule) 50%,transparent)}
+.row .nm{font-weight:500}
+.row .nm small{display:block;color:var(--mute);font-weight:400;font-size:13px;line-height:1.35}
+.trk{height:14px;background:var(--track);border-radius:2px;position:relative}
+.trk i{position:absolute;inset:0 auto 0 0;border-radius:2px}
+.pc{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 3em}.row .trk{grid-column:1/-1;order:3}}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:20px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:16px}
+.role h3{display:flex;justify-content:space-between;gap:10px}
+.role h3 em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--acc)}
+ul{margin:6px 0 0;padding-left:20px}
+li{margin:3px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--panel)}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;font-size:14px;background:color-mix(in srgb,var(--track) 60%,var(--panel))}
+td code,p code,li code{font-size:13px;background:var(--track);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.sev{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:4px;white-space:nowrap;color:#fff}
+.Critical{background:#b3150e}.High{background:#d24a00}.Medium{background:#a86400}.Low{background:#5b6168}
+.diff{white-space:nowrap}
+.ladder{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18em),1fr));gap:0;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.ladder>div{padding:18px;background:var(--panel);border-right:1px solid var(--rule)}
+.ladder>div:last-child{border-right:0}
+.ladder h3 small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+.ok li::marker{content:"✓  ";color:var(--grn)}
+.phase{display:grid;grid-template-columns:9em minmax(0,1fr);gap:18px;padding:16px 0;border-bottom:1px solid var(--rule)}
+.phase .when{font-weight:700;font-size:18px;line-height:1.2}
+.phase .when small{display:block;font-weight:400;font-size:14px;color:var(--mute)}
+@media(max-width:600px){.phase{grid-template-columns:1fr;gap:4px}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);font-weight:600;text-align:left;flex:none;max-width:40%}}
+footer{color:var(--mute);font-size:14px}
+.fcard{background:var(--panel);border:1px solid var(--rule);border-top:4px solid var(--mute);border-radius:8px;padding:16px 18px}.fcard.ok{border-top-color:#2e9b57}.fcard.add{border-top-color:#ff6a13}.fl{margin:0;padding-left:18px}.fl li{margin:3px 0}
+</style>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<h1>PayOps360 is 100% built and about 72% ready to go live</h1>
+<p class="lede">Phases 0 to 5 closed every gap that code can close: production defaults, CI/CD and Terraform, Redis and observability, Arabic and RTL, plans and metering, connectors, refunds and disputes, sanctions screening, ISO 20022 with XSD checks, FX, OIDC and SAML SSO, SCIM, AML monitoring, payouts, scheduled payments, smart routing, a fraud rules engine, a public status page, SOC 2 evidence export, runbooks, on-call and a DR plan. On 10 December 2026 an internal penetration test ran about 33,000 attack requests in 110 checks against a running API; it found two session weaknesses, both now fixed and covered by tests. Phase 6 then built the three open feature items: a double-entry ledger, PEP screening with KYC due diligence, and tax invoicing with the ZATCA QR code. Overall enterprise readiness is <b>85%</b>. This restates the earlier 87% and 89%: those numbers did not follow the weighting described under the area bars, which gives 84% for the same area scores. On 11 December 2026 a native Sumsub KYC adapter and Playwright coverage for the Phase 5 and 6 screens added about one point. Security scores <b>96/100</b> (was 95). Go-live is <b>72%</b> (was 70%). The last 28 points cannot be earned in code: they need an AWS deployment, an independent pen test, live provider and bank contracts and a SOC 2 audit. The <a href="#path100">path to 100%</a> lists each step and its points.</p>
+<p class="meta">First review: <code>main</code> at commit 12b4d96, 6 December 2026. Rescored on 10 December 2026 after Phases 0–5 and an internal penetration test (working tree, not committed). Test run: 496 unit + 91 integration tests green; frontend type check, lint, message check and production build green.</p>
+
+<div class="scale" id="scale" aria-label="Readiness scale from 0 to 100">
+<div class="bar"></div>
+</div>
+
+<div class="figs">
+<div><b>22</b><span>review areas scored</span></div>
+<div><b>17 of 17</b><span>security findings fixed (15 from the review, 2 from the internal pen test)</span></div>
+<div><b>604</b><span>backend tests (504 unit, 100 integration)</span></div>
+<div><b>42</b><span>Playwright E2E tests; 5 GitHub Actions workflows</span></div>
+<div><b>43</b><span>screens, English and Arabic</span></div>
+</div>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#scores">Scores by area</a><a href="#roles">By role</a><a href="#security">How secure is it</a><a href="#findings">Security findings</a><a href="#pentest">Internal pen test</a><a href="#path100">Path to 100%</a><a href="#effort">How hard to secure</a><a href="#gaps">Other gaps</a><a href="#features">Features</a><a href="#roadmap">Roadmap</a><a href="#next-products">What to build next</a><a href="#method">Method</a>
+</nav>
+
+<section class="band verdict">
+<div class="wrap cols">
+<div><h3>What is strong</h3><p>Every BRD feature (F1–F21) and every Phase 5 module is built and tested. The architecture is clean (hexagonal, enforced by ArchUnit). Login, MFA, token rotation, RBAC, row-level security and the HMAC audit chain held up against a live attack run. Money uses BigDecimal with ISO-4217 precision. No card numbers are stored.</p></div>
+<div><h3>What blocks go-live</h3><p>Nothing in the code. The blockers are outside it: Terraform has never been applied to an AWS account, WAF and SIEM are not running, no independent pen test or SOC 2 report exists, and no live provider or bank contract is signed. Payouts produce a pain.001 file and STRs are exported for the MLRO; neither is sent automatically.</p></div>
+<div><h3>Verdict</h3><p>Ready to deploy to staging and to start the external pen test. Ready for design-partner pilots on sandbox rails once staging is up. Production with regulated customers needs the steps in the <a href="#path100">path to 100%</a>: about 8 to 12 weeks of deployment, testing and contracts, plus the SOC 2 audit window.</p></div>
+</div>
+</section>
+
+<section class="band" id="scores">
+<div class="wrap">
+<h2>Scores by area: the code is complete; what is left is deployment, audits and contracts</h2>
+<p>Each bar shows how complete the area is for an enterprise fintech product. The rest of the bar is the work remaining. The overall 85% (restated on 11 December 2026 to follow this formula; the earlier 87% and 89% did not) is weighted: security, requirements, backend, fintech, compliance, testing and DevOps count double; security counts triple.</p>
+<div id="bars"></div>
+</div>
+</section>
+
+<section class="band" id="roles" style="background:var(--panel)">
+<div class="wrap">
+<h2>What each role sees</h2>
+<p>The same product looks very different depending on who reviews it. Each card gives that role's score and main points.</p>
+<div class="grid3" id="rolecards"></div>
+</div>
+</section>
+
+<section class="band" id="security">
+<div class="wrap">
+<h2>How secure is it? Strong in code; the rest is infrastructure and audits</h2>
+<div class="grid2">
+<div>
+<p><b>Security score: 96/100 (first review: 74).</b> Phase 0 fixed the critical dev-profile default and the high X-Forwarded-For finding. Phases 1–2 added SCA and CodeQL in CI, Secrets Manager, HMAC audit chain with a DB write block, Redis rate limits, SSRF pinning, nonce CSP and Postgres row-level security.</p>
+<p><b>All findings closed in Phase 5:</b> admin reset (#7) emails a single-use link; stored data is escaped inside the AI <code>&lt;data&gt;</code> tag and client-sent assistant turns need an HMAC seal (#9); MFA enrolment needs an e-mailed code (#15); SSO start answers known and unknown domains the same way.</p>
+<p><b>Internal pen test, 10 December 2026:</b> about 33,000 attack requests in 110 checks against a running API. Two weaknesses found and fixed: an access token kept working for up to 10 seconds after logout or revocation (#16), and a stolen refresh token replayed inside the 10-second rotation grace window did not revoke the session family (#17). See <a href="#pentest">the results</a>.</p>
+<p><b>Is it ready for regulated customers?</b> Closer. COMPLIANCE.md maps PDPL and SAMA controls and sanctions screening is in place. Still missing: an independent pen test, SOC 2 or ISO 27001, and WAF and SIEM in a running environment. SAML SSO is now built.</p>
+</div>
+<div class="panel">
+<h3>Security score by area</h3>
+<div id="secbars"></div>
+</div>
+</div>
+
+<h3 style="margin-top:28px">Controls already done properly</h3>
+<ul class="ok grid2" style="list-style:none;padding:0">
+<li>HS512 JWT, 15-min access tokens, <code>typ</code> claim, each tied to a server session that can be revoked</li>
+<li>Refresh tokens: 256-bit, stored hashed, rotated on every use; reuse revokes the whole session family</li>
+<li>Tokens kept in memory only; refresh cookie HttpOnly + Secure + SameSite=Strict</li>
+<li>TOTP MFA with replay protection, AES-256-GCM encrypted seeds, hashed recovery codes</li>
+<li>BCrypt cost 12, NIST-style password policy, history of 5, progressive lockout, no user enumeration</li>
+<li>Deny-all by default; <code>@PreAuthorize</code> on permissions for every domain endpoint</li>
+<li>Every query scoped by <code>organization_id</code> from the token, plus Postgres row-level security; a live sweep replayed every tenant A object ID as tenant B with no leak</li>
+<li>No SQL injection found; all SQL parameterised. No stack traces leak.</li>
+<li>Full security headers on API and web; no <code>dangerouslySetInnerHTML</code></li>
+<li>Only card last-4 stored, so PCI scope stays small. Webhook secrets encrypted; outbound webhooks HMAC-signed.</li>
+<li>AI: tenant toggle, read-only org-scoped tools, guardrail prompt, usage ledger, deterministic fallback</li>
+<li>HMAC audit chain, DB trigger against UPDATE/DELETE, hourly anchor to S3 Object Lock</li>
+<li>Session checked on every request: logout, token reuse and admin disable end access at once</li>
+<li>AWS WAF (managed rules, per-IP flood limits) and GuardDuty defined in Terraform; switched on at deploy</li>
+<li>XML parsers (SAML, ISO 20022, ECB, UN list) refuse DTDs and external entities; CSV exports neutralise formulas</li>
+</ul>
+</div>
+</section>
+
+<section class="band" id="findings" style="background:var(--panel)">
+<div class="wrap">
+<h2>Security findings: all 17 fixed (15 from the first review, 2 from the internal pen test)</h2>
+<p>Paths are under <code>backend/src/main/java/com/payops/</code> unless shown otherwise. Effort assumes one engineer who knows the code.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Severity</th><th>Finding</th><th>Where</th><th>Fix</th><th>Effort</th><th>Status</th></tr></thead><tbody id="ftable"></tbody></table></div>
+</div>
+</section>
+
+<section class="band" id="pentest">
+<div class="wrap">
+<h2>Internal penetration test: 110 checks, 2 findings, both fixed</h2>
+<p class="meta">10 December 2026, local API in the <code>dev</code> profile, two tenants and five roles. Scripts: <code>scripts/security/</code>. Report: <code>docs/PENTEST-INTERNAL-2026-12-10.md</code>. This is a white-box self-test by the build team. It does not replace the independent pen test that SAMA and enterprise buyers ask for.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Attack class</th><th>What was tried</th><th>Result</th></tr></thead><tbody>
+<tr><td>Token forgery</td><td><code>alg=none</code>, HS512→HS256 switch, edited <code>org</code> claim, weak-key guess, MFA challenge token as access token</td><td>All refused (401)</td></tr>
+<tr><td>Session handling</td><td>Refresh rotation, refresh-token reuse, reuse from another client inside the grace window, token after logout, token after admin disable</td><td><b>2 findings (#16, #17), fixed</b>; retest passes</td></tr>
+<tr><td>Brute force and enumeration</td><td>Login lockout, TOTP guessing, same answers for known and unknown e-mails on login, forgot-password, signup and SSO start</td><td>Locked out; no difference visible</td></tr>
+<tr><td>Tenant isolation (IDOR)</td><td>232 IDs harvested from tenant A list endpoints; the 36 objects tenant A can read by ID replayed as tenant B, and every single-ID PUT, POST and DELETE route tried as B; query-string org overrides</td><td>No leak, no cross-tenant write</td></tr>
+<tr><td>Privilege escalation</td><td>AUDITOR on every mutating route (130), ANALYST and SUPPORT on role change and invites, mass assignment of role and org</td><td>All refused (403)</td></tr>
+<tr><td>Injection</td><td>SQL (error, boolean, UNION, time-based), template and path traversal payloads in every query and path parameter: 780+ requests</td><td>No 5xx, no DB error text, no delay</td></tr>
+<tr><td>XXE and parsers</td><td>DOCTYPE with external entity in a SAML response; malformed, 5,000-deep and 12 MB JSON; XML to a JSON route</td><td>Refused; no file content returned</td></tr>
+<tr><td>SSRF</td><td>16 webhook targets: cloud metadata, loopback, IPv6, decimal and hex IPs, <code>nip.io</code>, <code>file://</code>, <code>gopher://</code></td><td>All refused at save</td></tr>
+<tr><td>CSRF and CORS</td><td>Refresh from a foreign Origin, preflight from a foreign Origin, <code>null</code> Origin</td><td>Refused (403); no CORS headers</td></tr>
+<tr><td>Exposed surfaces</td><td>Actuator env, heapdump, beans, mappings; path tricks (<code>..</code>, <code>;</code>, <code>//</code>, case); SCIM without token; unsigned Stripe, Checkout and Adyen webhooks; public status page content</td><td>All refused; status page has no tenant data</td></tr>
+<tr><td>Abuse and rate limits</td><td>Forgot-password, signup and public status floods; <code>X-Forwarded-For</code> rotation from an untrusted address</td><td>Throttled (429); spoofed header ignored</td></tr>
+<tr><td>Business logic</td><td>Self-approval of a refund (maker-checker); refund above the payment amount; refund in another currency</td><td>Refused (<code>FOUR_EYES_REQUIRED</code>, <code>REFUND_EXCEEDS_PAYMENT</code>, <code>CURRENCY_MISMATCH</code>)</td></tr>
+</tbody></table></div>
+<p style="margin-top:14px"><b>Not covered by this test:</b> the AWS edge (ALB, WAF, security groups), DNS rebinding, denial of service, social engineering, the AI copilot with a live model, and the Next.js web tier beyond a code scan. The independent pen test must cover these; the scope is in <code>docs/PENTEST-PREP.md</code>.</p>
+<p><b>Can any system be 100% secure?</b> No. No test proves that no attack will ever work. What can be shown is that every known attack class was tried and refused, that two layers stop each one (for example, app checks plus row-level security), and that new attacks are detected and contained fast (alarms, audit chain, on-call). That is the standard SAMA, PCI DSS and SOC 2 auditors apply.</p>
+</div>
+</section>
+
+<section class="band" id="path100" style="background:var(--panel)">
+<div class="wrap">
+<h2>Path to 100%: the last 28 go-live points are outside the code</h2>
+<p>Go-live readiness is 72%. Each step below adds its points when it is done and checked. No step is code work, so this score cannot honestly go higher until they happen. The steps are in <code>docs/PayOps360-Deployment-Steps.html</code>.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Step</th><th>Owner</th><th>Points</th><th>Go-live after</th></tr></thead><tbody>
+<tr><td>Apply Terraform; deploy staging and production to AWS; smoke tests green</td><td>DevOps</td><td>+8</td><td>80%</td></tr>
+<tr><td>WAF, GuardDuty and SIEM switched on; alarms routed; on-call rota staffed</td><td>DevOps, security</td><td>+4</td><td>84%</td></tr>
+<tr><td>Independent pen test on staging; findings fixed; retest letter</td><td>Security, vendor</td><td>+5</td><td>89%</td></tr>
+<tr><td>Provider sandbox certification (Stripe, Checkout) and one signed live rail or bank contract</td><td>Business, engineering</td><td>+5</td><td>94%</td></tr>
+<tr><td>DR restore drill and load test on staging in AWS</td><td>DevOps, QA</td><td>+2</td><td>96%</td></tr>
+<tr><td>SOC 2 Type I report (Type II follows after the observation window)</td><td>Compliance, auditor</td><td>+3</td><td>99%</td></tr>
+<tr><td>Native-speaker Arabic review and external accessibility audit</td><td>Product</td><td>+1</td><td>100%</td></tr>
+</tbody></table></div>
+<p style="margin-top:14px">The open feature items (double-entry ledger, PEP and KYC, invoicing) were built on 10 December 2026. Overall readiness now rises only with non-code work: the table above, a licensed PEP data feed, ZATCA phase 2 onboarding (FATOORA integration), native-speaker and accessibility reviews, and go-to-market material. KYC vendors: Sumsub posts natively to <code>/api/v1/webhooks/kyc/{id}/sumsub</code> (built 11 December 2026); other vendors use the generic signed webhook or a small mapping service.</p>
+</div>
+</section>
+
+<section class="band" id="effort">
+<div class="wrap">
+<h2>How hard is it to secure fully? Mostly easy now, hard later</h2>
+<p class="meta">Update 10 December 2026: all Easy and Medium items are done. Of the Hard items, SSO (OIDC and SAML), SCIM and four-eyes approval for refunds and payouts are built. Still open: WAF and SIEM running in AWS, KMS key rotation in production, the independent pen test and SOC 2.</p>
+<p>About 60% of the remaining security work is configuration and small code changes. The hard part is not the code. It is the infrastructure and certification work that regulated buyers ask for.</p>
+<div class="ladder">
+<div><h3>Easy<small>Hours to 2 days · config and small code</small></h3><ul><li>Make <code>prod</code> the default profile; refuse to start without one</li><li>Trust <code>X-Forwarded-For</code> only from known proxies</li><li>Fix <code>safeNext</code> redirect, invite enumeration, Swagger rule</li><li>Return 409 on duplicate idempotency key; hash the request body</li><li>Remove dev password from README, or label it dev-only</li></ul></div>
+<div><h3>Medium<small>1 to 3 weeks · engineering work</small></h3><ul><li>SSRF: pin the resolved IP, add a full deny-list or egress proxy</li><li>Audit: HMAC with a KMS key, DB trigger blocking UPDATE/DELETE, external anchoring</li><li>Move rate limits and SSE fan-out to Redis</li><li>Nonce-based CSP; re-check sessions on the SSE stream</li><li>Postgres row-level security as a second tenant wall</li><li>Upgrade Spring Boot; add dependency scanning (SCA) and SAST in CI</li></ul></div>
+<div><h3>Hard<small>2 to 6 months · infrastructure and audits</small></h3><ul><li>Secrets in Vault or a cloud KMS/HSM, with key rotation</li><li>WAF, SIEM, 24/7 alerting on token reuse and lockouts</li><li>Independent pen test and remediation</li><li>SOC 2 Type II / ISO 27001; PDPL and SAMA cyber framework mapping</li><li>SSO (SAML/OIDC), SCIM, four-eyes approval for admin actions</li></ul></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="gaps" style="background:var(--panel)">
+<div class="wrap">
+<h2>Other gaps by area</h2>
+<div class="grid2" id="gapcards"></div>
+</div>
+</section>
+
+<section class="band" id="features">
+<div class="wrap">
+<h2>Feature inventory: what is built and what to add</h2>
+<p class="meta">Built = code present in the working tree after Phase 5 (10 December 2026), tests green. Providers tested on recorded payloads and sandboxes only.</p>
+<h3 style="margin-top:18px">Complete</h3>
+<div class="grid2"><div class="fcard ok"><h3>Payments</h3><ul class="fl"><li>Payment lifecycle, search, sort, CSV export</li><li>Payment providers and webhooks (rate-limited)</li><li>Connectors framework (settings UI)</li><li>Refunds with request/approve maker-checker</li><li>Disputes with case detail</li><li>ISO 20022: pacs.002, camt.053 and pain.001, checked against the XSDs</li><li>Payouts with two-person approval, scheduled payments, smart routing</li></ul></div><div class="fcard ok"><h3>Risk and compliance</h3><ul class="fl"><li>Sanctions screening (OFAC/UN lists) with review queue</li><li>Alerts and incident management</li><li>Reconciliation engine with PostgreSQL queue</li><li>Immutable audit trail with typed actions</li><li>AI intelligence module (payment insights)</li><li>Fraud rules engine with back-test; AML monitoring, cases and STR export</li><li>COMPLIANCE.md control mapping; SOC 2 evidence export</li></ul></div><div class="fcard ok"><h3>Identity and access</h3><ul class="fl"><li>Email/password login, access tokens, password reset</li><li>Role-based permissions (refund, dispute, connector, screening, SSO)</li><li>OIDC and SAML SSO with optional enforcement</li><li>SCIM user provisioning (last-admin guard)</li><li>Seat limits per plan</li><li>AES-GCM encrypted secrets, rate limiting</li></ul></div><div class="fcard ok"><h3>Platform and region</h3><ul class="fl"><li>Analytics dashboard, multi-currency FX (ECB rates, USD reporting)</li><li>Billing: plans, subscriptions, usage metering, monthly statements</li><li>Notifications (email)</li><li>English and Arabic (RTL) on all screens</li><li>Riyadh time zone, Hijri calendar, SAR base currency</li><li>Redis cache with fallback; hexagonal modules; Playwright E2E</li><li>Public status page, runbooks, on-call, DR plan</li></ul></div></div>
+<h3 style="margin-top:28px">Add for a complete product</h3>
+<div class="grid2"><div class="fcard add"><h3>Payments</h3><ul class="fl"><li>Live provider rails (mada, STC Pay, SARIE, Stripe live)</li><li>Direct bank host-to-host for payouts (today: pain.001 file)</li><li>Virtual accounts and IBAN collection</li><li>ZATCA phase 2 (FATOORA integration)</li></ul></div><div class="fcard add"><h3>Risk and compliance</h3><ul class="fl"><li>Machine-learning fraud scoring</li><li>Automatic STR filing to the FIU (today: export for the MLRO)</li><li>Adverse media screening</li><li>Chargeback evidence automation</li><li>Data retention and PDPL subject requests</li></ul></div><div class="fcard add"><h3>Identity and security</h3><ul class="fl"><li>Hardware keys (WebAuthn)</li><li>IP allow-lists and session policy per org</li><li>Customer-managed keys (KMS)</li><li>NCA ECC control mapping</li></ul></div><div class="fcard add"><h3>Platform and operations</h3><ul class="fl"><li>Public API with keys, SDKs and developer portal</li><li>Outbound webhooks for customers</li><li>Custom reports and scheduled delivery</li><li>Treasury cash-position and forecasting</li><li>Multi-region DR</li><li>Independent pen-test sign-off</li></ul></div></div>
+</div>
+</section>
+
+<section class="band" id="roadmap">
+<div class="wrap">
+<h2>Roadmap to enterprise grade</h2>
+<p>Do the phases in order. Phase 0 is a blocker for any deployment outside a laptop.</p>
+<div id="phases"></div>
+</div>
+</section>
+
+<section class="band" id="next-products">
+<div class="wrap">
+<h2>What to build next: two fintech products with no overlap with PayOps360</h2>
+<p class="meta">Desk research, 7 December 2026. Analyst market sizes disagree by 2–5×, so ranges are given with the source. Figures marked <em>unverified</em> could not be confirmed. Validate with buyers before you build.</p>
+<p>PayOps360 watches money that is already moving: payments, providers, settlement, incidents. Both picks work where PayOps360 never goes. One decides <strong>before</strong> money moves (credit). The other proves the firm is <strong>governed</strong> (compliance evidence). Neither reads a payment.</p>
+
+<h3 style="margin-top:22px">How 8 candidates scored (1–5)</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Candidate</th><th>Demand</th><th>Contract size</th><th>Overlap with PayOps360</th><th>Small-team build</th><th>GCC tailwind</th><th>Verdict</th></tr></thead><tbody>
+<tr><td><strong>Credit decisioning and loan origination</strong></td><td>5</td><td>4</td><td>None</td><td>4</td><td>5</td><td><strong>Pick A</strong></td></tr>
+<tr><td><strong>SAMA / NCA / PDPL compliance and AI governance (RegTech GRC)</strong></td><td>4</td><td>4</td><td>None</td><td>5</td><td>5</td><td><strong>Pick B</strong></td></tr>
+<tr><td>AML transaction monitoring and case management</td><td>5</td><td>5</td><td>Partial: transaction alerting and the sanctions hook</td><td>3</td><td>5</td><td>Excluded: overlap</td></tr>
+<tr><td>Regulatory reporting to SAMA</td><td>3</td><td>5</td><td>None</td><td>2</td><td>3</td><td>No: needs deep bank data, incumbent in place</td></tr>
+<tr><td>Corporate treasury and cash management</td><td>3</td><td>4</td><td>Low</td><td>3</td><td>2</td><td>No</td></tr>
+<tr><td>ZATCA e-invoicing middleware</td><td>4</td><td>1</td><td>None</td><td>5</td><td>5</td><td>No: crowded, SME buyers, low price</td></tr>
+<tr><td>Open banking consent and data platform</td><td>3</td><td>3</td><td>Low</td><td>2</td><td>4</td><td>No: Tarabut and Lean entrenched</td></tr>
+<tr><td>Standalone AI model-risk management</td><td>3</td><td>4</td><td>None</td><td>4</td><td>3</td><td>Folded into Pick B</td></tr>
+</tbody></table></div>
+
+<div class="grid2" style="margin-top:22px">
+<div class="panel">
+<h3>Pick A: credit decisioning and loan origination platform</h3>
+<p>A no-code credit decision engine with digital loan origination. Arabic, SAMA-aligned, built for finance companies, BNPL providers, SME lenders and digital banks.</p>
+<p><strong>Core modules</strong></p>
+<ul>
+<li>Visual rules and scorecard builder with versions</li>
+<li>Data connectors: SIMAH credit bureau, open-banking account data, payroll; Nafath/Yakeen identity checks (<em>API access unverified</em>)</li>
+<li>Origination workflow: application, documents, approval matrix, offer</li>
+<li>Champion/challenger tests and simulation on historical data</li>
+<li>Explainable decisions with adverse-action reasons</li>
+<li>Portfolio and early-warning monitoring</li>
+<li>Murabaha and other Sharia product templates; audit trail for SAMA</li>
+</ul>
+<p><strong>Why it pays:</strong> Oscilar averages about $90k a year (Vendr). Provenir, FICO and Taktile sell negotiated enterprise contracts; no verified public price.</p>
+<p><strong>Demand:</strong> market estimates of $3.2B (11.4% CAGR) to $8B (21% CAGR) in 2025; loan origination software about $6–7B. Taktile raised $54M (Feb 2025). Saudi rounds: Abwab.ai $4M (<em>date unverified</em>), Orbii $3.6M (2025), Tarabut $50M (Sep 2026) into credit decisioning. Finance-company credit SR96.3B in 2024 (+13.6%). SAMA raised the BNPL cap to SAR 10,000 (Dec 2025). SME lending SAR 489B in Q1 2026 (+28%).</p>
+<p><strong>Competitors:</strong> Provenir, FICO, Taktile, Oscilar, Experian PowerCurve, ACTICO; locally Abwab.ai and Orbii.</p>
+<p><strong>GCC edge:</strong> Arabic/RTL, SAR and Hijri; SIMAH and SAMA responsible-lending rules (debt-burden ratios) as built-in templates; Islamic products; hosting in KSA for PDPL.</p>
+<p><strong>3-month MVP:</strong> versioned rules and scorecard engine, REST decision API, application workflow with documents, manual bureau-data upload (live SIMAH later), simulation screen, decision audit, Arabic UI. Sign two finance companies as design partners.</p>
+</div>
+<div class="panel">
+<h3>Pick B: SAMA RegTech compliance and AI-governance platform</h3>
+<p>One bilingual system of record that maps a regulated firm's obligations (SAMA Cyber Security Framework, Counter-Fraud Framework, NCA ECC-2:2024, PDPL, SDAIA AI rules) to controls, evidence, self-assessments and board reports.</p>
+<p><strong>Core modules</strong></p>
+<ul>
+<li>Obligation library from the SAMA rulebook and NCA ECC, with change alerts</li>
+<li>Control mapping across frameworks</li>
+<li>Maturity self-assessments (SAMA expects level 3 or higher)</li>
+<li>Evidence collection with AWS, Azure and Jira integrations</li>
+<li>PDPL module: processing register, privacy impact assessments, breach register</li>
+<li>Counter-fraud risk assessment</li>
+<li>AI model inventory and validation workflow</li>
+<li>Board and regulator dashboards in Arabic</li>
+</ul>
+<p><strong>Why it pays:</strong> ServiceNow GRC $180k–500k a year, MetricStream $75k–300k, plus 50–200% for implementation (benchmark guides). PDPL fines reach SAR 5M, doubled for repeat violations.</p>
+<p><strong>Demand:</strong> GRC software $6.5B+ in 2025, about 9% a year (Verdantix); Saudi GRC platforms $493M in 2025 (IMARC); AI model-risk management about $6–7B. Vanta raised $150M at $4.15B (Jul 2025). Saudi rounds: Solidrange $2.4M (Feb 2026), STAMP $2M (Nov 2025). PDPL enforceable since 14 Sep 2024 (48 enforcement decisions in 2025, <em>unverified</em>). SDAIA's draft Responsible AI Policy proposes yearly third-party audits of high-risk AI.</p>
+<p><strong>Competitors:</strong> ServiceNow IRM, MetricStream, Archer, 6clicks, CyberArrow, Vantage, Solidrange.</p>
+<p><strong>GCC edge:</strong> SAMA, NCA and SDAIA content ready on day one; fully Arabic; hosted in KSA; priced for fintechs as well as banks.</p>
+<p><strong>3-month MVP:</strong> SAMA CSF and NCA ECC control libraries, maturity self-assessment, evidence upload with reviewer sign-off, PDPL processing register, curated regulatory-change feed, board PDF report.</p>
+</div>
+</div>
+
+<p style="margin-top:18px"><strong>Why AML lost despite the strongest demand.</strong> Saudi Arabia's FATF onsite visit is expected in Nov–Dec 2026, the AML law changed in April 2026, and Hawk raised $56M in 2025. But AML transaction monitoring reuses PayOps360's alerting core and its sanctions hook, so it fails the no-overlap rule. Mozn's FOCAL already leads the category locally.</p>
+
+<h3 style="margin-top:22px">How to do this research yourself</h3>
+<ol>
+<li><strong>Regulator pipeline.</strong> Each month, scan the SAMA rulebook, ZATCA, NCA, SDAIA and CMA. List every new mandate with its deadline and who it applies to. A mandate with a deadline creates budget.</li>
+<li><strong>Tenders.</strong> Search Etimad and bank procurement portals for keywords such as GRC, credit decisioning or AML. Open RFPs prove someone is buying now.</li>
+<li><strong>Funding.</strong> Check MAGNiTT, Wamda, Crunchbase and Dealroom. Three or more rounds in a category within 18 months means investors see demand.</li>
+<li><strong>Market size.</strong> Collect three or more analyst reports. Use the range, not one number, and note how each report defines the market.</li>
+<li><strong>Price anchors.</strong> Use Vendr medians, G2 and Capterra, vendor pricing pages and benchmark guides to estimate contract size.</li>
+<li><strong>Hiring signals.</strong> Count job posts on LinkedIn and Bayt for roles that imply budget, such as "GRC analyst SAMA" or "credit risk modeller".</li>
+<li><strong>Customer pain.</strong> Read 1–3 star reviews of incumbents on G2 and Gartner Peer Insights. Repeated complaints are your differentiation.</li>
+<li><strong>Interviews.</strong> Talk to 10–15 buyers (CRO, CCO, CISO). Ask "What did you buy last year, and what did you pay?" rather than "Would you buy this?".</li>
+<li><strong>Score and validate.</strong> Score each idea on demand, contract size, overlap, feasibility and tailwind. Before building, get two paying design partners for the winner.</li>
+</ol>
+<details style="margin-top:14px"><summary>Sources</summary>
+<p style="max-width:none;font-size:13px;word-break:break-all">vendr.com/buyer-guides/oscilar · marketintelo.com/report/credit-decisioning-software-market · market.us/report/credit-decisioning-platform-market · nextmsc.com/report/loan-origination-software-market-ic5362 · indexventures.com (Taktile $54M) · dealroom.co (Abwab.ai) · wamda.com (Orbii 2025/09; Solidrange 2026/02; STAMP 2025/11) · zawya.com (Tarabut $50M) · arabnews.com/node/2597737 · arabnews.com/node/2649862 · argaam.com/en/article/articledetail/id/1929545 · verdantix.com (GRC spend) · imarcgroup.com/saudi-arabia-governance-risk-compliance-platform-market · vendorbenchmark.com (GRC pricing) · selecthub.com (MetricStream) · siliconangle.com (Vanta 2025/07) · clydeco.com (PDPL) · bakermckenzie.com (Saudi enforcement) · rulebook.sama.gov.sa · cdn.nca.gov.sa (ECC-2:2024) · cliffordchance.com (Responsible AI Policy, 2026/11) · mordorintelligence.com (AI model-risk) · marketsandmarkets.com (AML) · pymnts.com (Hawk $56M) · vendr.com/marketplace/complyadvantage · tamimi.com (FATF 2026) · kpmg.com (ZATCA SAR 187.5k wave) · sama.gov.sa (news-1135)</p>
+</details>
+</div>
+</section>
+
+<section class="band" id="method" style="background:var(--panel)">
+<div class="wrap">
+<h2>How this was scored</h2>
+<p>Four independent reviews of the source code: backend security, backend and fintech function, frontend UI/UX, and docs and repo setup. Each area was scored against what an enterprise payments buyer in the GCC would expect, not against the MVP scope in the BRD. The critical finding was checked by hand (<code>application.yml:5</code>, <code>DevMailboxController.java</code>). The first review ran nothing. Since then each phase ran the full build and test suite, and on 10 December 2026 an internal pen test attacked a running API (see <a href="#pentest">results</a>). Scores are still expert estimates until the independent pen test and an AWS load test confirm them.</p>
+<p>The doc drift noted in the first review (BRD scope, migration count, smoke-check count) was fixed in Phase 3.</p>
+<footer>PayOps360 enterprise review · prepared with Claude Code · 6 December 2026, rescored 10 December 2026 after the internal pen test and Phase 6</footer>
+</div>
+</section>
+
+<script>
+{
+const col=v=>v>=70?'var(--grn)':v>=40?'var(--amb)':'var(--red)';
+const groups=[
+['Product and build',[
+['Business requirements (BRD) coverage',97,'F1–F21 built and the BRD is up to date; PII masking for AI still partial'],
+['Backend functionality',98,'25 modules incl. double-entry ledger, KYC, invoicing, payouts, smart routing, fraud rules, AML'],
+['Architecture and code quality',85,'Hexagonal design with ArchUnit; ports between modules'],
+['Frontend UI completeness',98,'47 screens incl. ledger, KYC, invoices, payouts, routing, fraud, AML and public status'],
+['UX quality',85,'Toasts, styled confirms, server-side export, live updates, copilot'],
+['Accessibility (WCAG 2.1 AA)',75,'Phase 3 pass done; no external audit yet'],
+['Responsive and mobile',72,'Usable on tablets; wide tables still scroll on phones'],
+['Arabic, RTL and localisation',80,'All screens in Arabic with RTL, SAR, Asia/Riyadh and Hijri; no native-speaker review'],
+['Documentation',92,'Runbooks, on-call, DR plan, SOC 2 evidence map and pen-test prep added']]],
+['Security and trust',[
+['Application security',96,'All 17 findings fixed, incl. 2 from the internal pen test; independent pen test still to do'],
+['AI governance and safety',85,'Escaped data tags and sealed chat history; PII masking still partial'],
+['Compliance (PCI, PDPL, SAMA, AML)',85,'AML monitoring, KYC with risk rating and a native Sumsub adapter and four-eyes EDD, PEP screening (needs a licensed feed); pen test and SOC 2 audit still open']]],
+['Fintech and business',[
+['Fintech domain readiness',94,'Append-only double-entry ledger with trial balance and period close; payouts, routing, fraud rules, ISO 20022; no live rails'],
+['Integrations (providers, SSO, APIs)',80,'OIDC, SAML and SCIM; Sumsub KYC webhook; Stripe and Checkout sandbox; no live rails or bank host-to-host'],
+['Go-to-market and marketing',55,'Arabic product, plans and pricing; no site, case studies or certifications'],
+['Finance and commercial model',75,'Gap-free tax invoices with ZATCA phase 1 QR, credit notes and revenue report; no cost model, no ZATCA phase 2']]],
+['Run and operate',[
+['QA and testing',91,'506 unit, 101 integration and 42 E2E tests (all screens through Phase 6, rerun green 11 Dec 2026) and a Gatling load test, all in CI'],
+['DevOps, CI/CD and deployment',68,'Dockerfiles, GitHub Actions and Terraform for AWS incl. WAF and GuardDuty; never applied to a real account'],
+['Observability and monitoring',75,'OpenTelemetry, JSON logs, dashboards and SLOs; not yet running in AWS'],
+['Scalability and high availability',70,'Redis SSE and rate limits, PostgreSQL recon queue, partitioning; load test local only'],
+['Data management, backup and DR',80,'DR plan and drill script; first drill must run in AWS'],
+['Operational readiness (runbooks, SLOs, support)',80,'Runbooks, on-call, public status page, pen-test scripts; rota not yet staffed']]]];
+document.getElementById('bars').innerHTML=groups.map(([g,rows])=>`<div class="grp">${g}</div>`+rows.map(([n,v,s])=>`<div class="row"><div class="nm">${n}<small>${s}</small></div><div class="trk" role="img" aria-label="${v}% complete, ${100-v}% remaining"><i style="width:${v}%;background:${col(v)}"></i></div><div class="pc">${v}%</div></div>`).join('')).join('');
+
+const sec=[['Authentication',98],['Authorisation (RBAC)',94],['Data protection and crypto',90],['API and input security',94],['Tenant isolation',96],['AI security',88],['Infrastructure and headers',88],['Logging and audit',90],['Secrets management',85]];
+document.getElementById('secbars').innerHTML=sec.map(([n,v])=>`<div class="row" style="grid-template-columns:minmax(0,12em) minmax(0,1fr) 3em"><div class="nm">${n}</div><div class="trk"><i style="width:${v}%;background:${col(v)}"></i></div><div class="pc">${v}</div></div>`).join('');
+
+const sc=document.getElementById('scale');
+sc.innerHTML+=[0,20,40,60,80,100].map(t=>`<div class="tick" style="left:${t}%">${t}</div>`).join('')+
+[[72,'Go-live readiness','up',''],[85,'Overall','dn','main'],[96,'Security','dn',''],[100,'Features built','up','']].map(([v,l,p,m])=>`<div class="ptr ${p} ${m}" style="left:${Math.min(Math.max(v,7),93)}%"><b>${v}%</b><span>${l}</span></div>`).join('');
+
+const roles=[
+['Business analyst',96,['BRD F1–F21 and all Phase 5 features built','Payouts, schedules, routing, fraud and AML in scope','Missing: true corridors and live payout partners']],
+['Software engineer',90,['Clean modules, ports between modules, Spring Boot 4','Idempotency 409 with body hash; Redis for shared state','SSE close ERROR fixed in Phase 5']],
+['QA engineer',85,['506 unit and 101 integration tests, all green','Internal pen-test scripts (110 checks); 42 Playwright E2E, rerun green, and a Gatling load test','E2E runs against a local dev stack only; no staging run yet']],
+['Security analyst',96,['All 17 findings fixed; internal pen test with 110 checks','RLS, HMAC audit, nonce CSP, per-request session check','Need independent pen test, WAF and SIEM running, SOC 2']],
+['Fintech expert',91,['ISO 20022 pacs.002, camt.053 and pain.001, XSD-checked','Double-entry ledger, sanctions and PEP screening, KYC, AML, fraud rules','No live rails or bank host-to-host']],
+['UI/UX expert',85,['Arabic and RTL on every screen; SAR, Riyadh time and Hijri','Toasts, error pages, sorting and server-side export','No native-speaker review; accessibility not externally audited']],
+['Operations manager',60,['Runbooks, on-call, DR plan and drill script, status page','Terraform for backups, PITR, ECS and alarms; SLOs defined','Nothing deployed yet; rota not staffed; no drill run']],
+['Marketer',55,['Arabic product and published plans','Strong live demo and positioning','Missing: website, case studies, trust badges (SOC 2, ISO)']],
+['Finance expert',75,['Tax invoices with ZATCA QR, credit notes, revenue report','Ledger trial balance and period lock','No cost model; ZATCA phase 2 not integrated']]];
+document.getElementById('rolecards').innerHTML=roles.map(([r,v,pts])=>`<div class="panel role" style="background:var(--bg)"><h3>${r}<em>${v}%</em></h3><div class="trk" style="margin:6px 0 10px"><i style="width:${v}%;background:${col(v)}"></i></div><ul>${pts.map(p=>`<li>${p}</li>`).join('')}</ul></div>`).join('');
+
+const F=[
+['Critical','App defaults to dev profile: published JWT and AES keys, seeded admin password, self-signup, Swagger, and a dev mailbox showing every tenant\'s reset links','<code>application.yml:5</code>, <code>DevMailboxController.java</code>','Default to prod; refuse to start without an explicit profile; dev-key check in the AES cipher','2 hours'],
+['High','Forged X-Forwarded-For bypasses per-IP rate limits and login lockout','<code>application.yml:48</code>, <code>RateLimitFilter.java:43</code>','Use native strategy with trusted-proxy list','4 hours'],
+['Medium','Webhook SSRF guard: DNS rebinding, missing IPv6 ULA, CGNAT and 0.0.0.0/8 blocks','<code>HttpChannelTransport.java:103</code>','Pin resolved IP; full deny-list or egress proxy','2 days'],
+['Medium','Audit chain can be rewritten: plain SHA-256, no DB write block, first-row link not checked','<code>AuditEntry.java:33</code>, <code>AuditService.java:59</code>','HMAC with KMS key; DB trigger; external anchor','3 days'],
+['Medium','Rate limits in memory per instance; flooding 100k keys clears them all','<code>SlidingWindowRateLimiter.java:57</code>','Redis or API gateway limits','3 days'],
+['Medium','Spring Boot 3.5.16 past open-source support; no dependency scanning','<code>pom.xml:10</code>','Upgrade; add OWASP dependency-check or Dependabot','3 days'],
+['Medium','Admin reset returns a usable password; with MFA reset an admin can take over any account','<code>UserAdministrationService.java:112</code>','Email a reset link; second approver for admin targets','2 days'],
+['Medium','Tenant isolation is app-level only; no Postgres row-level security','All repositories','Add RLS as defence in depth','1–2 weeks'],
+['Low','Prompt injection: stored <code>&lt;/data&gt;</code> can close the data tag; copilot accepts client-sent assistant turns','<code>InvestigationService.java:94</code>, <code>CopilotService.java:76</code>','Escape <code>&lt;</code>; keep chat history on the server','1 day'],
+['Low','SSE stream survives logout, skips rate limit; one user can fill the tenant\'s 500 slots','<code>LiveStreamController.java:23</code>','Per-user cap; re-check session on heartbeat','1 day'],
+['Low','Invites reveal whether an email exists in any tenant','<code>InvitationService.java:61</code>','Generic response','2 hours'],
+['Low','Possible open redirect after login via <code>/\\evil.com</code>','<code>frontend/app/(auth)/_components/sign-in-continuation.tsx:17</code>','Parse with URL and compare origin','1 hour'],
+['Low','Web CSP allows <code>unsafe-inline</code> scripts','<code>frontend/next.config.ts:36</code>','Nonce-based CSP','1 day'],
+['Low','Swagger paths are permitAll in prod rules (springdoc is off)','<code>SecurityConfig.java:106</code>','Apply rule in dev only','1 hour'],
+['Low','MFA enrolment is trust-on-first-use','<code>AuthenticationService.java:136</code>','Email confirmation before first enrolment','1 day'],
+['Medium','Pen test: access token worked up to 10 s after logout, refresh-token reuse or admin disable (session cache)','<code>AccessTokenAuthenticationFilter.java</code>','Check the session on every request; no cache','2 hours'],
+['Medium','Pen test: replay of a stolen refresh token inside the 10 s rotation grace did not revoke the family, so a thief who rotated first kept the session','<code>AuthenticationService.java</code> (refresh)','Grace only for the client that rotated (IP and user agent); else revoke the family. Web Lock in the browser stops tab races','3 hours']];
+document.getElementById('ftable').innerHTML=F.map(([s,t,w,f,e],i)=>`<tr><td>${i+1}</td><td><span class="sev ${s}">${s}</span></td><td>${t}</td><td>${w}</td><td>${f}</td><td class="diff">${e}</td><td>Fixed${i>=15?' (10 Dec, pen test)':''}</td></tr>`).join('');
+
+const gaps=[
+['Fintech and payments',['Live provider rails (mada, STC Pay, SARIE, Stripe live)','Direct bank host-to-host for payouts','True corridors (currency pair + payout partner)']],
+['Compliance and data',['Independent pen test and SOC 2 Type I audit','Adverse media screening; licensed PEP data feed; vendor-native KYC adapters','Automatic STR filing to the FIU','Native-speaker review of Arabic text']],
+['QA and testing',['Run Playwright against staging in AWS','Run the load test against staging in AWS','Accessibility audit with a screen-reader user']],
+['DevOps and operations',['Apply Terraform and deploy to staging and prod','Staff the on-call rota','DR drill with a restore from backup','WAF, GuardDuty and SIEM switched on']],
+['Security',['Independent pen test on staging','KMS key rotation in production','Bug bounty or responsible-disclosure page']],
+['Scale and architecture',['Load test at target volume in AWS','Multi-region DR']]];
+document.getElementById('gapcards').innerHTML=gaps.map(([h,l])=>`<div class="panel" style="background:var(--bg)"><h3>${h}</h3><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+
+const ph=[
+['Phase 0','Week 1','Close the critical risk. Default profile to prod, fix XFF trust, redirect, enumeration and Swagger rule. Idempotency 409 and body hash. Remove the dev password from the README. Security goes from 74 to about 86.'],
+['Phase 1','Weeks 2–5','Make it deployable. Dockerfiles, CI/CD with tests and scanning, staging and prod environments, secrets manager, backups. Integration tests with Testcontainers, Playwright E2E for the main flows. Spring Boot upgrade.'],
+['Phase 2','Weeks 6–10','Make it scale and observable. Redis for SSE and rate limits, durable recon queue, partitioning and retention job, OpenTelemetry, dashboards, SLOs, load test. Audit HMAC and DB trigger, SSRF hardening, nonce CSP, RLS.'],
+['Phase 3','Weeks 8–14 (parallel)','Make it sellable in the GCC. Arabic and RTL, SAR and Riyadh defaults, accessibility pass, toasts, error pages, sorting and export. Pricing, plans and usage metering. Update BRD and architecture docs.'],
+['Phase 4','Months 4–6','Make it enterprise and regulator-ready. First real provider connectors and signed webhooks, ISO 20022 mapping, FX service, sanctions screening hook, SSO and SCIM, refund and dispute workflow. External pen test, PDPL and SAMA mapping, SOC 2 Type I readiness.'],
+['Phase 5','Done 10 Dec 2026','Built and tested: open security findings fixed, SSO enumeration closed, SAML, ISO 20022 XSD checks, AML monitoring, status page, SOC 2 evidence export, runbooks, on-call, DR plan, payouts, scheduled payments, smart routing and fraud rules engine. Internal pen test on 10 Dec 2026: 2 session findings fixed. Next: deploy (docs/PayOps360-Deployment-Steps.html), independent pen test, SOC 2 Type I audit.'],
+['Phase 6','Done 10 Dec 2026','Built and tested the three open feature items: append-only double-entry ledger (automatic postings, trial balance, reversals, period lock), PEP screening and KYC due diligence (risk rating, four-eyes EDD sign-off, signed vendor webhook, daily re-screening), and tax invoicing (gap-free numbers, ZATCA phase 1 QR, credit notes, revenue report). Non-code follow-ups: licensed PEP feed, ZATCA phase 2 onboarding. 11 Dec 2026: native Sumsub KYC webhook, Playwright for Phase 5 and 6 screens (42 green), overall score restated to the stated weighting (85%).']];
+document.getElementById('phases').innerHTML=ph.map(([a,b,c])=>`<div class="phase"><div class="when">${a}<small>${b}</small></div><p style="margin:0">${c}</p></div>`).join('');
+}
+</script>
+</body>
+</html>

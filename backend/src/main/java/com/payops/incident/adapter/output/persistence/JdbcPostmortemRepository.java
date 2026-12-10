@@ -1,8 +1,8 @@
 package com.payops.incident.adapter.output.persistence;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import com.payops.incident.application.port.output.PostmortemRepository;
 import com.payops.incident.domain.Postmortem;
 import com.payops.shared.domain.ConflictException;
@@ -85,7 +85,7 @@ class JdbcPostmortemRepository implements PostmortemRepository {
     private String toJson(Object value) {
         try {
             return objectMapper.writeValueAsString(value);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("Cannot serialise postmortem", e);
         }
     }
@@ -93,7 +93,7 @@ class JdbcPostmortemRepository implements PostmortemRepository {
     private <T> T fromJson(String json, TypeReference<T> type) {
         try {
             return objectMapper.readValue(json == null ? "[]" : json, type);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("Corrupt postmortem document", e);
         }
     }

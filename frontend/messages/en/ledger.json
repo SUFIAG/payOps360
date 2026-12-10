@@ -1,0 +1,59 @@
+{
+  "title": "Ledger",
+  "subtitle": "Double-entry books. Captures, settlements, refunds, chargebacks and payouts post automatically; every entry balances and history is never edited.",
+  "tabs": { "trial": "Trial balance", "journal": "Journal", "accounts": "Accounts", "close": "Period close" },
+  "balanced": "Balanced",
+  "unbalanced": "Out of balance",
+  "allCurrencies": "All currencies",
+  "asOf": "As of",
+  "currency": "Currency",
+  "account": "Account",
+  "type": "Type",
+  "debit": "Debit",
+  "credit": "Credit",
+  "balance": "Balance",
+  "total": "Total",
+  "empty": "Nothing posted yet",
+  "emptyHint": "Entries appear within a minute of a payment, refund or payout changing.",
+  "journal": {
+    "filterKind": "Filter by kind",
+    "allKinds": "All kinds",
+    "source": "Source reference",
+    "date": "Date",
+    "description": "Description",
+    "lines": "Lines",
+    "postedBy": "Posted by",
+    "reversedBy": "Reversed by entry {id}",
+    "reverses": "Reverses entry {id}",
+    "reverse": "Reverse",
+    "reason": "Reason for the reversal",
+    "reversed": "Reversing entry posted",
+    "new": "New manual entry",
+    "addLine": "Add line",
+    "removeLine": "Remove line",
+    "effectiveAt": "Entry date",
+    "post": "Post entry",
+    "posted": "Entry posted",
+    "difference": "Difference: {amount}"
+  },
+  "accounts": {
+    "code": "Code",
+    "name": "Name",
+    "system": "System",
+    "create": "Add account",
+    "created": "Account added"
+  },
+  "close": {
+    "current": "Locked through {date} by {email}",
+    "none": "No period is locked. Entries can be dated any day.",
+    "help": "Locking closes every day up to and including the date. No entry can be dated inside a locked period; automatic postings for it are dated today. A lock only moves forward.",
+    "date": "Lock through",
+    "lock": "Lock period",
+    "locked": "Period locked"
+  },
+  "enum": {
+    "ASSET": "Asset", "LIABILITY": "Liability", "EQUITY": "Equity", "INCOME": "Income", "EXPENSE": "Expense",
+    "PAYMENT_CAPTURE": "Capture", "PAYMENT_SETTLE": "Settlement", "REFUND": "Refund", "CHARGEBACK": "Chargeback",
+    "PAYOUT": "Payout", "MANUAL": "Manual", "REVERSAL": "Reversal"
+  }
+}

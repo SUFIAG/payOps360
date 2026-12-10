@@ -1,0 +1,158 @@
+{
+  "list": {
+    "title": "Payments",
+    "subtitle": "Search, filter and inspect every transaction across the provider network.",
+    "exportCsv": "Export CSV",
+    "exportTitle": "Download every payment that matches the current filters (up to 100,000 rows)",
+    "exportDone": "Payments exported to CSV",
+    "tableCaption": "Payments matching the current filters, {sort}",
+    "sortDefault": "newest first",
+    "sortedBy": "sorted by {column}, {dir, select, asc {ascending} other {descending}}",
+    "range": "{from}–{to} of {total} payments",
+    "refreshing": "refreshing…",
+    "page": "Page {page} of {pages}",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "emptyTitle": "No payments match",
+    "emptyHint": "Try widening the filters or asking the AI a different question."
+  },
+  "live": {
+    "goLive": "Go live",
+    "live": "Live",
+    "newPayments": "{count, plural, one {# new payment} other {# new payments}}"
+  },
+  "smart": {
+    "ariaLabel": "Ask in plain English",
+    "placeholder": "Ask in plain English, e.g. failed card payments over 500 GBP to Pakistan today",
+    "ask": "Ask AI",
+    "dismiss": "Dismiss explanation"
+  },
+  "filters": {
+    "search": "Search",
+    "searchPlaceholder": "Reference, customer, card…",
+    "status": "Status",
+    "anyStatus": "Any status",
+    "statusSelected": "{count} selected — add…",
+    "provider": "Provider",
+    "allProviders": "All providers",
+    "method": "Method",
+    "allMethods": "All methods",
+    "risk": "Risk",
+    "anyRisk": "Any",
+    "stuck": "Stuck",
+    "stuckTitle": "Show only stuck payments",
+    "active": "Active filters",
+    "clearAll": "Clear all",
+    "removeFilter": "Remove filter {label}"
+  },
+  "chips": {
+    "provider": "Provider: {value}",
+    "method": "Method: {value}",
+    "risk": "Risk: {value}",
+    "currency": "Currency: {value}",
+    "min": "≥ {value}",
+    "max": "≤ {value}",
+    "stuck": "Stuck only",
+    "since": "Since {value}",
+    "text": "“{value}”"
+  },
+  "views": {
+    "label": "Saved views",
+    "choose": "Saved views…",
+    "none": "No saved views",
+    "save": "Save view",
+    "saveTitle": "Save current view",
+    "saveDescription": "Saves the current filters and sort order in this browser.",
+    "name": "View name",
+    "namePlaceholder": "e.g. Failed card payments",
+    "saved": "View “{name}” saved",
+    "applied": "View “{name}” applied",
+    "delete": "Delete saved view",
+    "deleteTitle": "Delete the view “{name}”?",
+    "deleteDescription": "It is removed from this browser only. Payments are not affected.",
+    "deleted": "View deleted"
+  },
+  "table": {
+    "reference": "Reference",
+    "created": "Created",
+    "amount": "Amount",
+    "provider": "Provider",
+    "method": "Method",
+    "country": "Country",
+    "status": "Status",
+    "risk": "Risk",
+    "latency": "Latency",
+    "stuck": "Stuck",
+    "ms": "{value} ms"
+  },
+  "methods": {
+    "CARD": "Card",
+    "DIGITAL_WALLET": "Digital wallet",
+    "BANK_TRANSFER": "Bank transfer",
+    "REAL_TIME_PAYMENT": "Real-time payment",
+    "CASH_PICKUP": "Cash pickup",
+    "BNPL": "Buy now, pay later"
+  },
+  "detail": {
+    "back": "All payments",
+    "stuck": "Stuck",
+    "created": "Created {date} · status changed {ago}",
+    "provider": "Provider",
+    "customer": "Customer",
+    "method": "Method",
+    "country": "Country",
+    "risk": "Risk",
+    "latencyRetries": "Latency · Retries",
+    "latencyValue": "{latency} · {retries, plural, one {# retry} other {# retries}}",
+    "ms": "{value} ms"
+  },
+  "actions": {
+    "retry": "Retry",
+    "retryTitle": "Retry payment {reference}?",
+    "retryDescription": "The payment is resubmitted to the provider. This is recorded in the audit log.",
+    "retried": "Retry submitted for {reference}",
+    "changeStatus": "Change status",
+    "changeTitle": "Change payment status",
+    "changeDescription": "Manually transition {reference}. This is recorded in the audit log.",
+    "newStatus": "New status",
+    "reason": "Reason",
+    "reasonPlaceholder": "Why is this change needed?",
+    "confirmChange": "Confirm change",
+    "changed": "Status changed to {status}"
+  },
+  "ai": {
+    "title": "AI Explanation",
+    "subtitle": "What happened, why, and what to do next",
+    "generating": "Generating explanation",
+    "retryRecommended": "Retry recommended",
+    "doNotRetry": "Do not retry",
+    "suggestedProvider": "Suggested provider",
+    "operatorAction": "Operator action",
+    "customerMessage": "Customer message",
+    "quoted": "“{text}”",
+    "generated": "Generated {ago}"
+  },
+  "timeline": {
+    "title": "Lifecycle",
+    "events": "{count, plural, one {# event} other {# events}}",
+    "empty": "No lifecycle events recorded",
+    "by": "by {actor}"
+  },
+  "risk": {
+    "title": "Risk assessment",
+    "score": "Risk score",
+    "scoreValue": "{score} / 100",
+    "none": "No risk factors flagged."
+  },
+  "compliance": {
+    "screening": "Sanctions screening",
+    "screeningStatus": {
+      "CLEAR": "Screening clear",
+      "POTENTIAL_MATCH": "Potential sanctions match",
+      "CONFIRMED_MATCH": "Confirmed sanctions match",
+      "NOT_SCREENED": "Not screened"
+    },
+    "downloadPacs002": "Download ISO 20022 (pacs.002)",
+    "downloadFailed": "Could not download the pacs.002 report"
+  }
+}

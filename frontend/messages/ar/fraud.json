@@ -1,0 +1,90 @@
+{
+  "title": "مراجعة الاحتيال",
+  "subtitle": "تقيّم القواعد كل عملية دفع. العمليات فوق درجة المراجعة تنتظر هنا، وفوق درجة الحظر تُوقف.",
+  "tabs": {
+    "cases": "قائمة المراجعة",
+    "rules": "القواعد",
+    "lists": "قوائم الحظر والسماح"
+  },
+  "cases": {
+    "filter": "تصفية الحالات حسب الحالة",
+    "payment": "عملية الدفع",
+    "amount": "المبلغ",
+    "score": "الدرجة",
+    "decision": "القرار",
+    "reasons": "الأسباب",
+    "customer": "العميل",
+    "created": "تاريخ الرصد",
+    "approve": "موافقة",
+    "decline": "رفض",
+    "reviewed": "تم حفظ المراجعة",
+    "empty": "لا توجد حالات",
+    "note": {
+      "APPROVE": "Approved after review in the console.",
+      "DECLINE": "Declined after review in the console."
+    }
+  },
+  "rules": {
+    "title": "مجموعة القواعد، الإصدار {version}",
+    "subtitle": "كل قاعدة مفعّلة تضيف وزنها إلى الدرجة. قواعد الظل تُحسب وتُسجل لكنها لا تغيّر القرار.",
+    "reviewAt": "المراجعة عند الدرجة",
+    "blockAt": "الحظر عند الدرجة",
+    "note": "ملاحظة التغيير",
+    "col": {
+      "name": "الاسم",
+      "type": "النوع",
+      "weight": "الوزن",
+      "threshold": "الحد",
+      "window": "النافذة (دقيقة)",
+      "values": "القيم",
+      "mode": "الوضع",
+      "enabled": "مفعّلة"
+    },
+    "remove": "حذف القاعدة",
+    "add": "إضافة قاعدة",
+    "newName": "قاعدة جديدة",
+    "backtest": "اختبار على آخر 30 يوماً",
+    "publish": "نشر إصدار جديد",
+    "published": "نُشر الإصدار {version} من مجموعة القواعد",
+    "backtestResult": "نتيجة الاختبار",
+    "draft": "المسودة",
+    "current": "الحالية",
+    "evaluated": "العمليات التي قُيّمت"
+  },
+  "lists": {
+    "subtitle": "عناصر قائمة الحظر تُحظر دائماً، وعناصر قائمة السماح تتجاوز القواعد.",
+    "list": "القائمة",
+    "kind": "النوع",
+    "value": "القيمة",
+    "note": "ملاحظة",
+    "add": "إضافة",
+    "addedBy": "أُضيفت",
+    "remove": "حذف العنصر",
+    "empty": "لا توجد عناصر"
+  },
+  "enum": {
+    "PENDING": "معلقة",
+    "APPROVED": "موافق عليها",
+    "DECLINED": "مرفوضة",
+    "BLOCKED": "محظورة",
+    "SHADOW": "ظل",
+    "ALLOW": "سماح",
+    "REVIEW": "مراجعة",
+    "BLOCK": "حظر",
+    "ACTIVE": "فعّالة",
+    "CUSTOMER": "عميل",
+    "COUNTRY": "دولة",
+    "BIN": "BIN البطاقة",
+    "EMAIL_DOMAIN": "نطاق البريد",
+    "VELOCITY_COUNT": "عدد مدفوعات كبير",
+    "VELOCITY_AMOUNT": "حجم مدفوعات كبير",
+    "AMOUNT_ABOVE": "مبلغ كبير",
+    "COUNTRY_IN_LIST": "دولة في القائمة",
+    "CUSTOMER_IN_LIST": "عميل في القائمة",
+    "BIN_IN_LIST": "BIN في القائمة",
+    "NEW_CUSTOMER_HIGH_AMOUNT": "عميل جديد بمبلغ كبير",
+    "CURRENCY_MISMATCH": "العملة لا تطابق الدولة",
+    "UNUSUAL_HOUR": "وقت غير معتاد",
+    "MODEL_SCORE_ABOVE": "درجة مخاطر عالية من النموذج"
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "page": {
+    "title": "التنبيهات",
+    "subtitle": "إشارات مبنية على القواعد وأخرى يكتشفها الذكاء الاصطناعي عبر مزودي الخدمة والمدفوعات."
+  },
+  "summary": {
+    "open": "مفتوحة",
+    "acknowledged": "تم الإقرار بها",
+    "resolved24h": "تم حلها (24 ساعة)",
+    "openBySeverity": "المفتوحة حسب الخطورة"
+  },
+  "filters": {
+    "status": "حالة التنبيه",
+    "severity": "الخطورة",
+    "allSeverities": "كل مستويات الخطورة",
+    "sort": "الترتيب حسب"
+  },
+  "sort": {
+    "newest": "الأحدث أولاً",
+    "oldest": "الأقدم أولاً",
+    "severity": "الخطورة (الأعلى أولاً)",
+    "status": "الحالة",
+    "lastSeen": "آخر ظهور"
+  },
+  "list": {
+    "label": "التنبيهات",
+    "count": "{count, plural, zero {لا توجد تنبيهات} one {تنبيه واحد} two {تنبيهان} few {{formatted} تنبيهات} many {{formatted} تنبيهًا} other {{formatted} تنبيه}}",
+    "aiDetected": "اكتشفه الذكاء الاصطناعي",
+    "rule": "قاعدة",
+    "provider": "مزود الخدمة",
+    "payment": "الدفعة {reference}",
+    "incident": "الحادثة {reference}",
+    "metricVsThreshold": "مقابل الحد",
+    "detected": "اكتُشف {time}",
+    "lastSeen": "آخر ظهور {time}",
+    "resolved": "تم الحل {time}",
+    "resolvedBy": "تم الحل {time} بواسطة <name>{actor}</name>",
+    "acknowledgedBy": "أقرّ به <name>{actor}</name> {time}"
+  },
+  "types": {
+    "PROVIDER_DEGRADED": "تراجع أداء مزود الخدمة",
+    "PROVIDER_DOWN": "توقف مزود الخدمة",
+    "FAILURE_RATE_SPIKE": "ارتفاع حاد في نسبة الإخفاق",
+    "LATENCY_SPIKE": "ارتفاع حاد في زمن الاستجابة",
+    "VOLUME_DROP": "انخفاض في الحجم",
+    "VOLUME_SURGE": "ارتفاع مفاجئ في الحجم",
+    "STUCK_PAYMENTS": "مدفوعات عالقة",
+    "HIGH_RISK_PAYMENT": "دفعة عالية المخاطر",
+    "FAILURE_CLUSTER": "تكتل إخفاقات"
+  },
+  "empty": {
+    "title": "لا توجد تنبيهات مطابقة لعوامل التصفية",
+    "hint": "الوضع هادئ. ستظهر الإشارات الجديدة هنا تلقائيًا."
+  },
+  "actions": {
+    "acknowledge": "إقرار",
+    "resolve": "حل",
+    "resolveAlert": "حل التنبيه"
+  },
+  "dialogs": {
+    "resolveTitle": "حل التنبيه",
+    "resolutionNote": "ملاحظة الحل",
+    "resolutionPlaceholder": "ما السبب وكيف تمت معالجته؟",
+    "confirmResolveTitle": "حل التنبيه {reference}؟",
+    "confirmResolveDescription": "سيُغلق التنبيه مع ملاحظة الحل التي أدخلتها."
+  },
+  "toast": {
+    "acknowledged": "تم الإقرار بالتنبيه {reference}",
+    "resolved": "تم حل التنبيه {reference}",
+    "acknowledgeFailed": "تعذّر الإقرار بالتنبيه",
+    "resolveFailed": "تعذّر حل التنبيه"
+  }
+}

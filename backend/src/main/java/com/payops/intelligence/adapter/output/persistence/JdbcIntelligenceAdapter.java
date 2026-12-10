@@ -21,7 +21,10 @@ import java.util.Map;
 @RequiredArgsConstructor
 class JdbcIntelligenceAdapter implements CustomerBehaviorPort, ProviderSeriesPort, AiGovernancePort {
 
-    private static final String USD = FxRates.sqlToUsd("amount", "currency");
+    /** Built per query so a rate refresh takes effect without a restart. */
+    private static String usd() {
+        return FxRates.sqlToUsd("amount", "currency");
+    }
 
     private final JdbcTemplate jdbc;
 
@@ -35,7 +38,7 @@ class JdbcIntelligenceAdapter implements CustomerBehaviorPort, ProviderSeriesPor
                        count(DISTINCT country) FILTER (WHERE created_at >= ?) AS countries_24h
                 FROM payments
                 WHERE organization_id = ? AND customer_ref = ? AND created_at >= ? AND created_at < ?
-                """.formatted(USD),
+                """.formatted(usd()),
                 (rs, i) -> new CustomerProfile(rs.getBigDecimal("avg_usd").setScale(2, RoundingMode.HALF_UP),
                         rs.getLong("payments_30d"), rs.getLong("payments_1h"), rs.getLong("failures_24h"),
                         rs.getLong("countries_24h")),
@@ -92,6 +95,15 @@ class JdbcIntelligenceAdapter implements CustomerBehaviorPort, ProviderSeriesPor
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """, organizationId, userId, feature, engine, (int) inputTokens, (int) outputTokens,
                 (int) Math.min(latencyMs, Integer.MAX_VALUE), success);
+    }
+
+    @Override
+    public long tokensUsed(long organizationId, Instant from, Instant to) {
+        Long tokens = jdbc.queryForObject("""
+                SELECT coalesce(sum(input_tokens::BIGINT + output_tokens), 0) FROM ai_interactions
+                WHERE organization_id = ? AND created_at >= ? AND created_at < ?
+                """, Long.class, organizationId, ts(from), ts(to));
+        return tokens == null ? 0 : tokens;
     }
 
     private static Timestamp ts(Instant instant) {

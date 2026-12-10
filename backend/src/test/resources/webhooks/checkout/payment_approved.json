@@ -1,0 +1,33 @@
+{
+  "id": "evt_az5sblvku4ge3dwpztvyizgcau",
+  "type": "payment_approved",
+  "version": "1.0.33",
+  "created_on": "2026-12-07T09:30:12.512Z",
+  "data": {
+    "id": "pay_mbabizu24mvu3mela5njyhpit4",
+    "action_id": "act_mbabizu24mvu3mela5njyhpit4",
+    "amount": 25000,
+    "currency": "AED",
+    "approved": true,
+    "status": "Authorized",
+    "auth_code": "770687",
+    "response_code": "10000",
+    "response_summary": "Approved",
+    "reference": "ORD-5023-4E89",
+    "processed_on": "2026-12-07T09:30:12.394Z",
+    "customer": {"id": "cus_udst2tfldj6upmye2reztkmm4i"},
+    "source": {
+      "id": "src_nwd3m4in3hkuddfpjsaevunhdy",
+      "type": "card",
+      "scheme": "Visa",
+      "last4": "4242",
+      "bin": "424242",
+      "card_type": "CREDIT",
+      "issuer_country": "AE",
+      "expiry_month": 6,
+      "expiry_year": 2029
+    },
+    "metadata": {}
+  },
+  "_links": {"self": {"href": "https://api.sandbox.checkout.com/workflows/events/evt_az5sblvku4ge3dwpztvyizgcau"}}
+}

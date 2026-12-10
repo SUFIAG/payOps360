@@ -11,10 +11,17 @@ import java.util.UUID;
  */
 public class User {
 
+    /**
+     * Stored instead of a password hash for accounts that sign in only through the
+     * organisation's identity provider (single sign-on just-in-time or SCIM provisioning).
+     * It is not a BCrypt hash, so no password can ever match it.
+     */
+    public static final String EXTERNAL_CREDENTIAL = "!sso-only";
+
     private final Long id;
     private final UUID publicId;
     private final long organizationId;
-    private final String email;
+    private String email;
     private String fullName;
     private String passwordHash;
     private Role role;
@@ -84,6 +91,17 @@ public class User {
                 null, null, now, 0);
     }
 
+    /**
+     * Account created by the organisation's identity provider (SSO just-in-time sign-in or
+     * SCIM). It has no usable password and can only sign in through single sign-on.
+     */
+    public static User provisionExternal(long organizationId, String email, String fullName, Role role,
+                                         boolean active, Instant now) {
+        return new User(null, UUID.randomUUID(), organizationId, email.trim().toLowerCase(), fullName.trim(),
+                EXTERNAL_CREDENTIAL, role, active ? UserStatus.ACTIVE : UserStatus.DISABLED, 0, null, false, now,
+                false, null, null, null, null, now, 0);
+    }
+
     // ------------------------------------------------------------- onboarding
 
     public void acceptInvitation(String passwordHash, Instant now) {
@@ -108,6 +126,21 @@ public class User {
 
     public boolean isInvited() {
         return status == UserStatus.INVITED;
+    }
+
+    /** True when the account has no password and signs in only through single sign-on. */
+    public boolean signsInWithSsoOnly() {
+        return EXTERNAL_CREDENTIAL.equals(passwordHash);
+    }
+
+    /**
+     * The identity provider vouched for the e-mail address: a pending invitation or e-mail
+     * verification is settled. The password (or its unusable placeholder) is left untouched.
+     */
+    public void confirmIdentityThroughSso() {
+        if (status == UserStatus.INVITED || status == UserStatus.PENDING_VERIFICATION) {
+            this.status = UserStatus.ACTIVE;
+        }
     }
 
     // ------------------------------------------------------------------ login
@@ -137,7 +170,7 @@ public class User {
         lockedUntil = null;
         lastLoginAt = now;
         lastLoginIp = ipAddress;
-        if (passwordMaxAge != null && passwordChangedAt.plus(passwordMaxAge).isBefore(now)) {
+        if (passwordMaxAge != null && !signsInWithSsoOnly() && passwordChangedAt.plus(passwordMaxAge).isBefore(now)) {
             mustChangePassword = true;
         }
     }
@@ -157,6 +190,10 @@ public class User {
 
     public void resetPassword(String temporaryPasswordHash, Instant now) {
         requireOnboarded();
+        if (signsInWithSsoOnly()) {
+            throw new DomainException("SSO_MANAGED_ACCOUNT",
+                    "This account signs in through the organisation's identity provider and has no password");
+        }
         this.passwordHash = temporaryPasswordHash;
         this.passwordChangedAt = now;
         this.mustChangePassword = true;
@@ -229,6 +266,11 @@ public class User {
 
     public void rename(String fullName) {
         this.fullName = fullName.trim();
+    }
+
+    /** Changes the login e-mail address; the caller checks that the address is free. */
+    public void changeEmail(String normalizedEmail) {
+        this.email = normalizedEmail.trim().toLowerCase();
     }
 
     // ---------------------------------------------------------------- getters

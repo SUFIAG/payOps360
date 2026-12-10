@@ -1,0 +1,121 @@
+# Rolls one environment to a given image tag: schema migration task first, then the backend
+# (migrations must stay backward compatible with the tasks still running), then the
+# web console. ECS keeps old tasks until new ones are healthy and rolls back on failure.
+name: Deploy environment
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        required: true
+        type: string
+      image_tag:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    name: ${{ inputs.environment }} @ ${{ inputs.image_tag }}
+    runs-on: ubuntu-24.04
+    environment: ${{ inputs.environment }}
+    concurrency:
+      group: deploy-${{ inputs.environment }}
+      cancel-in-progress: false
+    env:
+      CLUSTER: payops360-${{ inputs.environment }}
+    steps:
+      - name: Validate image tag
+        run: |
+          [[ "${{ inputs.image_tag }}" =~ ^[0-9a-f]{40}$ ]] || { echo "image_tag must be a full git SHA"; exit 1; }
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Check both images exist
+        run: |
+          for c in backend frontend; do
+            aws ecr describe-images --repository-name "payops360/$c" --image-ids imageTag="${{ inputs.image_tag }}" > /dev/null
+          done
+
+      # Schema migration as its own one-shot task (the only holder of the schema owner's
+      # credentials). The backend rollout starts only if it exits 0; the API also refuses to
+      # start against a schema older than its code.
+      - name: Current migrate task definition
+        run: aws ecs describe-task-definition --task-definition "$CLUSTER-migrate" --query taskDefinition > migrate-td.json
+      - id: migrate-td
+        uses: aws-actions/amazon-ecs-render-task-definition@8d79160660ad39c402a16e5fc7cd2a32e8f7d6b7 # v1.9.1
+        with:
+          task-definition: migrate-td.json
+          container-name: migrate
+          image: ${{ vars.ECR_REGISTRY }}/payops360/backend:${{ inputs.image_tag }}
+      - name: Run schema migration
+        env:
+          TASK_DEFINITION_FILE: ${{ steps.migrate-td.outputs.task-definition }}
+        run: |
+          set -euo pipefail
+          # Fields that describe-task-definition returns but register-task-definition refuses.
+          jq 'del(.taskDefinitionArn, .revision, .status, .requiresAttributes, .compatibilities,
+                  .registeredAt, .registeredBy, .deregisteredAt)' "$TASK_DEFINITION_FILE" > migrate-register.json
+          td_arn=$(aws ecs register-task-definition --cli-input-json file://migrate-register.json \
+            --query taskDefinition.taskDefinitionArn --output text)
+          # Same subnets and security group as the backend service (it is allowed to reach the database).
+          network=$(aws ecs describe-services --cluster "$CLUSTER" --services backend \
+            --query 'services[0].networkConfiguration' --output json)
+          task_arn=$(aws ecs run-task --cluster "$CLUSTER" --task-definition "$td_arn" --launch-type FARGATE \
+            --network-configuration "$network" --started-by "deploy-${{ inputs.image_tag }}" \
+            --query 'tasks[0].taskArn' --output text)
+          [[ "$task_arn" == arn:* ]] || { echo "Migration task did not start"; exit 1; }
+          echo "Migration task: $task_arn"
+          # Large data migrations can take a while: wait up to 60 minutes.
+          for _ in $(seq 1 120); do
+            status=$(aws ecs describe-tasks --cluster "$CLUSTER" --tasks "$task_arn" --query 'tasks[0].lastStatus' --output text)
+            [[ "$status" == "STOPPED" ]] && break
+            sleep 30
+          done
+          exit_code=$(aws ecs describe-tasks --cluster "$CLUSTER" --tasks "$task_arn" \
+            --query 'tasks[0].containers[?name==`migrate`].exitCode | [0]' --output text)
+          reason=$(aws ecs describe-tasks --cluster "$CLUSTER" --tasks "$task_arn" --query 'tasks[0].stoppedReason' --output text)
+          echo "Migration task status=$status exitCode=$exit_code reason=$reason"
+          [[ "$status" == "STOPPED" && "$exit_code" == "0" ]] || {
+            echo "::error::Schema migration failed or timed out; see log stream prefix 'migrate' in /payops360/${{ inputs.environment }}/backend"
+            exit 1
+          }
+
+      - name: Current backend task definition
+        run: aws ecs describe-task-definition --task-definition "$CLUSTER-backend" --query taskDefinition > backend-td.json
+      - id: backend-td
+        uses: aws-actions/amazon-ecs-render-task-definition@8d79160660ad39c402a16e5fc7cd2a32e8f7d6b7 # v1.9.1
+        with:
+          task-definition: backend-td.json
+          container-name: backend
+          image: ${{ vars.ECR_REGISTRY }}/payops360/backend:${{ inputs.image_tag }}
+      - uses: aws-actions/amazon-ecs-deploy-task-definition@a00d4d57ac0de1a99b39fe469f3d898d38717c2b # v2.6.4
+        with:
+          task-definition: ${{ steps.backend-td.outputs.task-definition }}
+          cluster: ${{ env.CLUSTER }}
+          service: backend
+          wait-for-service-stability: true
+          wait-for-minutes: 20
+
+      - name: Current frontend task definition
+        run: aws ecs describe-task-definition --task-definition "$CLUSTER-frontend" --query taskDefinition > frontend-td.json
+      - id: frontend-td
+        uses: aws-actions/amazon-ecs-render-task-definition@8d79160660ad39c402a16e5fc7cd2a32e8f7d6b7 # v1.9.1
+        with:
+          task-definition: frontend-td.json
+          container-name: frontend
+          image: ${{ vars.ECR_REGISTRY }}/payops360/frontend:${{ inputs.image_tag }}
+      - uses: aws-actions/amazon-ecs-deploy-task-definition@a00d4d57ac0de1a99b39fe469f3d898d38717c2b # v2.6.4
+        with:
+          task-definition: ${{ steps.frontend-td.outputs.task-definition }}
+          cluster: ${{ env.CLUSTER }}
+          service: frontend
+          wait-for-service-stability: true
+          wait-for-minutes: 15
+
+      - name: Summary
+        run: echo "Deployed \`${{ inputs.image_tag }}\` to **${{ inputs.environment }}**" >> "$GITHUB_STEP_SUMMARY"

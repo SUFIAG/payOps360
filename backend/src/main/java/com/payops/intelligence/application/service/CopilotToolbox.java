@@ -1,7 +1,7 @@
 package com.payops.intelligence.application.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.payops.analytics.domain.AnalyticsModels;
 import com.payops.intelligence.application.port.output.GenerativeAiPort.AiTool;
 import com.payops.intelligence.application.port.output.OperationsDataPort;
@@ -190,7 +190,7 @@ class CopilotToolbox {
     private String toJson(Object value) {
         try {
             return objectMapper.writeValueAsString(value);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return "{\"error\":\"serialisation failed\"}";
         }
     }

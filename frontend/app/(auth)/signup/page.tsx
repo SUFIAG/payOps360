@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Building2, MailCheck } from "lucide-react";
 import { Button, ErrorNote, Input, Label, Select, Skeleton } from "@/components/ui/primitives";
 import { authApi } from "@/lib/api/endpoints";
@@ -10,10 +11,12 @@ import type { SignupInput } from "@/types/api";
 import { AuthHeading, AuthLayout, useAuthConfig } from "../_components/auth-layout";
 import { PasswordStrength, isPasswordAcceptable } from "../_components/password-strength";
 
-const CURRENCIES = ["USD", "EUR", "GBP", "SAR", "AED", "INR", "PKR", "EGP", "NGN", "KES", "SGD", "AUD", "CAD", "JPY"];
-const EMPTY: SignupInput = { organizationName: "", fullName: "", email: "", password: "", baseCurrency: "USD" };
+/** GCC currencies first, then the most common reporting currencies of the region's partners. */
+const CURRENCIES = ["SAR", "AED", "QAR", "KWD", "BHD", "OMR", "EGP", "USD", "EUR", "GBP"];
+const EMPTY: SignupInput = { organizationName: "", fullName: "", email: "", password: "", baseCurrency: "SAR" };
 
 export default function SignupPage() {
+  const t = useTranslations("auth");
   const config = useAuthConfig();
   const [form, setForm] = useState<SignupInput>(EMPTY);
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -49,8 +52,8 @@ export default function SignupPage() {
     return (
       <AuthLayout stepKey="disabled">
         <div className="space-y-5">
-          <AuthHeading title="Sign-up is by invitation" description="Self-service organisation sign-up is not available on this deployment. Ask your PayOps360 administrator for an invitation." />
-          <Button asChild variant="secondary" className="w-full"><Link href="/login">Back to sign in</Link></Button>
+          <AuthHeading title={t("signup.disabledTitle")} description={t("signup.disabledDescription")} />
+          <Button asChild variant="secondary" className="w-full"><Link href="/login">{t("links.backToSignIn")}</Link></Button>
         </div>
       </AuthLayout>
     );
@@ -60,47 +63,47 @@ export default function SignupPage() {
     <AuthLayout stepKey={sentTo ? "sent" : "form"}>
       {sentTo ? (
         <div className="space-y-5">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-jade-500/10 text-jade-400"><MailCheck className="h-5 w-5" /></div>
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-jade-500/10 text-jade-400"><MailCheck className="h-5 w-5" aria-hidden /></div>
           <AuthHeading
-            title="Verify your email"
-            description={<>We sent a verification link to <span className="font-medium text-foreground">{sentTo}</span>. Open it within 24 hours to activate your workspace.</>}
+            title={t("signup.sentTitle")}
+            description={t.rich("signup.sentDescription", { email: sentTo, strong: (chunks) => <span dir="ltr" className="font-medium text-foreground">{chunks}</span> })}
           />
           <div className="flex gap-2">
-            <Button asChild variant="secondary" className="flex-1"><Link href={`/verify-email?email=${encodeURIComponent(sentTo)}`}>Resend link</Link></Button>
-            <Button asChild className="flex-1"><Link href="/login">Go to sign in</Link></Button>
+            <Button asChild variant="secondary" className="flex-1"><Link href={`/verify-email?email=${encodeURIComponent(sentTo)}`}>{t("signup.resend")}</Link></Button>
+            <Button asChild className="flex-1"><Link href="/login">{t("links.goToSignIn")}</Link></Button>
           </div>
         </div>
       ) : (
         <form onSubmit={(e) => { e.preventDefault(); void submit(); }} className="space-y-4">
-          <AuthHeading title="Create your organization" description="Set up a PayOps360 workspace. You'll be its first administrator." />
+          <AuthHeading title={t("signup.title")} description={t("signup.description")} />
           <div>
-            <Label htmlFor="organizationName">Organization name</Label>
+            <Label htmlFor="organizationName">{t("fields.organizationName")}</Label>
             <Input id="organizationName" required autoFocus autoComplete="organization" maxLength={200} value={form.organizationName} onChange={set("organizationName")} />
           </div>
           <div className="grid grid-cols-[1fr_auto] gap-3">
             <div>
-              <Label htmlFor="fullName">Your full name</Label>
+              <Label htmlFor="fullName">{t("fields.fullName")}</Label>
               <Input id="fullName" required autoComplete="name" maxLength={200} value={form.fullName} onChange={set("fullName")} />
             </div>
             <div>
-              <Label htmlFor="baseCurrency">Currency</Label>
-              <Select id="baseCurrency" value={form.baseCurrency} onChange={set("baseCurrency")}>
+              <Label htmlFor="baseCurrency">{t("fields.currency")}</Label>
+              <Select id="baseCurrency" dir="ltr" title={t("signup.currencyHint")} value={form.baseCurrency} onChange={set("baseCurrency")}>
                 {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
               </Select>
             </div>
           </div>
           <div>
-            <Label htmlFor="email">Work email</Label>
-            <Input id="email" type="email" required autoComplete="username" value={form.email} onChange={set("email")} />
+            <Label htmlFor="email">{t("fields.workEmail")}</Label>
+            <Input id="email" type="email" dir="ltr" required autoComplete="username" value={form.email} onChange={set("email")} />
           </div>
           <div>
-            <Label htmlFor="password">Password</Label>
-            <Input id="password" type="password" required autoComplete="new-password" value={form.password} onChange={set("password")} />
+            <Label htmlFor="password">{t("fields.password")}</Label>
+            <Input id="password" type="password" dir="ltr" required autoComplete="new-password" value={form.password} onChange={set("password")} />
           </div>
           <PasswordStrength password={form.password} email={form.email} fullName={form.fullName} minLength={minLength} />
           <ErrorNote message={error} />
-          <Button type="submit" className="w-full" size="lg" loading={busy} disabled={!valid}><Building2 className="h-4 w-4" /> Create organization</Button>
-          <p className="text-center text-xs text-muted">Already have an account? <Link href="/login" className="text-jade-400 hover:underline">Sign in</Link></p>
+          <Button type="submit" className="w-full" size="lg" loading={busy} disabled={!valid}><Building2 className="h-4 w-4" aria-hidden /> {t("signup.submit")}</Button>
+          <p className="text-center text-xs text-muted">{t("signup.haveAccount")} <Link href="/login" className="text-jade-400 hover:underline">{t("signup.signIn")}</Link></p>
         </form>
       )}
     </AuthLayout>

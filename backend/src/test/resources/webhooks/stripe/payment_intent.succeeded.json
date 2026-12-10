@@ -1,0 +1,30 @@
+{
+  "id": "evt_3QaT7mJ2eZvKYlo21AbCdEfG",
+  "object": "event",
+  "api_version": "2024-06-20",
+  "created": 1765101600,
+  "livemode": false,
+  "pending_webhooks": 1,
+  "request": {"id": "req_8f2KdLq0WmXa9z", "idempotency_key": "d1b8c3c2-4e1a-4c55-9a9e-31d1f9a4b7c0"},
+  "type": "payment_intent.succeeded",
+  "data": {
+    "object": {
+      "id": "pi_3QaT7mJ2eZvKYlo21h8xYz9W",
+      "object": "payment_intent",
+      "amount": 15075,
+      "amount_capturable": 0,
+      "amount_received": 15075,
+      "capture_method": "automatic",
+      "currency": "sar",
+      "customer": "cus_RkY2pQe8sT3vWx",
+      "description": "Order ORD-20261207-0042",
+      "last_payment_error": null,
+      "latest_charge": "ch_3QaT7mJ2eZvKYlo21x0Lk4Pq",
+      "livemode": false,
+      "metadata": {"order_id": "ORD-20261207-0042"},
+      "payment_method": "pm_1QaT7lJ2eZvKYlo2mN5bVc8d",
+      "payment_method_types": ["card"],
+      "status": "succeeded"
+    }
+  }
+}

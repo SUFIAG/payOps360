@@ -1,0 +1,126 @@
+{
+  "title": "Analytics",
+  "subtitle": "Volume, conversion and provider performance across your payment estate.",
+  "windows": { "PT1H": "1h", "PT24H": "24h", "P7D": "7d", "P30D": "30d" },
+  "kpis": {
+    "volume": "Volume",
+    "transactions": "Transactions",
+    "successRate": "Success rate",
+    "p95Latency": "p95 latency",
+    "revenueAtRisk": "Revenue at risk",
+    "highRisk": "High-risk payments",
+    "stuck": "Stuck payments",
+    "customers": "Customers"
+  },
+  "kpi": {
+    "noPrior": "No prior period",
+    "vsPrev": "vs prev."
+  },
+  "units": { "ms": "{value} ms" },
+  "noData": "No data in this range",
+  "briefing": {
+    "title": "AI Executive Briefing",
+    "subtitle": "A concise narrative of performance, risks and actions",
+    "generatedAt": "Generated {time}",
+    "generate": "Generate briefing",
+    "regenerate": "Regenerate",
+    "intro": "Generate an executive summary of the current operating picture, written by the PayOps360 insight engine."
+  },
+  "volume": {
+    "title": "Volume & transactions",
+    "subtitle": "{currency} processed and transaction count per interval",
+    "label": "Payment volume in {currency} and transaction count per interval for the selected range",
+    "seriesVolume": "Volume ({currency})",
+    "seriesTransactions": "Transactions",
+    "axisTransactions": "Txns"
+  },
+  "successRate": {
+    "title": "Success rate",
+    "subtitle": "Succeeded ÷ completed, per interval",
+    "label": "Payment success rate per interval for the selected range, against a 95% target",
+    "series": "Success rate"
+  },
+  "providers": {
+    "title": "Provider comparison",
+    "subtitle": "Success rate vs p95 latency",
+    "label": "Success rate and p95 latency for each provider in the selected range",
+    "seriesSuccess": "Success rate %",
+    "seriesLatency": "p95 latency (ms)"
+  },
+  "methods": {
+    "title": "Payment method mix",
+    "subtitle": "Share of transactions",
+    "label": "Share of transactions by payment method for the selected range"
+  },
+  "risk": {
+    "title": "Risk distribution",
+    "subtitle": "Transactions by risk level",
+    "label": "Number of transactions at each risk level for the selected range"
+  },
+  "failures": {
+    "title": "Top failure reasons",
+    "subtitle": "Failed transactions by reason",
+    "label": "Number of failed transactions for each of the top failure reasons in the selected range",
+    "series": "Failures"
+  },
+  "failureCodes": {
+    "AUTHENTICATION_FAILED": "Authentication failed",
+    "BENEFICIARY_BANK_REJECTED": "Beneficiary bank rejected",
+    "CARD_EXPIRED": "Card expired",
+    "COMPLIANCE_HOLD": "Compliance hold",
+    "CURRENCY_NOT_SUPPORTED": "Currency not supported",
+    "DO_NOT_HONOR": "Do not honor",
+    "FRAUD_SUSPECTED": "Fraud suspected",
+    "INSUFFICIENT_FUNDS": "Insufficient funds",
+    "INVALID_ACCOUNT": "Invalid account",
+    "INVALID_REQUEST": "Invalid request",
+    "ISSUER_UNAVAILABLE": "Issuer unavailable",
+    "LIMIT_EXCEEDED": "Limit exceeded",
+    "NETWORK_ERROR": "Network error",
+    "PROCESSOR_TIMEOUT": "Processor timeout",
+    "RATE_LIMITED": "Rate limited",
+    "UNSPECIFIED": "Unspecified"
+  },
+  "corridors": {
+    "title": "Corridors",
+    "subtitle": "Performance by destination country",
+    "caption": "Payment count, volume and success rate by destination country",
+    "empty": "No corridor data in this range",
+    "country": "Country",
+    "payments": "Payments",
+    "volume": "Volume ({currency})",
+    "successRate": "Success rate"
+  },
+
+  "reporting": {
+    "title": "Reporting",
+    "subtitle": "Exchange rates behind the reporting currency, and bank-statement exports.",
+    "fx": {
+      "title": "Exchange rates",
+      "loading": "Loading rates…",
+      "asOf": "Rates as of {date} · source {source}",
+      "builtIn": "Built-in",
+      "builtInDate": "built-in table",
+      "indicative": "Indicative rates, used only to show USD totals in your reporting currency.",
+      "refresh": "Refresh rates",
+      "refreshed": "Exchange rates refreshed"
+    },
+    "camt": {
+      "title": "ISO 20022 statement (camt.053)",
+      "hint": "Booked payments per currency for up to {max} days, in your organisation's time zone.",
+      "from": "From",
+      "to": "To",
+      "currency": "Currency",
+      "allCurrencies": "All",
+      "download": "Download XML",
+      "errors": {
+        "required": "Choose both dates.",
+        "order": "The start date must be on or before the end date.",
+        "tooLong": "A statement covers at most {max} days.",
+        "ISO_RANGE_INVALID": "Choose a period of at most {max} days, with the start date on or before the end date.",
+        "ISO_STATEMENT_TOO_LARGE": "This period has too many entries for one statement. Choose a shorter period or a single currency.",
+        "ISO_CURRENCY_INVALID": "Enter a three-letter ISO 4217 currency code, for example SAR."
+      }
+    }
+  }
+}

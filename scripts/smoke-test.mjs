@@ -3,7 +3,11 @@
 import crypto from "node:crypto";
 
 const BASE = process.argv[2] ?? "http://localhost:8417";
-const PASSWORD = process.env.PAYOPS_ADMIN_PASSWORD ?? "PayOps#Admin2026";
+const PASSWORD = process.env.PAYOPS_ADMIN_PASSWORD;
+if (!PASSWORD) {
+  console.error("Set PAYOPS_ADMIN_PASSWORD to the demo admin password (the value the dev backend was started with).");
+  process.exit(2);
+}
 let failures = 0;
 let passes = 0;
 

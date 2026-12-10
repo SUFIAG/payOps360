@@ -2,16 +2,20 @@
 
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
-import { BrainCircuit, Radar, ShieldCheck, Sparkles, Zap } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { BrainCircuit, Languages, Radar, ShieldCheck, Sparkles, Zap } from "lucide-react";
 import { Logo } from "@/components/shell/logo";
 import { authApi } from "@/lib/api/endpoints";
+import { switchAnonymousLocale } from "@/lib/locale";
+import { formatNumber, formatPercent } from "@/lib/utils";
 
 /**
  * Two-column frame shared by every sign-in and onboarding page: the ink
- * story panel on the left, the form column on the right. `stepKey` re-runs
+ * story panel at the start, the form column at the end. `stepKey` re-runs
  * the entry animation when a multi-step form changes step.
  */
 export function AuthLayout({ children, stepKey }: { children: React.ReactNode; stepKey?: string }) {
+  const t = useTranslations("auth.layout");
   return (
     <div className="grid h-dvh overflow-hidden lg:grid-cols-[1.05fr_1fr]">
       <section className="ink-panel relative hidden overflow-hidden px-14 py-10 lg:flex lg:flex-col lg:justify-between">
@@ -19,41 +23,38 @@ export function AuthLayout({ children, stepKey }: { children: React.ReactNode; s
 
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }} className="relative z-10 max-w-xl">
           <span className="inline-flex items-center gap-2 rounded-full border border-[#d6b574]/30 bg-[#d6b574]/10 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.16em] text-[#e6cc96]">
-            <Sparkles className="h-3.5 w-3.5" /> AI-native payment operations
+            <Sparkles className="h-3.5 w-3.5" aria-hidden /> {t("badge")}
           </span>
           <h1 className="mt-5 font-display text-[2.5rem] font-semibold leading-[1.12] tracking-[-0.025em] text-[#f4f2ed] xl:text-[2.85rem]">
-            See every payment.<br /><em className="text-gradient-brand not-italic">Resolve issues before customers notice.</em>
+            {t("headline")}<br /><em className="text-gradient-brand not-italic">{t("headlineAccent")}</em>
           </h1>
           <p className="mt-5 max-w-lg text-sm leading-relaxed text-[#a5a29a] xl:text-[15px]">
-            One calm command center for providers, corridors and incidents — with an AI copilot, anomaly detection and
-            automated root-cause analysis watching every settlement, around the clock.
+            {t("intro")}
           </p>
 
           <LiveLedgerCard />
 
           <ul className="mt-8 grid grid-cols-2 gap-x-8 gap-y-4 border-t border-white/10 pt-6">
-            {[
-              [Radar, "Real-time anomaly detection"],
-              [BrainCircuit, "AI root-cause analysis"],
-              [Zap, "Smart routing advice"],
-              [ShieldCheck, "Bank-grade security & audit"],
-            ].map(([Icon, title]) => {
-              const I = Icon as React.ElementType;
-              return (
-                <li key={title as string} className="flex items-center gap-3 text-[13px] text-[#d9d5cc]">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/[0.06] ring-1 ring-white/10"><I className="h-3.5 w-3.5 text-[#6fd3ae]" /></span>
-                  {title as string}
-                </li>
-              );
-            })}
+            {([
+              [Radar, "anomaly"],
+              [BrainCircuit, "rootCause"],
+              [Zap, "routing"],
+              [ShieldCheck, "security"],
+            ] as const).map(([Icon, key]) => (
+              <li key={key} className="flex items-center gap-3 text-[13px] text-[#d9d5cc]">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/[0.06] ring-1 ring-white/10"><Icon className="h-3.5 w-3.5 text-[#6fd3ae]" aria-hidden /></span>
+                {t(`features.${key}`)}
+              </li>
+            ))}
           </ul>
         </motion.div>
 
-        <p className="relative z-10 text-[11px] text-[#8e897f]">© {new Date().getFullYear()} PayOps360 · ISO 27001-aligned controls · Encrypted at rest and in transit</p>
+        <p className="relative z-10 text-[11px] text-[#8e897f]">{t("footer", { year: new Date().getFullYear() })}</p>
       </section>
 
-      <section className="console-backdrop flex items-center justify-center overflow-y-auto p-6">
-        <motion.div key={stepKey} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} className="w-full max-w-sm py-6">
+      <section className="console-backdrop relative flex items-center justify-center overflow-y-auto p-6">
+        <LanguageSwitch />
+        <motion.div key={stepKey} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-sm py-6">
           <div className="mb-8 lg:hidden"><Logo /></div>
           {children}
         </motion.div>
@@ -77,8 +78,28 @@ export function useAuthConfig() {
   return useQuery({ queryKey: ["auth-config"], queryFn: authApi.config, staleTime: 5 * 60_000, retry: false });
 }
 
+/** Language toggle for pages without a session: stores the choice in the locale cookie and reloads. */
+function LanguageSwitch() {
+  const t = useTranslations("auth.layout");
+  const locale = useLocale();
+  const target = locale === "ar" ? "en" : "ar";
+  return (
+    <button
+      type="button"
+      data-testid="auth-language-switch"
+      aria-label={t("switchLanguage")}
+      onClick={() => switchAnonymousLocale(target)}
+      className="absolute end-4 top-4 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-surface-2/70 px-2.5 py-1.5 text-xs font-medium text-muted transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-jade-500/40"
+    >
+      <Languages className="h-3.5 w-3.5" aria-hidden />
+      <span lang={target}>{t("switchLanguageLabel")}</span>
+    </button>
+  );
+}
+
 /** Decorative preview: a success-rate line that draws itself, framed like a ledger statement. */
 function LiveLedgerCard() {
+  const t = useTranslations("auth.layout.ledger");
   const line = "M0 38 C 20 34, 34 36, 52 30 S 86 22, 104 26 S 140 14, 160 16 S 196 8, 220 10 S 262 6, 280 4";
   return (
     <motion.div
@@ -88,17 +109,17 @@ function LiveLedgerCard() {
       className="mt-8 rounded-2xl border [@media(max-height:820px)]:hidden border-white/10 bg-white/[0.04] p-5 backdrop-blur-sm"
       aria-hidden
     >
-      <div className="flex items-start justify-between">
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.16em] text-[#8e897f]">Settlement success · last 24h</p>
-          <p className="mt-1 font-display text-3xl font-semibold tracking-tight tabular-nums text-[#f4f2ed]">99.42<span className="text-xl text-[#a5a29a]">%</span></p>
+          <p className="text-[11px] uppercase tracking-[0.16em] text-[#8e897f]">{t("title")}</p>
+          <p className="mt-1 font-display text-3xl font-semibold tracking-tight tabular-nums text-[#f4f2ed]" dir="ltr">{formatPercent(99.42, 2).slice(0, -1)}<span className="text-xl text-[#a5a29a]">%</span></p>
         </div>
         <span className="flex items-center gap-1.5 rounded-full bg-[#3fbf92]/12 px-2.5 py-1 text-[11px] text-[#6fd3ae]">
           <span className="relative flex h-1.5 w-1.5">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#3fbf92] opacity-60" />
             <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#3fbf92]" />
           </span>
-          Live
+          {t("live")}
         </span>
       </div>
       <svg viewBox="0 0 280 44" className="mt-3 h-12 w-full" preserveAspectRatio="none">
@@ -113,9 +134,9 @@ function LiveLedgerCard() {
           initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 0.5, duration: 1.6, ease: "easeInOut" }} />
       </svg>
       <div className="mt-3 grid grid-cols-3 gap-4 border-t border-white/10 pt-3 text-[11px] text-[#8e897f]">
-        <div><p>Volume</p><p className="mt-0.5 font-mono text-[13px] text-[#eeece7]">$4.82M</p></div>
-        <div><p>p95 latency</p><p className="mt-0.5 font-mono text-[13px] text-[#eeece7]">412 ms</p></div>
-        <div><p>Open incidents</p><p className="mt-0.5 font-mono text-[13px] text-[#e6cc96]">1</p></div>
+        <div><p>{t("volume")}</p><p className="mt-0.5 font-mono text-[13px] text-[#eeece7]" dir="ltr">$4.82M</p></div>
+        <div><p>{t("latency")}</p><p className="mt-0.5 font-mono text-[13px] text-[#eeece7]" dir="ltr">412 ms</p></div>
+        <div><p>{t("openIncidents")}</p><p className="mt-0.5 font-mono text-[13px] text-[#e6cc96]">{formatNumber(1)}</p></div>
       </div>
     </motion.div>
   );

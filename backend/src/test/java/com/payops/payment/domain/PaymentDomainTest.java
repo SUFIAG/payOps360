@@ -84,14 +84,15 @@ class PaymentDomainTest {
 
     @Test
     void cardPaymentsAcceptOnlyLastFourDigits() {
-        assertThatThrownBy(() -> Payment.initiate(1, null, null, Money.of("10", "USD"), 1, "C1", PaymentMethod.CARD,
+        assertThatThrownBy(() -> Payment.initiate(1, null, null, null, Money.of("10", "USD"), 1, "C1", PaymentMethod.CARD,
                 "4111111111111111", "US", "op", NOW)).isInstanceOf(DomainException.class);
-        assertThatThrownBy(() -> Payment.initiate(1, null, null, Money.of("10", "USD"), 1, "C1", PaymentMethod.CARD,
-                null, "US", "op", NOW)).isInstanceOf(DomainException.class);
+        // Provider webhooks may not report the card; the merchant REST API still requires it (PaymentController).
+        assertThat(Payment.initiate(1, null, null, null, Money.of("10", "USD"), 1, "C1", PaymentMethod.CARD,
+                null, "US", "op", NOW).cardLast4()).isNull();
     }
 
     private static Payment card() {
-        return Payment.initiate(1, "idem-1", "ORD-1", Money.of("125.00", "GBP"), 7, "CUS-1", PaymentMethod.CARD,
+        return Payment.initiate(1, "idem-1", null, "ORD-1", Money.of("125.00", "GBP"), 7, "CUS-1", PaymentMethod.CARD,
                 "4242", "pk", "api", NOW);
     }
 }

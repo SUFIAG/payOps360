@@ -69,7 +69,10 @@ class DemoDataSeeder implements ApplicationRunner {
         }
         log.info("Empty database detected: seeding demo tenant");
         Organization org = organizations.save(new Organization(null, UUID.randomUUID(), "Atlas Remit (Demo)",
-                "atlas-remit", false, true, "USD"));
+                "atlas-remit", false, true, "SAR"));
+        // The demo tenant shows every feature, so it is not held back by plan limits.
+        jdbc.update("INSERT INTO billing_subscriptions (organization_id, plan_code, effective_from, changed_by) "
+                + "VALUES (?, 'ENTERPRISE', now(), 'demo-seed')", org.id());
         seedUsers(org.id());
         seedProviders(org.id());
         int payments = seedHistory(org.id());
@@ -79,12 +82,28 @@ class DemoDataSeeder implements ApplicationRunner {
 
     private void seedUsers(long orgId) {
         Instant now = clock.instant();
-        String hash = passwordHasher.hash(adminPassword);
+        String password = adminPassword;
+        if (password == null || password.isBlank()) {
+            password = randomPassword();
+            // Dev profile only. Shown once, on the local console, when the demo tenant is first seeded.
+            log.warn("PAYOPS_ADMIN_PASSWORD is not set. Generated demo password for all seeded users: {}", password);
+        }
+        String hash = passwordHasher.hash(password);
         users.save(User.register(orgId, adminEmail, "Amira Khan", hash, Role.ADMIN, false, now));
         users.save(User.register(orgId, "ops@payops360.io", "Daniel Okafor", hash, Role.OPERATIONS_MANAGER, false, now));
         users.save(User.register(orgId, "analyst@payops360.io", "Priya Raman", hash, Role.ANALYST, false, now));
         users.save(User.register(orgId, "support@payops360.io", "Luis Ortega", hash, Role.SUPPORT, false, now));
         users.save(User.register(orgId, "auditor@payops360.io", "Grace Chen", hash, Role.AUDITOR, false, now));
+    }
+
+    private static String randomPassword() {
+        String alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+        java.security.SecureRandom random = new java.security.SecureRandom();
+        StringBuilder sb = new StringBuilder("Dv#9");
+        for (int i = 0; i < 16; i++) {
+            sb.append(alphabet.charAt(random.nextInt(alphabet.length())));
+        }
+        return sb.toString();
     }
 
     private void seedProviders(long orgId) {

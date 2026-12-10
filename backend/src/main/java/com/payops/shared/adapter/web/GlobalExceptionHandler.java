@@ -3,6 +3,8 @@ package com.payops.shared.adapter.web;
 import com.payops.shared.domain.ConflictException;
 import com.payops.shared.domain.DomainException;
 import com.payops.shared.domain.NotFoundException;
+import com.payops.shared.domain.QuotaExceededException;
+import com.payops.shared.domain.RateLimitExceededException;
 import com.payops.shared.domain.UnauthorizedException;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
@@ -48,6 +50,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ConflictException.class)
     ResponseEntity<ApiResponse<Void>> conflict(ConflictException ex) {
         return error(HttpStatus.CONFLICT, ex.code(), ex.getMessage(), null);
+    }
+
+    @ExceptionHandler(QuotaExceededException.class)
+    ResponseEntity<ApiResponse<Void>> quota(QuotaExceededException ex) {
+        return error(HttpStatus.PAYMENT_REQUIRED, ex.code(), ex.getMessage(),
+                Map.of("metric", ex.metric(), "limit", String.valueOf(ex.limit())));
     }
 
     @ExceptionHandler(DomainException.class)
@@ -100,6 +108,33 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(NoResourceFoundException.class)
     ResponseEntity<ApiResponse<Void>> noRoute(NoResourceFoundException ex) {
         return error(HttpStatus.NOT_FOUND, "NOT_FOUND", "Resource not found", null);
+    }
+
+    @ExceptionHandler(org.springframework.web.HttpRequestMethodNotSupportedException.class)
+    ResponseEntity<ApiResponse<Void>> methodNotAllowed(org.springframework.web.HttpRequestMethodNotSupportedException ex) {
+        return error(HttpStatus.METHOD_NOT_ALLOWED, "METHOD_NOT_ALLOWED", "This endpoint does not support " + ex.getMethod(), null);
+    }
+
+    @ExceptionHandler(org.springframework.web.HttpMediaTypeNotSupportedException.class)
+    ResponseEntity<ApiResponse<Void>> unsupportedMediaType(org.springframework.web.HttpMediaTypeNotSupportedException ex) {
+        return error(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "UNSUPPORTED_MEDIA_TYPE", "Unsupported content type", null);
+    }
+
+    @ExceptionHandler(org.springframework.web.HttpMediaTypeNotAcceptableException.class)
+    ResponseEntity<Void> notAcceptable(org.springframework.web.HttpMediaTypeNotAcceptableException ex) {
+        // No body: the client accepts none of the types this endpoint can write.
+        return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).build();
+    }
+
+    @ExceptionHandler(org.springframework.web.bind.MissingServletRequestParameterException.class)
+    ResponseEntity<ApiResponse<Void>> badParameter(Exception ex) {
+        return error(HttpStatus.BAD_REQUEST, "BAD_REQUEST", "A request parameter is missing or invalid", null);
+    }
+
+    /** The client went away (closed tab, navigated, live stream ended). Nothing can be written back. */
+    @ExceptionHandler(org.springframework.web.context.request.async.AsyncRequestNotUsableException.class)
+    void clientGone(org.springframework.web.context.request.async.AsyncRequestNotUsableException ex) {
+        log.debug("Client disconnected: {}", ex.getMessage());
     }
 
     @ExceptionHandler(Exception.class)

@@ -1,0 +1,158 @@
+{
+  "list": {
+    "title": "المدفوعات",
+    "subtitle": "ابحث في جميع العمليات عبر شبكة مزودي الخدمة وصفِّها واطّلع على تفاصيلها.",
+    "exportCsv": "تصدير CSV",
+    "exportTitle": "تنزيل جميع المدفوعات المطابقة لعوامل التصفية الحالية (حتى 100,000 صف)",
+    "exportDone": "تم تصدير المدفوعات إلى ملف CSV",
+    "tableCaption": "المدفوعات المطابقة لعوامل التصفية الحالية، {sort}",
+    "sortDefault": "الأحدث أولاً",
+    "sortedBy": "مرتبة حسب {column}، {dir, select, asc {تصاعدياً} other {تنازلياً}}",
+    "range": "{from}–{to} من أصل {total} دفعة",
+    "refreshing": "جارٍ التحديث…",
+    "page": "صفحة {page} من {pages}",
+    "previousPage": "الصفحة السابقة",
+    "nextPage": "الصفحة التالية",
+    "emptyTitle": "لا توجد مدفوعات مطابقة",
+    "emptyHint": "جرّب توسيع عوامل التصفية أو اطرح على الذكاء الاصطناعي سؤالاً مختلفاً."
+  },
+  "live": {
+    "goLive": "تشغيل البث المباشر",
+    "live": "مباشر",
+    "newPayments": "{count, plural, zero {لا توجد دفعات جديدة} one {دفعة جديدة واحدة} two {دفعتان جديدتان} few {# دفعات جديدة} many {# دفعة جديدة} other {# دفعة جديدة}}"
+  },
+  "smart": {
+    "ariaLabel": "اسأل بلغتك الطبيعية",
+    "placeholder": "اسأل بلغتك الطبيعية، مثلاً: مدفوعات البطاقات الفاشلة التي تتجاوز 500 ريال إلى باكستان اليوم",
+    "ask": "اسأل الذكاء الاصطناعي",
+    "dismiss": "إخفاء الشرح"
+  },
+  "filters": {
+    "search": "بحث",
+    "searchPlaceholder": "المرجع، العميل، البطاقة…",
+    "status": "الحالة",
+    "anyStatus": "أي حالة",
+    "statusSelected": "تم اختيار {count} — إضافة…",
+    "provider": "مزود الخدمة",
+    "allProviders": "جميع مزودي الخدمة",
+    "method": "وسيلة الدفع",
+    "allMethods": "جميع الوسائل",
+    "risk": "المخاطر",
+    "anyRisk": "الكل",
+    "stuck": "متعثرة",
+    "stuckTitle": "عرض المدفوعات المتعثرة فقط",
+    "active": "عوامل التصفية النشطة",
+    "clearAll": "مسح الكل",
+    "removeFilter": "إزالة عامل التصفية {label}"
+  },
+  "chips": {
+    "provider": "مزود الخدمة: {value}",
+    "method": "وسيلة الدفع: {value}",
+    "risk": "المخاطر: {value}",
+    "currency": "العملة: {value}",
+    "min": "≥ {value}",
+    "max": "≤ {value}",
+    "stuck": "المتعثرة فقط",
+    "since": "منذ {value}",
+    "text": "«{value}»"
+  },
+  "views": {
+    "label": "طرق العرض المحفوظة",
+    "choose": "طرق العرض المحفوظة…",
+    "none": "لا توجد طرق عرض محفوظة",
+    "save": "حفظ طريقة العرض",
+    "saveTitle": "حفظ طريقة العرض الحالية",
+    "saveDescription": "تُحفظ عوامل التصفية وترتيب الفرز الحاليان في هذا المتصفح.",
+    "name": "اسم طريقة العرض",
+    "namePlaceholder": "مثلاً: مدفوعات البطاقات الفاشلة",
+    "saved": "تم حفظ طريقة العرض «{name}»",
+    "applied": "تم تطبيق طريقة العرض «{name}»",
+    "delete": "حذف طريقة العرض المحفوظة",
+    "deleteTitle": "حذف طريقة العرض «{name}»؟",
+    "deleteDescription": "تُحذف من هذا المتصفح فقط، ولا تتأثر المدفوعات.",
+    "deleted": "تم حذف طريقة العرض"
+  },
+  "table": {
+    "reference": "المرجع",
+    "created": "تاريخ الإنشاء",
+    "amount": "المبلغ",
+    "provider": "مزود الخدمة",
+    "method": "وسيلة الدفع",
+    "country": "الدولة",
+    "status": "الحالة",
+    "risk": "المخاطر",
+    "latency": "زمن الاستجابة",
+    "stuck": "متعثرة",
+    "ms": "{value} ملّي ثانية"
+  },
+  "methods": {
+    "CARD": "بطاقة",
+    "DIGITAL_WALLET": "محفظة رقمية",
+    "BANK_TRANSFER": "تحويل بنكي",
+    "REAL_TIME_PAYMENT": "دفع فوري",
+    "CASH_PICKUP": "استلام نقدي",
+    "BNPL": "اشترِ الآن وادفع لاحقاً"
+  },
+  "detail": {
+    "back": "جميع المدفوعات",
+    "stuck": "متعثرة",
+    "created": "أُنشئت في {date} · تغيّرت الحالة {ago}",
+    "provider": "مزود الخدمة",
+    "customer": "العميل",
+    "method": "وسيلة الدفع",
+    "country": "الدولة",
+    "risk": "المخاطر",
+    "latencyRetries": "زمن الاستجابة · المحاولات",
+    "latencyValue": "{latency} · {retries, plural, zero {بلا إعادة محاولة} one {محاولة واحدة} two {محاولتان} few {# محاولات} many {# محاولة} other {# محاولة}}",
+    "ms": "{value} ملّي ثانية"
+  },
+  "actions": {
+    "retry": "إعادة المحاولة",
+    "retryTitle": "إعادة محاولة الدفعة {reference}؟",
+    "retryDescription": "ستُرسل الدفعة مجدداً إلى مزود الخدمة، ويُسجَّل ذلك في سجل التدقيق.",
+    "retried": "تم إرسال إعادة المحاولة للدفعة {reference}",
+    "changeStatus": "تغيير الحالة",
+    "changeTitle": "تغيير حالة الدفعة",
+    "changeDescription": "تغيير حالة الدفعة {reference} يدوياً. يُسجَّل هذا الإجراء في سجل التدقيق.",
+    "newStatus": "الحالة الجديدة",
+    "reason": "السبب",
+    "reasonPlaceholder": "ما سبب الحاجة إلى هذا التغيير؟",
+    "confirmChange": "تأكيد التغيير",
+    "changed": "تم تغيير الحالة إلى {status}"
+  },
+  "ai": {
+    "title": "شرح الذكاء الاصطناعي",
+    "subtitle": "ما الذي حدث، ولماذا، وما الخطوة التالية",
+    "generating": "جارٍ إعداد الشرح",
+    "retryRecommended": "يُوصى بإعادة المحاولة",
+    "doNotRetry": "لا تُعِد المحاولة",
+    "suggestedProvider": "مزود الخدمة المقترح",
+    "operatorAction": "الإجراء المطلوب من المشغّل",
+    "customerMessage": "رسالة العميل",
+    "quoted": "«{text}»",
+    "generated": "أُعدّ {ago}"
+  },
+  "timeline": {
+    "title": "دورة حياة الدفعة",
+    "events": "{count, plural, zero {لا توجد أحداث} one {حدث واحد} two {حدثان} few {# أحداث} many {# حدثاً} other {# حدث}}",
+    "empty": "لا توجد أحداث مسجلة في دورة الحياة",
+    "by": "بواسطة {actor}"
+  },
+  "risk": {
+    "title": "تقييم المخاطر",
+    "score": "درجة المخاطر",
+    "scoreValue": "{score} / 100",
+    "none": "لم تُرصد أي عوامل مخاطر."
+  },
+  "compliance": {
+    "screening": "فحص العقوبات",
+    "screeningStatus": {
+      "CLEAR": "الفحص سليم",
+      "POTENTIAL_MATCH": "تطابق محتمل مع قوائم العقوبات",
+      "CONFIRMED_MATCH": "تطابق مؤكد مع قوائم العقوبات",
+      "NOT_SCREENED": "لم يُفحص"
+    },
+    "downloadPacs002": "تنزيل ISO 20022 (pacs.002)",
+    "downloadFailed": "تعذّر تنزيل تقرير pacs.002"
+  }
+}

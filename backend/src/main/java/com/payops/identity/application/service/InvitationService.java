@@ -8,6 +8,7 @@ import com.payops.identity.application.port.input.InvitationUseCase;
 import com.payops.identity.application.port.input.UserView;
 import com.payops.identity.application.port.output.OrganizationRepository;
 import com.payops.identity.application.port.output.PasswordHasher;
+import com.payops.identity.application.port.output.SeatAllowance;
 import com.payops.identity.application.port.output.UserRepository;
 import com.payops.identity.domain.ActionToken;
 import com.payops.identity.domain.EmailAddress;
@@ -18,7 +19,6 @@ import com.payops.identity.domain.TokenPurpose;
 import com.payops.identity.domain.User;
 import com.payops.shared.application.Actor;
 import com.payops.shared.application.RequestContext;
-import com.payops.shared.domain.ConflictException;
 import com.payops.shared.domain.DomainException;
 import com.payops.shared.domain.NotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -53,14 +53,15 @@ public class InvitationService implements InvitationUseCase {
     private final OneTimeTokens tokens;
     private final IdentityEmails emails;
     private final AuditTrail auditTrail;
+    private final EmailAvailability emailAvailability;
+    private final SeatAllowance seats;
     private final Clock clock;
 
     @Override
     public UserView invite(Actor actor, String email, String fullName, Role role, RequestContext context) {
         String normalized = EmailAddress.normalize(email);
-        if (users.existsByEmail(normalized)) {
-            throw new ConflictException("USER_EXISTS", "A user with this email already exists");
-        }
+        emailAvailability.requireAvailable(actor, normalized, context);
+        seats.require(actor, users.countSeats(actor.organizationId()) + 1);
         Instant now = clock.instant();
         User user = users.save(User.invite(actor.organizationId(), normalized, fullName,
                 passwordHasher.hash(unusableSecret()), role, now));

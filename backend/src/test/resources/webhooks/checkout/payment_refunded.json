@@ -1,0 +1,15 @@
+{
+  "id": "evt_rlz3dkx2ma4ezoqfhurn6s7ffe",
+  "type": "payment_refunded",
+  "version": "1.0.33",
+  "created_on": "2026-12-08T08:15:00.000Z",
+  "data": {
+    "id": "pay_mbabizu24mvu3mela5njyhpit4",
+    "action_id": "act_r6m3dl3e4zlehoz4yd35xm7u3m",
+    "amount": 10000,
+    "currency": "AED",
+    "response_code": "10000",
+    "response_summary": "Approved",
+    "reference": "payops-refund-17"
+  }
+}

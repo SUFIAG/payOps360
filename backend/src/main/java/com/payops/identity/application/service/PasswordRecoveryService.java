@@ -34,6 +34,8 @@ import java.util.Map;
  *       disabled and active accounts (the web adapter also equalises timing).</li>
  *   <li>Single-use 256-bit token, stored hashed, 30 minute lifetime; a new
  *       request supersedes older links; at most one e-mail per minute per account.</li>
+ *   <li>Accounts that sign in only through single sign-on (no password, or a non-admin of an
+ *       organisation that enforces SSO) never get a reset link; the request still looks the same.</li>
  *   <li>Completing a reset enforces the password policy and history, clears
  *       lockout, revokes every session and notifies the account owner.</li>
  * </ul>
@@ -53,6 +55,7 @@ public class PasswordRecoveryService implements PasswordRecoveryUseCase {
     private final OneTimeTokens tokens;
     private final IdentityEmails emails;
     private final AuditTrail auditTrail;
+    private final SsoSignInPolicy ssoPolicy;
     private final Clock clock;
 
     @Override
@@ -62,6 +65,12 @@ public class PasswordRecoveryService implements PasswordRecoveryUseCase {
         if (user == null || user.status() != UserStatus.ACTIVE) {
             audit(user, normalized, AuditAction.PASSWORD_RESET_REQUESTED, AuditOutcome.DENIED, context,
                     Map.of("reason", user == null ? "UNKNOWN_EMAIL" : "STATUS_" + user.status().name()));
+            return;
+        }
+        String ssoRefusal = ssoPolicy.passwordRefusal(user).orElse(null);
+        if (ssoRefusal != null) {
+            audit(user, normalized, AuditAction.PASSWORD_RESET_REQUESTED, AuditOutcome.DENIED, context,
+                    Map.of("reason", ssoRefusal));
             return;
         }
         if (tokens.issuedWithin(user.id(), TokenPurpose.PASSWORD_RESET, RESEND_COOLDOWN)) {
@@ -81,6 +90,12 @@ public class PasswordRecoveryService implements PasswordRecoveryUseCase {
         if (user.status() != UserStatus.ACTIVE) {
             audit(user, user.email(), AuditAction.PASSWORD_RESET_COMPLETED, AuditOutcome.DENIED, context,
                     Map.of("reason", "STATUS_" + user.status().name()));
+            throw new InvalidTokenException();
+        }
+        String ssoRefusal = ssoPolicy.passwordRefusal(user).orElse(null);
+        if (ssoRefusal != null) {
+            audit(user, user.email(), AuditAction.PASSWORD_RESET_COMPLETED, AuditOutcome.DENIED, context,
+                    Map.of("reason", ssoRefusal));
             throw new InvalidTokenException();
         }
         // Validate before consuming so a rejected password does not burn the link.

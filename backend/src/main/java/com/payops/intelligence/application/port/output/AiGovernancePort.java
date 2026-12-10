@@ -10,4 +10,7 @@ public interface AiGovernancePort {
 
     void recordUsage(long organizationId, Long userId, String feature, String engine, long inputTokens,
                      long outputTokens, long latencyMs, boolean success);
+
+    /** Input plus output tokens recorded for the organisation in [from, to). */
+    long tokensUsed(long organizationId, java.time.Instant from, java.time.Instant to);
 }

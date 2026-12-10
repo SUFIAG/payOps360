@@ -29,6 +29,16 @@ class PaymentSignalAdapter implements PaymentSignalPort {
     }
 
     @Override
+    public void screeningHit(long organizationId, long providerId, PaymentView payment, String summary) {
+        alerts.raise(new RaiseAlertUseCase.RaiseAlertCommand(organizationId, AlertType.HIGH_RISK_PAYMENT, Severity.HIGH,
+                AlertSource.RULE,
+                "Sanctions screening hit on payment " + payment.reference(),
+                "The counterparty potentially matches: " + summary
+                        + ". Review it under Screening before the payment proceeds.",
+                providerId, payment.reference(), null, null, "screening:" + payment.reference()));
+    }
+
+    @Override
     public void stuckPayments(long organizationId, int count) {
         alerts.raise(new RaiseAlertUseCase.RaiseAlertCommand(organizationId, AlertType.STUCK_PAYMENTS,
                 count >= 20 ? Severity.HIGH : Severity.MEDIUM, AlertSource.RULE,

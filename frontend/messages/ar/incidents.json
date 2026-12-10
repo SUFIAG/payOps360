@@ -1,0 +1,243 @@
+{
+  "page": {
+    "title": "الحوادث",
+    "subtitle": "الحوادث المُعلنة والمرتبطة تلقائيًا، مع تحليل للسبب الجذري بمساعدة الذكاء الاصطناعي.",
+    "declare": "إعلان حادثة"
+  },
+  "summary": {
+    "open": "مفتوحة",
+    "acknowledged": "تم الإقرار بها",
+    "investigating": "قيد التحقيق",
+    "resolved30d": "تم حلها (30 يومًا)",
+    "mtta": "متوسط وقت الإقرار",
+    "mttaTitle": "متوسط الوقت حتى الإقرار",
+    "mttr": "متوسط وقت الحل",
+    "mttrTitle": "متوسط الوقت حتى الحل",
+    "slaBreached": "إخلال باتفاقية مستوى الخدمة",
+    "slaMet": "الالتزام باتفاقية مستوى الخدمة (30 يومًا)"
+  },
+  "units": {
+    "minutesShort": "{value} د",
+    "minutes": "{value} دقيقة"
+  },
+  "filters": {
+    "status": "حالة الحادثة",
+    "sort": "الترتيب حسب"
+  },
+  "sort": {
+    "newest": "الأحدث أولاً",
+    "oldest": "الأقدم أولاً",
+    "severity": "الخطورة (الأعلى أولاً)",
+    "status": "الحالة",
+    "slaUrgency": "إلحاح اتفاقية مستوى الخدمة",
+    "impact": "المدفوعات المتأثرة"
+  },
+  "list": {
+    "label": "الحوادث",
+    "count": "{count, plural, zero {لا توجد حوادث} one {حادثة واحدة} two {حادثتان} few {{formatted} حوادث} many {{formatted} حادثة} other {{formatted} حادثة}}",
+    "aiAnalysed": "حلّلها الذكاء الاصطناعي",
+    "provider": "مزود الخدمة",
+    "opened": "فُتحت {time}",
+    "sla": "اتفاقية مستوى الخدمة",
+    "payments": "المدفوعات",
+    "atRisk": "المبلغ المعرّض للخطر"
+  },
+  "empty": {
+    "title": "لا توجد حوادث",
+    "hintAll": "لم تُعلن أي حادثة حتى الآن.",
+    "hintStatus": "لا توجد حوادث بالحالة «{status}»."
+  },
+  "declare": {
+    "title": "إعلان حادثة",
+    "description": "افتح حادثة جديدة وأبلغ فريق العمليات المناوب.",
+    "fieldTitle": "العنوان",
+    "titlePlaceholder": "مثال: ارتفاع رفض عمليات البطاقات لدى Stripe EU",
+    "severity": "الخطورة",
+    "provider": "مزود الخدمة",
+    "notProviderSpecific": "غير مرتبطة بمزود خدمة محدد",
+    "fieldDescription": "الوصف",
+    "descriptionPlaceholder": "الأعراض الملاحظة، والأثر على العملاء، وأولى الإشارات…",
+    "submit": "إعلان"
+  },
+  "detail": {
+    "back": "كل الحوادث",
+    "notFound": "لم يتم العثور على الحادثة",
+    "tabs": {
+      "label": "عرض الحادثة",
+      "response": "الاستجابة والتحليل",
+      "postmortem": "تقرير ما بعد الحادثة"
+    },
+    "opened": "فُتحت {time} · {date}",
+    "acknowledgedBy": " · أقرّ بها <name>{actor}</name>",
+    "resolvedBy": " · حلّها <name>{actor}</name> {time}",
+    "resolution": "الحل",
+    "stats": {
+      "affectedPayments": "المدفوعات المتأثرة",
+      "amountAtRisk": "المبلغ المعرّض للخطر",
+      "timeToAcknowledge": "الوقت حتى الإقرار",
+      "timeToResolve": "الوقت حتى الحل"
+    }
+  },
+  "analysis": {
+    "title": "تحليل السبب الجذري بالذكاء الاصطناعي",
+    "subtitleGenerated": "{engine} · أُنشئ {time}",
+    "subtitleEmpty": "يربط الأدلة عبر المدفوعات ومزودي الخدمة والتنبيهات",
+    "rerun": "إعادة التحليل",
+    "investigate": "التحقيق بالذكاء الاصطناعي",
+    "emptyTitle": "لا يوجد تحليل بعد",
+    "emptyHint": "شغّل تحقيقًا بالذكاء الاصطناعي للحصول على فرضية للسبب الجذري وخطة للمعالجة.",
+    "emptyHintNoAccess": "يمكن لمشغّل لديه صلاحية الذكاء الاصطناعي تشغيل التحقيق.",
+    "analysing": "جارٍ تحليل الأدلة…",
+    "steps": {
+      "collect": "جمع أدلة الحادثة",
+      "correlate": "ربط التنبيهات بحالة مزودي الخدمة",
+      "patterns": "تحليل أنماط الإخفاق",
+      "routing": "تقييم بدائل التوجيه",
+      "hypothesis": "صياغة فرضية السبب الجذري"
+    },
+    "summary": "الملخص",
+    "rootCause": "السبب الجذري المرجّح",
+    "recommendations": "الإجراءات الموصى بها",
+    "confidence": "درجة الثقة",
+    "confidenceLabel": "درجة الثقة في التحليل",
+    "aiContentNote": "أنشأه الذكاء الاصطناعي من بيانات الحادثة، ويُعرض باللغة التي أُنشئ بها.",
+    "toastDone": "تحليل الذكاء الاصطناعي جاهز",
+    "toastFailed": "تعذّر إتمام التحقيق بالذكاء الاصطناعي"
+  },
+  "timeline": {
+    "title": "التسلسل الزمني",
+    "events": "{count, plural, zero {لا توجد أحداث} one {حدث واحد} two {حدثان} few {{formatted} أحداث} many {{formatted} حدثًا} other {{formatted} حدث}}",
+    "empty": "لم تُسجَّل أي أحداث",
+    "by": "بواسطة <name>{actor}</name>",
+    "addNote": "إضافة ملاحظة",
+    "addNotePostIncident": "إضافة ملاحظة (ما بعد الحادثة)",
+    "notePlaceholder": "شارك النتائج أو خطوات المعالجة أو التواصل مع العملاء…",
+    "toastNoteAdded": "تمت إضافة الملاحظة",
+    "toastNoteFailed": "تعذّرت إضافة الملاحظة",
+    "kinds": {
+      "OPENED": "فُتحت",
+      "ALERT_CORRELATED": "رُبط تنبيه",
+      "ACKNOWLEDGED": "تم الإقرار",
+      "INVESTIGATING": "قيد التحقيق",
+      "NOTE": "ملاحظة",
+      "ESCALATED": "تم التصعيد",
+      "AI_ANALYSIS": "تحليل الذكاء الاصطناعي",
+      "RESOLVED": "تم الحل",
+      "SLA_BREACHED": "إخلال باتفاقية مستوى الخدمة",
+      "ESCALATION_NOTIFIED": "إشعار التصعيد",
+      "POSTMORTEM_PUBLISHED": "نُشر تقرير ما بعد الحادثة"
+    }
+  },
+  "actions": {
+    "title": "إجراءات الاستجابة",
+    "status": "الحالة: {status}",
+    "readOnly": "لديك صلاحية اطلاع فقط على هذه الحادثة.",
+    "resolvedTitle": "تم حل الحادثة",
+    "resolvedHint": "لا يزال بالإمكان إضافة ملاحظات لمراجعة ما بعد الحادثة.",
+    "acknowledge": "إقرار",
+    "investigate": "بدء التحقيق",
+    "resolve": "حل الحادثة",
+    "escalateLabel": "تصعيد الخطورة",
+    "highestSeverity": "الحادثة في أعلى مستوى خطورة.",
+    "selectSeverity": "اختر مستوى الخطورة…",
+    "escalate": "تصعيد",
+    "confirmEscalateTitle": "تصعيد {reference} إلى {severity}؟",
+    "confirmEscalateDescription": "سيُرفع مستوى خطورة الحادثة ويُسجَّل التغيير في التسلسل الزمني.",
+    "toastAcknowledged": "تم الإقرار بالحادثة {reference}",
+    "toastInvestigating": "بدأ التحقيق في {reference}",
+    "toastEscalated": "تم تصعيد الحادثة {reference} إلى {severity}",
+    "toastTransitionFailed": "تعذّر تحديث الحادثة",
+    "toastEscalateFailed": "تعذّر تصعيد الحادثة"
+  },
+  "resolve": {
+    "title": "حل الحادثة",
+    "note": "ملاحظة الحل",
+    "placeholder": "السبب الجذري، والإصلاح المطبّق، وأي إجراءات متابعة.",
+    "submit": "حل الحادثة",
+    "confirmTitle": "حل الحادثة {reference}؟",
+    "confirmDescription": "ستُغلق الحادثة وتتوقف مؤقتات اتفاقية مستوى الخدمة، ويصبح تقرير ما بعد الحادثة متاحًا.",
+    "toastResolved": "تم حل الحادثة {reference}",
+    "toastFailed": "تعذّر حل الحادثة"
+  },
+  "toast": {
+    "declared": "تم إعلان الحادثة {reference}",
+    "declareFailed": "تعذّر إعلان الحادثة"
+  },
+  "sla": {
+    "ack": "الإقرار",
+    "ackFull": "الإقرار",
+    "resolve": "الحل",
+    "resolveFull": "الحل",
+    "due": "موعد {kind}: {date}",
+    "met": "ملتزم",
+    "breached": "مُخلّ",
+    "breachedLower": "مُخلّ",
+    "atRisk": "معرّض للإخلال",
+    "onTrack": "ضمن المهلة",
+    "left": "متبقٍ {duration}",
+    "overdue": "متأخر {duration}",
+    "slaBreached": "إخلال باتفاقية مستوى الخدمة",
+    "slaMet": "تم الالتزام باتفاقية مستوى الخدمة",
+    "escalation": "التصعيد م{level}",
+    "escalationTitle": "تم إشعار المستوى {level} من سياسة التصعيد",
+    "duration": {
+      "dh": "{d} ي {h} س",
+      "hm": "{h} س {m} د",
+      "ms": "{m} د {s} ث",
+      "s": "{s} ث"
+    }
+  },
+  "postmortem": {
+    "title": "تقرير ما بعد الحادثة",
+    "unavailable": "تقرير ما بعد الحادثة غير متاح",
+    "publishedBy": "نشره <name>{actor}</name> · {date}",
+    "draftBy": "مسودة · آخر تعديل بواسطة <name>{actor}</name> {time}",
+    "notStarted": "لم يبدأ · معبأ مسبقًا من سجل الحادثة",
+    "published": "منشور",
+    "draft": "مسودة",
+    "aiIntro": "أنشئ مسودة خالية من اللوم بناءً على التسلسل الزمني والأثر وتحليل السبب الجذري. تستبدل المسودة الملخص والأثر والسبب الجذري، وتُدمج بنود الإجراءات.",
+    "draftWithAi": "صياغة بالذكاء الاصطناعي",
+    "sections": {
+      "summary": "الملخص",
+      "impact": "الأثر",
+      "rootCause": "السبب الجذري",
+      "timeline": "التسلسل الزمني · {count, plural, zero {لا توجد إدخالات} one {إدخال واحد} two {إدخالان} few {{formatted} إدخالات} many {{formatted} إدخالًا} other {{formatted} إدخال}}",
+      "actionItems": "بنود الإجراءات · أُنجز {done} من {total}"
+    },
+    "placeholders": {
+      "summary": "ما الذي حدث وكيف تم حله.",
+      "impact": "العملاء والمدفوعات والمبالغ المتأثرة، والمدة، واتفاقية مستوى الخدمة.",
+      "rootCause": "السبب الأساسي والعوامل المساهمة (دون إلقاء اللوم).",
+      "action": "ما الذي سيتم تنفيذه",
+      "owner": "المسؤول"
+    },
+    "fields": {
+      "time": "وقت الإدخال {index}",
+      "event": "حدث الإدخال {index}",
+      "done": "تم إنجاز البند {index}",
+      "action": "بند الإجراء {index}",
+      "owner": "مسؤول البند {index}",
+      "dueDate": "تاريخ استحقاق البند {index}"
+    },
+    "addEntry": "إضافة إدخال",
+    "removeEntry": "إزالة الإدخال {index}",
+    "addItem": "إضافة بند",
+    "removeItem": "إزالة البند {index}",
+    "noActions": "لا توجد إجراءات متابعة بعد.",
+    "unsaved": "تغييرات غير محفوظة",
+    "saveChanges": "حفظ التغييرات",
+    "saveDraft": "حفظ المسودة",
+    "publish": "نشر",
+    "publishHint": "يلزم إدخال الملخص والسبب الجذري قبل النشر.",
+    "confirmPublishTitle": "نشر تقرير ما بعد الحادثة؟",
+    "confirmPublishDescription": "تُحفظ التغييرات غير المحفوظة أولاً، ويُسجَّل نشر التقرير في التسلسل الزمني للحادثة.",
+    "confirmDraftTitle": "الاستبدال بمسودة من الذكاء الاصطناعي؟",
+    "confirmDraftDescription": "سيُستبدل الملخص والأثر والسبب الجذري بمسودة الذكاء الاصطناعي، وتُدمج بنود الإجراءات.",
+    "toastSaved": "تم حفظ تقرير ما بعد الحادثة",
+    "toastPublished": "تم نشر تقرير ما بعد الحادثة",
+    "toastDrafted": "مسودة الذكاء الاصطناعي جاهزة للمراجعة",
+    "toastSaveFailed": "تعذّر حفظ تقرير ما بعد الحادثة",
+    "toastPublishFailed": "تعذّر نشر تقرير ما بعد الحادثة",
+    "toastDraftFailed": "تعذّر إنشاء مسودة الذكاء الاصطناعي"
+  }
+}

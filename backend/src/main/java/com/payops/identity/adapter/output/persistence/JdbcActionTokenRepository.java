@@ -68,4 +68,22 @@ class JdbcActionTokenRepository implements ActionTokenRepository {
                 .map(Timestamp::toInstant)
                 .findFirst();
     }
+
+    @Override
+    public Optional<Instant> lastConsumedAt(long userId, java.util.Collection<TokenPurpose> purposes) {
+        if (purposes.isEmpty()) {
+            return Optional.empty();
+        }
+        String[] names = purposes.stream().map(Enum::name).toArray(String[]::new);
+        return jdbc.query(con -> {
+                    var ps = con.prepareStatement("SELECT max(consumed_at) FROM user_action_tokens "
+                            + "WHERE user_id = ? AND purpose = ANY (?) AND consumed_at IS NOT NULL");
+                    ps.setLong(1, userId);
+                    ps.setArray(2, con.createArrayOf("varchar", names));
+                    return ps;
+                }, (rs, n) -> rs.getTimestamp(1)).stream()
+                .filter(java.util.Objects::nonNull)
+                .map(Timestamp::toInstant)
+                .findFirst();
+    }
 }

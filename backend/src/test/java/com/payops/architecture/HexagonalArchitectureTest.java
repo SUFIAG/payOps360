@@ -28,7 +28,7 @@ class HexagonalArchitectureTest {
         noClasses().that().resideInAPackage("..domain..")
                 .should().dependOnClassesThat().resideInAnyPackage(
                         "org.springframework..", "jakarta.persistence..", "org.hibernate..",
-                        "com.fasterxml.jackson..", "com.anthropic..")
+                        "com.fasterxml.jackson..", "tools.jackson..", "com.anthropic..")
                 .check(classes);
     }
 
@@ -58,7 +58,8 @@ class HexagonalArchitectureTest {
     @Test
     void modulesOnlyTalkThroughPorts() {
         for (String module : new String[]{"identity", "audit", "payment", "provider", "alert", "incident",
-                "analytics", "intelligence", "notification"}) {
+                "analytics", "intelligence", "notification", "billing", "iso20022", "connector", "refund", "screening",
+                "routing"}) {
             noClasses().that().resideOutsideOfPackages("com.payops." + module + "..", "com.payops.bootstrap..")
                     .should().dependOnClassesThat().resideInAnyPackage(
                             "com.payops." + module + ".adapter..", "com.payops." + module + ".application.service..")
@@ -73,7 +74,7 @@ class HexagonalArchitectureTest {
                 .should().dependOnClassesThat().resideInAnyPackage(
                         "com.payops.identity..", "com.payops.payment..", "com.payops.provider..", "com.payops.alert..",
                         "com.payops.incident..", "com.payops.analytics..", "com.payops.intelligence..",
-                        "com.payops.audit..", "com.payops.notification..")
+                        "com.payops.audit..", "com.payops.notification..", "com.payops.billing..")
                 .check(classes);
     }
 

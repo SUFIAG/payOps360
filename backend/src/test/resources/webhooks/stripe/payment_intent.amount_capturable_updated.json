@@ -1,0 +1,19 @@
+{
+  "id": "evt_3QaTA1J2eZvKYlo21Kap0001",
+  "object": "event",
+  "created": 1765101650,
+  "type": "payment_intent.amount_capturable_updated",
+  "data": {
+    "object": {
+      "id": "pi_3QaTA1J2eZvKYlo21Auth001",
+      "object": "payment_intent",
+      "amount": 125000,
+      "amount_capturable": 125000,
+      "amount_received": 0,
+      "capture_method": "manual",
+      "currency": "kwd",
+      "metadata": {"merchant_reference": "INV-77"},
+      "status": "requires_capture"
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "title": "Fraud review",
+  "subtitle": "Rules score every payment. Payments above the review score wait here; above the block score they are stopped.",
+  "tabs": {
+    "cases": "Review queue",
+    "rules": "Rules",
+    "lists": "Block and allow lists"
+  },
+  "cases": {
+    "filter": "Filter cases by status",
+    "payment": "Payment",
+    "amount": "Amount",
+    "score": "Score",
+    "decision": "Decision",
+    "reasons": "Reasons",
+    "customer": "Customer",
+    "created": "Flagged",
+    "approve": "Approve",
+    "decline": "Decline",
+    "reviewed": "Review saved",
+    "empty": "No cases here",
+    "note": {
+      "APPROVE": "Approved after review in the console.",
+      "DECLINE": "Declined after review in the console."
+    }
+  },
+  "rules": {
+    "title": "Rule set version {version}",
+    "subtitle": "Each enabled rule adds its weight to the score. Shadow rules are scored and logged but never change the decision.",
+    "reviewAt": "Review at score",
+    "blockAt": "Block at score",
+    "note": "Change note",
+    "col": {
+      "name": "Name",
+      "type": "Type",
+      "weight": "Weight",
+      "threshold": "Threshold",
+      "window": "Window (min)",
+      "values": "Values",
+      "mode": "Mode",
+      "enabled": "On"
+    },
+    "remove": "Remove rule",
+    "add": "Add rule",
+    "newName": "New rule",
+    "backtest": "Back-test last 30 days",
+    "publish": "Publish new version",
+    "published": "Rule set version {version} published",
+    "backtestResult": "Back-test result",
+    "draft": "Draft",
+    "current": "Live",
+    "evaluated": "Payments evaluated"
+  },
+  "lists": {
+    "subtitle": "Block list entries always block; allow list entries skip the rules.",
+    "list": "List",
+    "kind": "Type",
+    "value": "Value",
+    "note": "Note",
+    "add": "Add",
+    "addedBy": "Added",
+    "remove": "Remove entry",
+    "empty": "No list entries"
+  },
+  "enum": {
+    "PENDING": "Pending",
+    "APPROVED": "Approved",
+    "DECLINED": "Declined",
+    "BLOCKED": "Blocked",
+    "SHADOW": "Shadow",
+    "ALLOW": "Allow",
+    "REVIEW": "Review",
+    "BLOCK": "Block",
+    "ACTIVE": "Active",
+    "CUSTOMER": "Customer",
+    "COUNTRY": "Country",
+    "BIN": "Card BIN",
+    "EMAIL_DOMAIN": "Email domain",
+    "VELOCITY_COUNT": "Too many payments",
+    "VELOCITY_AMOUNT": "Too much volume",
+    "AMOUNT_ABOVE": "Large amount",
+    "COUNTRY_IN_LIST": "Country on list",
+    "CUSTOMER_IN_LIST": "Customer on list",
+    "BIN_IN_LIST": "Card BIN on list",
+    "NEW_CUSTOMER_HIGH_AMOUNT": "New customer, large amount",
+    "CURRENCY_MISMATCH": "Currency does not match country",
+    "UNUSUAL_HOUR": "Unusual hour",
+    "MODEL_SCORE_ABOVE": "High model risk score"
+  }
+}

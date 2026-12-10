@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Lock } from "lucide-react";
 import { usePermission } from "@/lib/auth/session";
 import { Card, Empty, PageHeader, Segmented } from "@/components/ui/primitives";
@@ -11,24 +12,19 @@ import { DeliveriesTab } from "@/components/notifications/deliveries-tab";
 
 type Tab = "channels" | "rules" | "escalation" | "deliveries";
 
-const TABS: { value: Tab; label: string }[] = [
-  { value: "channels", label: "Channels" },
-  { value: "rules", label: "Rules" },
-  { value: "escalation", label: "Escalation" },
-  { value: "deliveries", label: "Delivery log" },
-];
+const TABS: Tab[] = ["channels", "rules", "escalation", "deliveries"];
 
 export default function NotificationsSettingsPage() {
+  const t = useTranslations("notifications.page");
   const canManage = usePermission("NOTIFICATION_MANAGE");
   const [tab, setTab] = useState<Tab>("channels");
 
   if (!canManage) {
     return (
       <div>
-        <PageHeader title="Notifications" />
+        <PageHeader title={t("title")} />
         <Card>
-          <Empty icon={<Lock className="h-8 w-8" />} title="Access restricted"
-            hint="Managing notification channels, routing and escalation requires the NOTIFICATION_MANAGE permission (Admin or Operations Manager)." />
+          <Empty icon={<Lock className="h-8 w-8" aria-hidden />} title={t("access.title")} hint={t("access.hint")} />
         </Card>
       </div>
     );
@@ -37,9 +33,9 @@ export default function NotificationsSettingsPage() {
   return (
     <div>
       <PageHeader
-        title="Notifications"
-        subtitle="Route alerts, incidents and provider health to e-mail, Slack, Teams, webhooks and PagerDuty — with escalation and SLA targets."
-        actions={<Segmented value={tab} options={TABS} onChange={setTab} />}
+        title={t("title")}
+        subtitle={t("subtitle")}
+        actions={<Segmented value={tab} options={TABS.map((value) => ({ value, label: t(`tabs.${value}`) }))} onChange={setTab} />}
       />
       {tab === "channels" && <ChannelsTab />}
       {tab === "rules" && <RulesTab />}

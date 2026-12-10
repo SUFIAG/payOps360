@@ -1,7 +1,7 @@
 package com.payops.notification.adapter.output.http;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.payops.notification.application.port.output.ChannelTransport;
 import com.payops.notification.application.service.ChannelDeliverySettings;
 import com.payops.notification.domain.ChannelTarget;
@@ -10,12 +10,21 @@ import com.payops.notification.domain.NotificationMessage;
 import com.payops.shared.domain.Severity;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.apache.hc.client5.http.DnsResolver;
+import org.apache.hc.client5.http.SystemDefaultDnsResolver;
+import org.apache.hc.client5.http.config.ConnectionConfig;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
+import org.apache.hc.core5.util.Timeout;
+import org.springframework.beans.factory.DisposableBean;
+import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
+import java.io.IOException;
 import java.net.InetAddress;
 import java.net.URI;
 import java.net.UnknownHostException;
@@ -40,15 +49,19 @@ import java.util.UUID;
  *         header {@code X-PayOps-Signature: t=<unix seconds>,v1=<hex>}</li>
  *     <li>PAGERDUTY: Events API v2 trigger (resolve for {@code INCIDENT_RESOLVED}), dedup key = subject reference</li>
  * </ul>
- * Targets resolving to loopback / private / link-local addresses are refused
- * unless insecure targets are explicitly allowed (development).
+ * SSRF guard (unless insecure targets are explicitly allowed, development only): https only,
+ * and the host must not resolve to any address on the {@link EgressAddressPolicy} deny-list.
+ * The check runs inside the HTTP client's DNS resolver ({@link VettingDnsResolver}), so the
+ * socket connects to the vetted IP and DNS rebinding cannot redirect it. Redirects are not
+ * followed and proxy environment variables are ignored.
  */
 @Component
-class HttpChannelTransport implements ChannelTransport {
+class HttpChannelTransport implements ChannelTransport, DisposableBean {
 
     static final String PAGERDUTY_EVENTS_URL = "https://events.pagerduty.com/v2/enqueue";
     static final String SIGNATURE_HEADER = "X-PayOps-Signature";
 
+    private final CloseableHttpClient httpClient;
     private final RestClient http;
     private final ObjectMapper objectMapper;
     private final ChannelDeliverySettings settings;
@@ -57,16 +70,39 @@ class HttpChannelTransport implements ChannelTransport {
     HttpChannelTransport(ObjectMapper objectMapper, ChannelDeliverySettings settings, Clock clock,
                          @Value("${payops.notifications.connect-timeout:PT5S}") Duration connectTimeout,
                          @Value("${payops.notifications.read-timeout:PT10S}") Duration readTimeout) {
-        // Redirects are not followed for POST, so a target cannot bounce the request elsewhere.
-        SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
-        requestFactory.setConnectTimeout(connectTimeout);
-        requestFactory.setReadTimeout(readTimeout);
-        this.http = RestClient.builder().requestFactory(requestFactory)
+        this.httpClient = httpClient(settings.allowInsecureTargets()
+                ? SystemDefaultDnsResolver.INSTANCE : new VettingDnsResolver(), connectTimeout, readTimeout);
+        this.http = RestClient.builder().requestFactory(new HttpComponentsClientHttpRequestFactory(httpClient))
                 .defaultHeader("User-Agent", "PayOps360-Notifications/1.0")
                 .build();
         this.objectMapper = objectMapper;
         this.settings = settings;
         this.clock = clock;
+    }
+
+    static CloseableHttpClient httpClient(DnsResolver resolver, Duration connectTimeout, Duration readTimeout) {
+        ConnectionConfig connection = ConnectionConfig.custom()
+                .setConnectTimeout(Timeout.of(connectTimeout))
+                .setSocketTimeout(Timeout.of(readTimeout))
+                .build();
+        return HttpClients.custom()
+                .setConnectionManager(PoolingHttpClientConnectionManagerBuilder.create()
+                        .setDnsResolver(resolver)
+                        .setDefaultConnectionConfig(connection)
+                        .setMaxConnTotal(50)
+                        .setMaxConnPerRoute(5)
+                        .build())
+                // A target must not bounce the request to an internal URL with a 30x.
+                .disableRedirectHandling()
+                // No useSystemProperties(): an HTTPS_PROXY variable cannot route around the guard.
+                .disableCookieManagement()
+                .disableAuthCaching()
+                .build();
+    }
+
+    @Override
+    public void destroy() throws IOException {
+        httpClient.close();
     }
 
     @Override
@@ -99,19 +135,28 @@ class HttpChannelTransport implements ChannelTransport {
                 .toBodilessEntity();
     }
 
-    /** Basic SSRF guard: https only and no internal destinations (unless explicitly allowed). */
+    /**
+     * Early, readable rejection. The binding check is in {@link VettingDnsResolver}: this one
+     * only gives a clear error for URLs that are wrong on their face.
+     */
     private void guard(URI uri) {
-        if (settings.allowInsecureTargets()) {
+        guard(uri, settings.allowInsecureTargets());
+    }
+
+    static void guard(URI uri, boolean allowInsecureTargets) {
+        if (allowInsecureTargets) {
             return;
         }
         if (!"https".equalsIgnoreCase(uri.getScheme())) {
             throw new IllegalArgumentException("Only https:// targets are allowed");
         }
+        if (uri.getHost() == null || uri.getUserInfo() != null) {
+            throw new IllegalArgumentException("Target URL must have a host and no credentials");
+        }
         try {
             for (InetAddress address : InetAddress.getAllByName(uri.getHost())) {
-                if (address.isLoopbackAddress() || address.isAnyLocalAddress() || address.isLinkLocalAddress()
-                        || address.isSiteLocalAddress() || address.isMulticastAddress()) {
-                    throw new IllegalArgumentException("Target resolves to a private or local address");
+                if (EgressAddressPolicy.isForbidden(address)) {
+                    throw new IllegalArgumentException("Target resolves to a private, local or reserved address");
                 }
             }
         } catch (UnknownHostException e) {
@@ -225,7 +270,7 @@ class HttpChannelTransport implements ChannelTransport {
     private String json(Object value) {
         try {
             return objectMapper.writeValueAsString(value);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("Cannot serialise notification", e);
         }
     }

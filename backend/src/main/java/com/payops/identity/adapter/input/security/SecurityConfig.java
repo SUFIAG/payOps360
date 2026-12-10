@@ -3,11 +3,15 @@ package com.payops.identity.adapter.input.security;
 import com.payops.identity.adapter.config.OnboardingProperties;
 import com.payops.identity.adapter.config.SecurityProperties;
 import com.payops.identity.adapter.output.security.JwtTokenService;
+import com.payops.identity.application.port.input.ApiKeyAuthenticationUseCase;
+import com.payops.identity.application.port.input.ScimTokenAuthenticationUseCase;
 import com.payops.identity.application.port.input.SessionValidationUseCase;
 import com.payops.shared.adapter.web.JsonErrorWriter;
-import com.payops.shared.adapter.web.SlidingWindowRateLimiter;
+import com.payops.shared.application.RateLimiter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -22,7 +26,6 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import java.time.Clock;
 import java.time.Duration;
 import java.util.List;
 
@@ -35,6 +38,10 @@ import java.util.List;
  *       {@code X-Requested-With} header (CSRF defence: not settable cross-site
  *       without a CORS pre-flight that is restricted to known origins).</li>
  *   <li>Permission-based method security on every controller.</li>
+ *   <li>{@code /scim/v2/**} accepts only an organisation's SCIM token (authority
+ *       SCIM_PROVISIONING), rate limited per token.</li>
+ *   <li>{@code Authorization: Bearer pok_...} API keys reach only the merchant API paths, with the
+ *       key's scopes (see {@link ApiKeyAuthenticationFilter}).</li>
  *   <li>Strict security headers, CORS allow-list, no server sessions.</li>
  * </ul>
  */
@@ -54,23 +61,50 @@ class SecurityConfig {
             "/api/v1/auth/invitations/accept",
             "/api/v1/auth/signup",
             "/api/v1/auth/verify-email",
-            "/api/v1/auth/verify-email/resend"
+            "/api/v1/auth/verify-email/resend",
+            "/api/v1/auth/sso/start",
+            "/api/v1/auth/sso/callback",
+            "/api/v1/auth/sso/saml/acs",
+            "/api/v1/auth/sso/saml/complete",
+            // Provider webhooks authenticate by signature, checked by the connector module.
+            "/api/v1/webhooks/**"
     };
+    private static final String[] API_DOCS = {"/swagger-ui/**", "/swagger-ui.html", "/api-docs/**"};
     private static final String[] PUBLIC_AUTH_READ = {
             RateLimitFilter.AUTH_CONFIG_PATH,
-            "/api/v1/auth/invitations/*"
+            "/api/v1/auth/invitations/*",
+            "/api/v1/auth/sso/saml/metadata"
     };
+    /** The identity provider's auto-submitted form posts here cross-origin; it is not a CORS call. */
+    private static final String SAML_ACS = "/api/v1/auth/sso/saml/acs";
+
+    static boolean isLocalPrometheusScrape(jakarta.servlet.http.HttpServletRequest request) {
+        if (!"/actuator/prometheus".equals(request.getRequestURI()) || request.getHeader("X-Forwarded-For") != null) {
+            return false;
+        }
+        try {
+            return java.net.InetAddress.getByName(request.getRemoteAddr()).isLoopbackAddress();
+        } catch (java.net.UnknownHostException e) {
+            return false;
+        }
+    }
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, JwtTokenService tokens,
                                             SessionValidationUseCase sessionValidation, JsonErrorWriter errorWriter,
                                             SecurityProperties properties, OnboardingProperties onboarding,
-                                            Clock clock) throws Exception {
-        var tokenFilter = new AccessTokenAuthenticationFilter(tokens, sessionValidation, errorWriter, clock);
-        var rateLimitFilter = new RateLimitFilter(
-                new SlidingWindowRateLimiter(properties.rateLimit().loginPerIpPerMinute(), Duration.ofMinutes(1), clock),
-                new SlidingWindowRateLimiter(Math.max(1, onboarding.recoveryPerIpPerMinute()), Duration.ofMinutes(1), clock),
-                new SlidingWindowRateLimiter(properties.rateLimit().apiPerUserPerMinute(), Duration.ofMinutes(1), clock),
+                                            Environment environment, RateLimiter rateLimiter,
+                                            ScimTokenAuthenticationUseCase scimTokens,
+                                            ApiKeyAuthenticationUseCase apiKeys)
+            throws Exception {
+        boolean apiDocsPublic = environment.acceptsProfiles(Profiles.of("dev"));
+        var tokenFilter = new AccessTokenAuthenticationFilter(tokens, sessionValidation, errorWriter);
+        var scimFilter = new ScimTokenAuthenticationFilter(scimTokens, rateLimiter);
+        var apiKeyFilter = new ApiKeyAuthenticationFilter(apiKeys, rateLimiter, errorWriter);
+        var rateLimitFilter = new RateLimitFilter(rateLimiter,
+                properties.rateLimit().loginPerIpPerMinute(),
+                Math.max(1, onboarding.recoveryPerIpPerMinute()),
+                properties.rateLimit().apiPerUserPerMinute(),
                 errorWriter);
 
         http
@@ -98,17 +132,30 @@ class SecurityConfig {
                                 "Authentication is required"))
                         .accessDeniedHandler((req, res, ex) -> errorWriter.write(res, 403, "FORBIDDEN",
                                 "You do not have permission to perform this action")))
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, PUBLIC_AUTH).permitAll()
-                        .requestMatchers(HttpMethod.GET, PUBLIC_AUTH_READ).permitAll()
-                        .requestMatchers("/actuator/health/**", "/actuator/info").permitAll()
-                        .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/api-docs/**").permitAll()
-                        .requestMatchers("/actuator/**").hasAuthority("USER_MANAGE")
-                        .requestMatchers("/api/**").authenticated()
-                        .anyRequest().denyAll())
+                .authorizeHttpRequests(auth -> {
+                    auth.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                            .requestMatchers(HttpMethod.POST, PUBLIC_AUTH).permitAll()
+                            .requestMatchers(HttpMethod.GET, PUBLIC_AUTH_READ).permitAll()
+                            // Public platform status page and its feed (no tenant data; rate limited per IP).
+                            .requestMatchers(HttpMethod.GET, RateLimitFilter.PUBLIC_PREFIX + "**").permitAll()
+                            .requestMatchers("/actuator/health/**", "/actuator/info").permitAll()
+                            // The metrics sidecar (ADOT collector) scrapes over loopback inside the task.
+                            // A proxied request always carries X-Forwarded-For, so it never matches.
+                            .requestMatchers(SecurityConfig::isLocalPrometheusScrape).permitAll();
+                    if (apiDocsPublic) {
+                        // Swagger UI is a dev-profile convenience; outside dev these paths fall through to denyAll.
+                        auth.requestMatchers(API_DOCS).permitAll();
+                    }
+                    auth.requestMatchers("/scim/v2/**").hasAuthority(ScimPrincipal.AUTHORITY)
+                            .requestMatchers("/actuator/**").hasAuthority("USER_MANAGE")
+                            .requestMatchers("/api/**").authenticated()
+                            .anyRequest().denyAll();
+                })
                 .addFilterBefore(tokenFilter, UsernamePasswordAuthenticationFilter.class)
-                .addFilterAfter(rateLimitFilter, AccessTokenAuthenticationFilter.class);
+                .addFilterBefore(scimFilter, AccessTokenAuthenticationFilter.class)
+                .addFilterBefore(apiKeyFilter, AccessTokenAuthenticationFilter.class)
+                .addFilterAfter(rateLimitFilter, AccessTokenAuthenticationFilter.class)
+                .addFilterAfter(new TenantScopeFilter(), RateLimitFilter.class);
         return http.build();
     }
 
@@ -123,6 +170,8 @@ class SecurityConfig {
         config.setMaxAge(Duration.ofHours(1));
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/api/**", config);
-        return source;
+        // No CORS processing for the SAML ACS: the IdP's form POST carries the IdP's Origin, would
+        // otherwise be refused, and the endpoint only answers with a redirect (no readable data).
+        return request -> SAML_ACS.equals(request.getRequestURI()) ? null : source.getCorsConfiguration(request);
     }
 }

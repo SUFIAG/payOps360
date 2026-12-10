@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PayOps360 — Manual deployment steps by phase</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#ffffff,#1d1f22);--ink:light-dark(#111214,#eceef0);--mute:light-dark(#555a61,#a4aab2);--rule:light-dark(#c9ccd1,#33363b);--acc:#ff4f00;--red:light-dark(#c8231b,#ff6a5f);--amb:light-dark(#a86400,#f0a63a);--grn:light-dark(#137a3e,#4fcf86);--code:light-dark(#f2f3f5,#25282c)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:40px max(4vw,16px) 80px}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.08;letter-spacing:-.02em;font-weight:600;margin:0 0 12px}
+h2{font-size:26px;letter-spacing:-.015em;font-weight:600;margin:0}
+h3{font-size:17px;font-weight:600;margin:22px 0 8px}
+p{max-width:72ch}
+.meta{color:var(--mute);font-size:14px}
+.phase{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:24px;margin-top:28px}
+.phase header{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 16px;margin-bottom:6px}
+.badge{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid currentColor}
+.done{color:var(--grn)}.todo{color:var(--amb)}.info{color:var(--mute)}
+.progress{font-size:14px;color:var(--mute);margin-left:auto}
+ol.steps{list-style:none;padding:0;margin:12px 0 0;counter-reset:s}
+ol.steps>li{counter-increment:s;border-top:1px solid var(--rule);padding:14px 0 14px 0;display:grid;grid-template-columns:28px 1fr;gap:4px 12px}
+ol.steps>li>input{margin-top:5px;width:18px;height:18px;accent-color:var(--acc)}
+ol.steps>li>div>strong::before{content:counter(s) ". ";color:var(--mute);font-weight:500}
+ol.steps>li.checked>div>strong{text-decoration:line-through;color:var(--mute)}
+.where{font-size:13px;color:var(--mute)}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:6px;padding:10px 12px;overflow-x:auto;font-size:13.5px;margin:8px 0 4px}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em}
+.warn{border-left:3px solid var(--red);padding:2px 0 2px 12px;margin:8px 0}
+.note{border-left:3px solid var(--amb);padding:2px 0 2px 12px;margin:8px 0}
+.verify{color:var(--grn);font-size:14px;margin-top:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:10px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{color:var(--mute);font-weight:500}
+button{font:inherit;font-size:13px;padding:6px 12px;border-radius:6px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<h1>Manual deployment steps by phase</h1>
+<p class="meta">PayOps360 · steps only a person with AWS and GitHub access can do. Each phase appends its own section. Tick boxes as you go (saved in this browser only). Reference: <code>docs/DEPLOYMENT.md</code>.</p>
+
+<table>
+<thead><tr><th>Phase</th><th>Code</th><th>Your deployment steps</th></tr></thead>
+<tbody>
+<tr><td>Phases 0–1 — foundation, AWS and CI</td><td><span class="badge done">Done</span></td><td>One-time setup below. Skip any step you already did.</td></tr>
+<tr><td>Phase 2 — scale, observability, data security (plus its four follow-ups)</td><td><span class="badge done">Done, tested locally, not committed</span></td><td><span class="badge todo">To do</span> Steps below</td></tr>
+<tr><td>Phase 3 — GCC market readiness (Arabic/RTL, SAR and Riyadh defaults, plans and billing)</td><td><span class="badge done">Done, tested locally, not committed</span></td><td><span class="badge todo">To do</span> Steps below (after Phase 2)</td></tr>
+<tr><td>Phase 4 — connectors, refunds and disputes, sanctions screening, FX, ISO 20022, SSO and SCIM</td><td><span class="badge done">Done, rechecked 9 Dec 2026 (385 backend tests green), not committed</span></td><td><span class="badge todo">To do</span> Steps below (after Phase 3)</td></tr>
+<tr><td>Phase 5 — close gaps and go live (5a security and fintech gaps, 5b operations, 5c new payment features)</td><td><span class="badge done">Done, tested locally 10 Dec 2026, not committed</span></td><td><span class="badge todo">To do</span> Steps below (after Phase 4)</td></tr>
+<tr><td>Phase 5 hardening — internal pen test fixes, AWS WAF and GuardDuty</td><td><span class="badge done">Done, 496 unit + 91 integration tests green 10 Dec 2026, not committed</span></td><td><span class="badge todo">To do</span> Steps below (with the Phase 5 release)</td></tr>
+<tr><td>Phase 6 — open features: double-entry ledger, PEP screening and KYC, invoicing</td><td><span class="badge done">Done; Sumsub adapter added 11 Dec 2026. 506 unit + 101 integration + 42 Playwright E2E green, not committed</span></td><td><span class="badge todo">To do</span> Steps below (with or after the Phase 5 release)</td></tr>
+</tbody>
+</table>
+
+<!-- ================================================================ PHASES 0-1 -->
+<section class="phase" id="phase-0-1">
+<header><h2>Phases 0–1 · One-time setup per AWS account</h2><span class="badge info">Once</span><span class="progress" data-progress></span></header>
+<p>Workstation with Terraform ≥ 1.11, AWS CLI v2, <code>jq</code>, <code>openssl</code>, using an administrator role.</p>
+<ol class="steps">
+<li id="p01-bootstrap"><input type="checkbox" aria-label="Done"><div><strong>Apply the bootstrap stack</strong> (state bucket, ECR, GitHub OIDC, deploy roles)
+<pre>cd infra/bootstrap
+terraform init
+terraform apply -var github_repository=&lt;owner&gt;/&lt;repo&gt;</pre>
+Then uncomment the <code>backend "s3"</code> block in <code>versions.tf</code> and run <code>terraform init -migrate-state</code>.</div></li>
+<li id="p01-github"><input type="checkbox" aria-label="Done"><div><strong>Configure GitHub</strong>
+<div class="where">Repository settings</div>
+Variables <code>AWS_REGION</code> = <code>me-central-1</code> and <code>ECR_REGISTRY</code>. Environments <code>staging</code> and <code>production</code>, each with <code>AWS_DEPLOY_ROLE_ARN</code> from the bootstrap output. On <code>production</code>: required reviewers, <code>main</code> only. Branch protection on <code>main</code>. Dependabot and secret scanning on.</div></li>
+<li id="p01-images"><input type="checkbox" aria-label="Done"><div><strong>Push to <code>main</code> to build the first images</strong>
+The staging deploy step fails the first time (no environment yet); expected.</div></li>
+<li id="p01-cert"><input type="checkbox" aria-label="Done"><div><strong>Request an ACM certificate</strong> for the console host name in the same region and validate it by DNS.</div></li>
+<li id="p01-env"><input type="checkbox" aria-label="Done"><div><strong>Create each environment</strong> (staging first, then production)
+<pre>cd infra/environments/staging
+cp terraform.tfvars.example terraform.tfvars   # certificate ARN, image SHA
+terraform init -backend-config="bucket=payops360-tfstate-&lt;account-id&gt;"
+terraform apply</pre></div></li>
+<li id="p01-secrets"><input type="checkbox" aria-label="Done"><div><strong>Store the application keys</strong>
+<pre>ANTHROPIC_API_KEY=sk-ant-... scripts/aws/put-app-secrets.sh staging
+aws ecs update-service --cluster payops360-staging --service backend --force-new-deployment</pre></div></li>
+<li id="p01-dns"><input type="checkbox" aria-label="Done"><div><strong>Point DNS</strong> at the <code>alb_dns_name</code> output (alias record).</div></li>
+<li id="p01-admin"><input type="checkbox" aria-label="Done"><div><strong>Create the first organisation and administrator</strong> with a one-off task that enables sign-up, then disable sign-up again.</div></li>
+</ol>
+</section>
+
+<!-- ================================================================ PHASE 2 -->
+<section class="phase" id="phase-2">
+<header><h2>Phase 2 · Redis, observability, data security, migration task, audit anchors</h2><span class="badge todo">To do</span><span class="progress" data-progress></span></header>
+<p>One release covering Phase 2 and its follow-ups: Redis, OpenTelemetry and alarms, row-level security with a runtime database login, a separate schema-migration task, and audit anchors in an S3 Object Lock bucket. Migrations V6–V10. Do every step for <strong>staging first</strong>, check it, then repeat for production.</p>
+
+<div class="warn"><strong>The code is not committed yet.</strong> Deploys build from <code>main</code>, so commit and push the working tree yourself when you are ready. Staging then deploys on push; production is the manual <em>Deploy</em> workflow.</div>
+
+<h3>Before anything is applied</h3>
+<ol class="steps">
+<li id="p2-retention"><input type="checkbox" aria-label="Done"><div><strong>Decide the production audit-anchor retention</strong>
+<div class="where"><code>infra/environments/production/main.tf</code> · variable <code>audit_anchor_retention_days</code></div>
+Default is 2557 days (7 years). Staging is set to 14.
+<div class="warn">Object Lock in compliance mode: anchors already written can't be deleted or shortened, even by the account root, and the bucket can't be destroyed until they expire. Choose before the first production apply.</div></div></li>
+<li id="p2-v8-timing"><input type="checkbox" aria-label="Done"><div><strong>Time migration V8 on a restored copy of production</strong> (production only)
+V8 rebuilds <code>payment_events</code>, <code>provider_health_snapshots</code>, <code>login_attempts</code> and <code>ai_interactions</code> as partitioned tables, under an exclusive lock. Restore a recent snapshot to a scratch instance and run the migrate command against it:
+<pre>DB_URL=jdbc:postgresql://&lt;scratch-endpoint&gt;:5432/payops360?sslmode=require \
+SPRING_FLYWAY_USER=&lt;master user&gt; SPRING_FLYWAY_PASSWORD=&lt;master password&gt; \
+DB_USERNAME=payops_app_user DB_PASSWORD=&lt;any test password&gt; \
+java -jar payops360-1.0.0.jar migrate</pre>
+If it takes more than a few minutes, plan a maintenance window. Delete the scratch instance afterwards.</div></li>
+</ol>
+
+<h3>Per environment (staging, then production)</h3>
+<ol class="steps">
+<li id="p2-bootstrap"><input type="checkbox" aria-label="Done"><div><strong>Apply the bootstrap stack again</strong> (once per account, not per environment)
+<pre>cd infra/bootstrap
+terraform apply -var github_repository=&lt;owner&gt;/&lt;repo&gt;</pre>
+Gives the deploy roles <code>ecs:RunTask</code> and <code>ecs:DescribeTasks</code> in their own cluster, which the migration step needs.</div></li>
+<li id="p2-audit-key"><input type="checkbox" aria-label="Done"><div><strong>Add the audit HMAC key to the app secret</strong>
+<pre>scripts/aws/put-app-secrets.sh staging</pre>
+Keeps existing values and generates <code>AUDIT_HMAC_KEYS</code> if missing. The API refuses to start without it.</div></li>
+<li id="p2-db-version"><input type="checkbox" aria-label="Done"><div><strong>Increase <code>db_password_version</code> by one</strong>
+<div class="where"><code>infra/environments/&lt;env&gt;/main.tf</code> (module call)</div>
+Regenerates the database secret with the new <code>app_username</code> and <code>app_password</code> fields. It also rotates the master password; that is expected.
+<div class="warn">Skip this and the new tasks fail to start: their definitions refer to secret fields that don't exist.</div></div></li>
+<li id="p2-apply"><input type="checkbox" aria-label="Done"><div><strong>Apply the environment</strong>
+<pre>cd infra/environments/staging
+terraform plan    # review: ElastiCache, alarms, dashboard, migrate task, anchor bucket
+terraform apply</pre>
+ElastiCache takes 5–10 minutes. Running services keep their current task definitions until the next deploy.
+<div class="note">Terraform here has only been checked with a custom formatter, never with <code>terraform validate</code>. Run <code>terraform fmt -check -recursive infra</code> and <code>terraform validate</code> first, and fix anything they report.</div></div></li>
+<li id="p2-deploy"><input type="checkbox" aria-label="Done"><div><strong>Deploy the release</strong>
+Staging: push to <code>main</code>. Production: run the <em>Deploy</em> workflow with the SHA that is on staging, and approve it.
+The workflow runs the migration task first (V6–V10), and rolls out the API only if it exits with 0.
+<div class="where">Migration logs: CloudWatch <code>/payops360/&lt;env&gt;/backend</code>, stream prefix <code>migrate</code></div></div></li>
+<li id="p2-check"><input type="checkbox" aria-label="Done"><div><strong>Check the environment</strong>
+<ul>
+<li><code>GET /api/v1/audit/verify</code> returns <code>intact: true</code> (console: Admin › Audit › Verify integrity).</li>
+<li>CloudWatch dashboard <code>payops360-&lt;env&gt;</code> shows data within ~5 minutes.</li>
+<li>Alarms <code>redis-fallback</code> and <code>audit-anchor-failed</code> stay OK.</li>
+<li>After the next full hour (minute 5): <code>verify</code> reports <code>anchor: VERIFIED</code>, and bucket <code>payops360-&lt;env&gt;-audit-anchors-&lt;account&gt;</code> holds <code>anchors/org-&lt;id&gt;/</code> objects.</li>
+</ul>
+<div class="verify">All four true: the environment is done.</div></div></li>
+<li id="p2-loadtest"><input type="checkbox" aria-label="Done"><div><strong>Run the load test against staging</strong> (recommended before sizing production)
+Use a test tenant, and raise the API and login rate limits for the duration. See <code>loadtest/README.md</code>.
+<pre>cd loadtest
+./mvnw gatling:test -DbaseUrl=https://&lt;staging host&gt; -Demail=... -Dpassword=... -Dprovider=&lt;code&gt;</pre></div></li>
+</ol>
+<div class="warn" style="margin-top:14px"><strong>No rollback past this release.</strong> V8 and V9 don't work with the Phase 1 API. If something goes wrong, fix forward or restore the database (<code>docs/DEPLOYMENT.md</code> §4).</div>
+</section>
+
+<section class="phase" id="phase-3">
+<header><h2>Phase 3 · Arabic and RTL, regional defaults, plans and billing</h2><span class="badge todo">To do</span><span class="progress" data-progress></span></header>
+<p>Arabic and right-to-left console, SAR and Asia/Riyadh defaults with a Hijri option, plans priced in SAR with usage metering and monthly statements, toasts, confirm dialogs, error pages, sorting and full payment export. Migration V11. <strong>No infrastructure change</strong>: no new AWS resource, secret or Terraform variable. Do Phase 2 first. Staging first, then production.</p>
+
+<div class="warn"><strong>The code is not committed yet.</strong> Commit and push the working tree yourself when you are ready.</div>
+
+<h3>Before the release</h3>
+<ol class="steps">
+<li id="p3-prices"><input type="checkbox" aria-label="Done"><div><strong>Confirm the plan prices and limits</strong>
+<div class="where"><code>backend/src/main/resources/db/migration/V11__gcc_localisation_and_billing.sql</code> · <code>INSERT INTO billing_plans</code></div>
+Indicative prices: Starter SAR 1,900, Growth SAR 7,500, Enterprise from SAR 25,000 per month, VAT excluded (see <code>docs/BRD.md</code> §4.3). Change them <em>before</em> the first deploy that runs V11. Afterwards, a change needs a new migration (the application role can't edit plans).</div></li>
+<li id="p3-arabic-review"><input type="checkbox" aria-label="Done"><div><strong>Have a native Arabic speaker review the translations</strong>
+<div class="where"><code>frontend/messages/ar/*.json</code></div>
+Check the terms your customers use (for example تسوية, مزود الخدمة, اعتراض على عملية). Keep the keys the same as in <code>messages/en</code>; <code>npm run check:messages</code> checks this in CI.</div></li>
+<li id="p3-default-plan"><input type="checkbox" aria-label="Done"><div><strong>Optional: choose the plan for new sign-ups</strong>
+Environment variable <code>PAYOPS_BILLING_DEFAULT_PLAN</code> on the API task (default <code>STARTER</code>). Only matters if self-service sign-up is on.</div></li>
+</ol>
+
+<h3>Per environment</h3>
+<ol class="steps">
+<li id="p3-deploy"><input type="checkbox" aria-label="Done"><div><strong>Deploy the release</strong> with the <em>Deploy</em> workflow
+The migration task runs V11. It only adds columns with defaults and new tables: no long lock, and the previous API release still works against it, so rollback is safe.</div></li>
+<li id="p3-plans"><input type="checkbox" aria-label="Done"><div><strong>Review tenant plans</strong>
+V11 puts every organisation that already existed on <strong>Growth</strong>. List them and change plans where the contract says otherwise:
+<pre>SELECT o.name, s.plan_code, s.effective_from
+FROM billing_subscriptions s JOIN organizations o ON o.id = s.organization_id
+WHERE s.effective_to IS NULL ORDER BY o.name;</pre>
+Change a plan in the console (<em>Plan &amp; Billing</em>, as an administrator of that tenant), so the change is audited.</div></li>
+<li id="p3-org-defaults"><input type="checkbox" aria-label="Done"><div><strong>Set regional defaults for existing tenants</strong>
+Existing organisations keep their base currency and get time zone Asia/Riyadh and default language English. Tenant administrators can change these in <em>Language &amp; Region</em>.</div></li>
+<li id="p3-check"><input type="checkbox" aria-label="Done"><div><strong>Check the environment</strong>
+<ul>
+<li>Header button <em>العربية</em> switches the console to Arabic, right to left, and the choice survives a reload.</li>
+<li><em>Language &amp; Region</em> shows Asia/Riyadh; choosing Hijri changes displayed dates.</li>
+<li><em>Plan &amp; Billing</em> shows the plan, usage this month and an estimate in SAR with 15&nbsp;% VAT; <em>Export this month</em> downloads a CSV.</li>
+<li><em>Payments › Export CSV</em> downloads every matching payment, and the audit trail shows a <code>DATA_EXPORTED</code> entry.</li>
+</ul>
+<div class="verify">All four true: the environment is done.</div></div></li>
+<li id="p3-communicate"><input type="checkbox" aria-label="Done"><div><strong>Tell customers about the new limits</strong>
+Inviting users beyond the plan's seat limit now fails with HTTP 402 <code>PLAN_LIMIT_EXCEEDED</code>. When the monthly AI token allowance is used up, AI features use the rules engine until the next month. Payments are never blocked: extra volume is billed as overage.</div></li>
+</ol>
+<div class="warn" style="margin-top:14px"><strong>Statements are not collected automatically.</strong> Closed months are frozen hourly into <code>billing_statements</code>; invoice them manually until a payment-gateway adapter (Moyasar, HyperPay or Stripe) is added.</div>
+</section>
+
+<!-- ================================================================ PHASE 4 -->
+<section class="phase" id="phase-4">
+<header><h2>Phase 4 · Provider connectors, refunds and disputes, sanctions screening, FX, ISO 20022, SSO and SCIM</h2><span class="badge todo">To do</span><span class="progress" data-progress></span></header>
+<p>Stripe and Checkout.com connectors with signed inbound webhooks, refunds with maker-checker approval, disputes, OFAC and UN sanctions screening, ECB exchange rates, ISO 20022 exports (pacs.002, camt.053), OIDC single sign-on and SCIM 2.0 provisioning. Migrations V12–V15. One Terraform change: the API task gets <code>SSO_PUBLIC_BASE_URL</code>. No new secret in Secrets Manager: provider keys and IdP secrets are entered in the console and encrypted in the database. Do Phases 2 and 3 first. Staging first, then production.</p>
+
+<div class="warn"><strong>The code is not committed yet.</strong> Commit and push the working tree yourself when you are ready.</div>
+
+<h3>Before the release</h3>
+<ol class="steps">
+<li id="p4-sandbox"><input type="checkbox" aria-label="Done"><div><strong>Create provider sandbox accounts</strong>
+Stripe (test mode) and Checkout.com (sandbox). For each, keep the secret API key and create a webhook signing secret. You enter them in the console after the deploy, never in Git or Terraform.</div></li>
+<li id="p4-idp"><input type="checkbox" aria-label="Done"><div><strong>Register an OIDC app at your identity provider</strong> (Microsoft Entra ID, Okta or Google)
+Redirect URI: <code>https://&lt;console-domain&gt;/sso/callback</code>. Scopes: <code>openid email profile</code>. Make sure the ID token carries the <code>email</code> claim (Entra: add it as an optional claim). Keep the issuer URL, client ID and client secret.</div></li>
+<li id="p4-pentest"><input type="checkbox" aria-label="Done"><div><strong>Book the external pen test</strong> on staging after this release
+<div class="where"><code>docs/COMPLIANCE.md</code> §5</div>
+Scope, test accounts and focus areas are listed there. Also start the PDPL and SAMA CSF process items in §2–§4 with your DPO and auditor.</div></li>
+</ol>
+
+<h3>Per environment</h3>
+<ol class="steps">
+<li id="p4-terraform"><input type="checkbox" aria-label="Done"><div><strong>Apply Terraform</strong>
+<div class="where"><code>infra/environments/&lt;env&gt;</code> · <code>terraform plan</code> then <code>terraform apply</code></div>
+Expected change: the API task definition gets <code>SSO_PUBLIC_BASE_URL=https://&lt;domain&gt;</code>. Nothing else should change.</div></li>
+<li id="p4-deploy"><input type="checkbox" aria-label="Done"><div><strong>Deploy the release</strong> with the <em>Deploy</em> workflow
+The migration task runs V12–V15: new tables, and one nullable column <code>payments.screening_status</code>. No long lock, and the previous API release keeps working against the new schema.</div></li>
+<li id="p4-lists"><input type="checkbox" aria-label="Done"><div><strong>Load the sanctions lists once</strong>
+As an administrator: <em>Sanctions Screening → Lists → Refresh now</em>. Until the first refresh, names are not screened (only high-risk countries are). After that, the lists refresh every day at 03:00 UTC.
+<div class="verify">The Lists tab shows OFAC SDN and UN consolidated with entry counts (thousands each).</div></div></li>
+<li id="p4-fx"><input type="checkbox" aria-label="Done"><div><strong>Check exchange rates</strong>
+<em>Analytics</em> shows "Rates as of …, source ECB" after the first weekday refresh (16:30 Frankfurt time). Press <em>Refresh rates</em> to load them now.</div></li>
+<li id="p4-connector"><input type="checkbox" aria-label="Done"><div><strong>Connect one provider in sandbox</strong>
+<em>Provider Connectors → Add</em>: pick the provider, Stripe or Checkout.com, Sandbox, paste the webhook signing secret and the API key. Copy the webhook path it shows and register <code>https://&lt;console-domain&gt;&lt;path&gt;</code> at the provider (Stripe events: <code>payment_intent.*</code>, <code>charge.refunded</code>, <code>charge.dispute.*</code>; Checkout.com: payment and dispute events).
+<div class="verify">Send a test payment in the provider sandbox. It appears under <em>Payments</em>, and the connector shows a PROCESSED event.</div></div></li>
+<li id="p4-refund"><input type="checkbox" aria-label="Done"><div><strong>Test a refund with two people</strong>
+User A requests a refund on the settled sandbox payment; user B (a different user with refund approval) approves it. The refund goes to the provider and becomes SUCCEEDED when the provider's webhook arrives.</div></li>
+<li id="p4-sso"><input type="checkbox" aria-label="Done"><div><strong>Configure SSO</strong>
+<em>Single Sign-On</em>: issuer, client ID, secret, your email domain(s). Press <em>Test connection</em>, save, then sign in with "Sign in with SSO" in a private window. Turn on <em>Enforce</em> only after the test works; administrators keep password login for emergencies.</div></li>
+<li id="p4-scim"><input type="checkbox" aria-label="Done"><div><strong>Optional: SCIM provisioning</strong>
+Generate the SCIM token (shown once) and give your IdP the base URL <code>https://&lt;console-domain&gt;/scim/v2</code> with that token. Assign a test user in the IdP and check that it appears under <em>Users &amp; Roles</em>; unassign it and check that it is disabled.</div></li>
+</ol>
+<div class="warn" style="margin-top:14px"><strong>Live mode.</strong> Switch a connector to LIVE only after the pen test and with live keys from the provider. Refunds on payments that did not arrive by webhook are recorded as processed outside PayOps360; nothing is sent to the provider for them.</div>
+</section>
+
+<section class="phase" id="phase-5">
+<header><h2>Phase 5 · Security gaps, SAML, payouts, schedules, smart routing, fraud rules, AML, status page</h2><span class="badge todo">To do</span><span class="progress" data-progress></span></header>
+<p>5a: admin reset by e-mail link, AI prompt-injection hardening, MFA enrolment proof, SSO start without domain enumeration, SAML 2.0 SSO, ISO 20022 XSD validation, AML transaction monitoring. 5b: public status page, SOC 2 evidence export, runbooks, on-call, DR plan and drill. 5c: payouts with four-eyes approval and pain.001, scheduled payments, smart routing with failover, fraud rules engine. Migrations V16–V23. One Terraform change: the API task gets <code>PAYOPS_OPERATOR_ORGANIZATION_ID</code>. No new secret. Do Phases 2–4 first. Staging first, then production.</p>
+
+<div class="warn"><strong>The code is not committed yet.</strong> Commit and push the working tree yourself when you are ready. Verified locally on 10 Dec 2026: backend unit and integration tests green, frontend tsc, eslint, message check and <code>next build</code> green.</div>
+
+<h3>Before the release</h3>
+<ol class="steps">
+<li id="p5-operator"><input type="checkbox" aria-label="Done"><div><strong>Choose the operator organisation</strong>
+<div class="where"><code>infra/environments/&lt;env&gt;</code> · variable <code>operator_organization_id</code></div>
+The ID of your own organisation (the one that runs PayOps360). Only its administrators can publish status-page incidents and export platform evidence. Find it with <code>SELECT id, name FROM organizations;</code>. Leave empty to disable status-page management.</div></li>
+<li id="p5-debtor"><input type="checkbox" aria-label="Done"><div><strong>Collect the payout debtor account</strong>
+Account name, IBAN and BIC of the account payouts are paid from, and the amount per currency above which a batch needs two approvers. Entered in the console after the deploy (Payouts settings, <code>PUT /api/v1/payouts/settings</code>).</div></li>
+<li id="p5-rules"><input type="checkbox" aria-label="Done"><div><strong>Agree the AML and fraud thresholds with your MLRO</strong>
+Defaults: large transaction SAR 60,000, structuring 3 payments within 24 h, dormant 180 days. Fraud: review at 50, block at 80. New fraud rules start in <em>Shadow</em> mode: they score but never hold a payment until you switch them to Active.</div></li>
+</ol>
+
+<h3>Per environment</h3>
+<ol class="steps">
+<li id="p5-tf"><input type="checkbox" aria-label="Done"><div><strong>Apply Terraform</strong>
+<pre>cd infra/environments/staging
+terraform plan    # expected: API task definition gets PAYOPS_OPERATOR_ORGANIZATION_ID
+terraform apply -var operator_organization_id=&lt;id&gt;</pre></div></li>
+<li id="p5-deploy"><input type="checkbox" aria-label="Done"><div><strong>Deploy the release with the Deploy workflow</strong>
+The migration task runs V16–V23: new tables and nullable columns only, no long lock. The previous API release keeps working, so rollback is safe.</div></li>
+<li id="p5-saml"><input type="checkbox" aria-label="Done"><div><strong>Optional: SAML SSO</strong> for customers whose identity provider is SAML-only (ADFS, older Okta set-ups)
+Single Sign-On › SAML 2.0: give the IdP the SP entity ID, ACS URL and metadata URL shown there; paste or import the IdP metadata; save. Sign in with "Sign in with SSO" in a private window.</div></li>
+<li id="p5-payout"><input type="checkbox" aria-label="Done"><div><strong>Test a payout with two people</strong>
+Payouts › Beneficiaries › Add (IBAN is checked, name is screened). New payout → user B approves → Download pain.001 and check it imports in your bank's portal test environment.</div></li>
+<li id="p5-schedule"><input type="checkbox" aria-label="Done"><div><strong>Test a schedule</strong>
+Scheduled payments › New, Daily, start today a few minutes from now. After the run, Run history shows <em>Payment created</em> with a link to the payment. Then cancel it.</div></li>
+<li id="p5-routing"><input type="checkbox" aria-label="Done"><div><strong>Set routing rules</strong>
+Smart Routing: add a rule per currency or method, then use <em>Try a payment</em>. Payments sent with provider <code>AUTO</code> (or no provider) follow these rules and fail over to the next provider.</div></li>
+<li id="p5-status"><input type="checkbox" aria-label="Done"><div><strong>Check the status page</strong>
+<code>https://&lt;console-domain&gt;/status</code> loads without sign-in. As the operator: Operations &amp; Status › New incident, publish a test maintenance in staging, check it appears, then complete it.</div></li>
+<li id="p5-evidence"><input type="checkbox" aria-label="Done"><div><strong>Export SOC 2 evidence once</strong>
+Operations &amp; Status › Export SOC 2 evidence. Open the ZIP and check <code>manifest.json</code>. See <code>docs/SOC2-EVIDENCE.md</code>.</div></li>
+</ol>
+
+<h3>Go-live operations (5b, once)</h3>
+<ol class="steps">
+<li id="p5-oncall"><input type="checkbox" aria-label="Done"><div><strong>Set up on-call</strong>
+<div class="where"><code>docs/ONCALL.md</code></div>
+Subscribe the on-call phone to the SNS topic <code>payops360-production-alarms</code>, publish the rota and the severity table to the team.</div></li>
+<li id="p5-dr"><input type="checkbox" aria-label="Done"><div><strong>Run the first DR drill on staging</strong>
+<pre>scripts/aws/dr-drill.sh staging drill</pre>
+Keep the output (elapsed time = measured database RTO). Plan in <code>docs/DR-PLAN.md</code>.</div></li>
+<li id="p5-pentest"><input type="checkbox" aria-label="Done"><div><strong>Run the external pen test</strong>
+<div class="where"><code>docs/PENTEST-PREP.md</code></div>
+Fix critical and high findings, get the retest letter, then switch connectors to LIVE.</div></li>
+<li id="p5-soc2"><input type="checkbox" aria-label="Done"><div><strong>Book the SOC 2 Type I audit</strong>
+Work through the checklist at the end of <code>docs/SOC2-EVIDENCE.md</code> before the audit date.</div></li>
+</ol>
+
+<div class="warn"><strong>Not covered by code:</strong> real bank connectivity for payouts (pain.001 is exported for upload to your bank; no host-to-host link), and STR submission to the FIU (exported XML/CSV, filed by your MLRO). A native Arabic speaker should review the new message files (<code>payouts</code>, <code>fraud</code>, <code>aml</code>, <code>routing</code>, <code>ops</code>).</div>
+</section>
+
+
+<section class="phase" id="phase5-hardening">
+<header><h2>Phase 5 hardening · Internal pen test fixes, WAF, GuardDuty</h2><span class="badge todo">To do</span><span class="progress" data-progress></span></header>
+<p>An internal pen test on 10 December 2026 (<code>docs/PENTEST-INTERNAL-2026-12-10.md</code>) found two session weaknesses, now fixed in the API and the web console: the session is checked on every request, and a stolen refresh token replayed from another client revokes the whole session family. Terraform adds AWS WAF on the ALB and GuardDuty for the account. No migration, no new secret. Ship it in the same release as Phase 5.</p>
+<ol class="steps">
+<li id="p5h-guardduty"><input type="checkbox" aria-label="Done"><div><strong>Turn on GuardDuty (once per account)</strong>
+<div class="where"><code>infra/bootstrap</code></div>
+<pre>terraform plan   # expect aws_guardduty_detector and 3 detector features
+terraform apply</pre>
+If your organisation already runs GuardDuty centrally, set <code>enable_guardduty = false</code> first: an account has only one detector per region. In EventBridge, route GuardDuty findings with severity 7 or more to the SNS topic <code>payops360-production-alarms</code>.</div></li>
+<li id="p5h-waf-staging"><input type="checkbox" aria-label="Done"><div><strong>Apply the WAF to staging in COUNT mode</strong>
+<div class="where"><code>infra/environments/staging</code></div>
+Set <code>waf_enforce = false</code> in staging <code>terraform.tfvars</code> for the first week, then <code>terraform apply</code>. Expect a new web ACL, its ALB association, the log group <code>aws-waf-logs-payops360-staging</code> and the alarm <code>payops360-staging-waf-blocked-spike</code>. Terraform was not run locally (no binary): run <code>terraform validate</code> first.</div></li>
+<li id="p5h-waf-tune"><input type="checkbox" aria-label="Done"><div><strong>Check for false positives, then enforce</strong>
+Use the console for a week (payout CSV upload, settlement import, SAML sign-in, SCIM sync, webhooks). In WAF › Web ACLs › Sampled requests, look for legitimate requests that a rule matched. Override any such rule to COUNT in <code>waf.tf</code>, then set <code>waf_enforce = true</code> and apply.</div></li>
+<li id="p5h-waf-prod"><input type="checkbox" aria-label="Done"><div><strong>Apply the WAF to production (enforcing)</strong>
+<div class="where"><code>infra/environments/production</code></div>
+<pre>terraform apply</pre>
+Confirm the alarm is subscribed by on-call, as in <code>docs/ONCALL.md</code>.</div></li>
+<li id="p5h-deploy"><input type="checkbox" aria-label="Done"><div><strong>Deploy the API and the web console together</strong>
+The web console takes a Web Lock around token refresh. Deploy both images in one release so no old console tab races the new API rule. After deploy, watch RDS CPU and API p95 latency for an hour: each request now does one session lookup by primary key (no cache).</div></li>
+<li id="p5h-retest"><input type="checkbox" aria-label="Done"><div><strong>Run the pen-test scripts before each release</strong>
+<div class="where"><code>scripts/security/README.md</code></div>
+Run the three rounds against a local <code>dev</code> build. Every check must pass, except the expected ones listed in the README. Attach the output to the release ticket (SOC 2 CC7.1).</div></li>
+<li id="p5h-external"><input type="checkbox" aria-label="Done"><div><strong>Give the internal report to the external pen-test vendor</strong>
+Send <code>docs/PENTEST-INTERNAL-2026-12-10.md</code> with the scope in <code>docs/PENTEST-PREP.md</code>, so the vendor spends its time on the parts this test did not cover: the AWS edge, DNS rebinding, the web tier and the AI copilot.</div></li>
+</ol>
+</section>
+
+<section class="phase" id="phase-6">
+<header><h2>Phase 6 · Ledger, PEP and KYC, invoicing</h2><span class="badge todo">To do</span><span class="progress" data-progress></span></header>
+<p>Three migrations (V24 ledger, V25 PEP and KYC, V26 invoicing) run automatically with the API. New permissions <code>LEDGER_READ</code>, <code>LEDGER_MANAGE</code>, <code>KYC_MANAGE</code> and <code>KYC_REVIEW</code> are already part of the built-in roles. New pages: <code>/ledger</code>, <code>/kyc</code> and <code>/settings/billing/invoices</code>.</p>
+<ol class="steps">
+<li id="p6-backup"><input type="checkbox" aria-label="Done"><div><strong>Take an RDS snapshot before the release</strong>
+V24 adds append-only ledger tables and V26 adds immutable invoices. Neither can be undone by deleting rows, so take a manual snapshot first (see <code>docs/DR-PLAN.md</code>).</div></li>
+<li id="p6-seller"><input type="checkbox" aria-label="Done"><div><strong>Set the seller details for invoices</strong>
+<div class="where">AWS Secrets Manager / ECS task definition (API)</div>
+<pre>PAYOPS_SELLER_NAME=&lt;legal name of the operating company&gt;
+PAYOPS_SELLER_VAT_NUMBER=&lt;15-digit VAT number, starts and ends with 3&gt;
+PAYOPS_SELLER_CR_NUMBER=&lt;commercial registration&gt;
+PAYOPS_SELLER_ADDRESS=&lt;street&gt;   PAYOPS_SELLER_CITY=Riyadh   PAYOPS_SELLER_POSTAL_CODE=&lt;code&gt;
+PAYOPS_SELLER_EMAIL=&lt;billing contact&gt;
+PAYOPS_BILLING_PAYMENT_TERMS_DAYS=14</pre>
+Until the name and VAT number are set, no invoice is issued and the API logs a warning every hour. Also set <code>PAYOPS_OPERATOR_ORGANIZATION_ID</code> (Phase 5): only that organisation can record payments, void invoices and see revenue.</div></li>
+<li id="p6-zatca"><input type="checkbox" aria-label="Done"><div><strong>Confirm the ZATCA position with your tax adviser</strong>
+Invoices carry the phase 1 (generation) QR code. Phase 2 is built since 11 December 2026: see Phase 7. Check your wave date with ZATCA before invoicing taxable customers at scale.</div></li>
+<li id="p6-pep"><input type="checkbox" aria-label="Done"><div><strong>Choose a PEP data source (licence needed)</strong>
+PEP screening is off until <code>PAYOPS_SCREENING_PEP_URL</code> points to a CSV in the OpenSanctions <code>targets.simple.csv</code> layout (columns <code>id, schema, name, aliases, countries</code>; max 100 MB). OpenSanctions data needs a commercial licence for business use; a vendor feed exported in the same columns also works. Optional: <code>PAYOPS_SCREENING_PEP_COUNTRIES=SA,AE,...</code> to load only those countries. After the next daily refresh (03:00 UTC), check <code>/screening</code>: the PEP list appears with its entry count.</div></li>
+<li id="p6-kyc-vendor"><input type="checkbox" aria-label="Done"><div><strong>Connect the KYC vendor (if you use one)</strong>
+In <code>/kyc</code>, choose <em>Generate secret</em> and give the vendor the endpoint and the secret. Each callback must carry <code>X-PayOps-Signature: t=&lt;unix seconds&gt;,v1=&lt;hex HMAC-SHA256(secret, t + "." + body)&gt;</code>. Vendors other than Sumsub, or your middleware, must send this format. Test with one sandbox customer before go-live.
+<br><strong>Sumsub (native, built 11 December 2026):</strong> in the Sumsub dashboard add a webhook to the <em>Sumsub endpoint</em> shown in <code>/kyc</code> (the generic endpoint plus <code>/sumsub</code>). Paste the generated secret as the webhook secret key and choose <code>HMAC_SHA256_HEX</code> (SHA-512 and SHA-1 are also accepted). Subscribe to <code>applicantReviewed</code>, <code>applicantPending</code>, <code>applicantOnHold</code> and <code>applicantReset</code>. Set each applicant's <code>externalUserId</code> to the PayOps customer reference, and create the KYC profile in PayOps first: Sumsub sends no name, so callbacks for unknown customers are ignored. GREEN verifies (HIGH risk still needs the second-person sign-off), RED FINAL rejects, RED RETRY sets pending. Events older than 7 days are ignored and repeats are dropped.</div></li>
+<li id="p6-ledger-check"><input type="checkbox" aria-label="Done"><div><strong>Check the ledger backfill after deploy</strong>
+On first start, the posting job posts the whole payment, refund and payout history once (batches of 200 rows every 30 seconds). Watch the log line <code>Ledger: N entries posted</code> and the metric <code>payops.ledger.entries.posted</code>. When it stops growing, open <code>/ledger</code>: the trial balance must show <em>Balanced</em>. Any <code>Ledger: posting ... failed</code> error line blocks that source until fixed: treat it as a P2.</div></li>
+<li id="p6-finance"><input type="checkbox" aria-label="Done"><div><strong>Agree the chart of accounts and period close with finance</strong>
+The system accounts are 1000 bank, 1100 provider clearing, 4000 captured payments, 4100 refunds, 5000 chargebacks and 5100 payouts. Finance should confirm the mapping to the general ledger and decide who locks each month in <em>Ledger › Period close</em> (a lock only moves forward).</div></li>
+</ol>
+</section>
+
+<section class="phase" id="phase-7">
+<header><h2>Phase 7 · Merchant API, goAML STR filing, bank payouts, Tap (GCC), ZATCA phase 2</h2><span class="badge todo">To do</span><span class="progress" data-progress></span></header>
+<p>Migrations V27 to V31 run automatically with the API. New permission <code>DEVELOPER_MANAGE</code> (admins have it). New pages and tabs: <code>/settings/developer</code>, AML › goAML, Payouts › Bank files, Settings › Billing › Invoices (ZATCA card).</p>
+<ol class="steps">
+<li id="p7-backup"><input type="checkbox" aria-label="Done"><div><strong>Take an RDS snapshot before the release</strong>
+V31 adds immutable signed invoice documents and the EGS key store; V29 changes the payout item status check.</div></li>
+<li id="p7-webhooks"><input type="checkbox" aria-label="Done"><div><strong>Merchant API and webhooks</strong>
+<div class="where">ECS task definition (API)</div>
+<pre>PAYOPS_WEBHOOKS_POLL_INTERVAL=PT5S</pre>
+API keys (<code>pok_…</code>) and webhook endpoints are self-service in <code>/settings/developer</code>. Outbound webhooks go through the SSRF-safe egress (https only). Allow egress from the API tasks to the internet on 443 (NAT gateway). Publish the signing scheme to merchants: <code>X-PayOps-Signature: t=…,v1=hex(HMAC-SHA256(secret, t + "." + body))</code>.</div></li>
+<li id="p7-goaml"><input type="checkbox" aria-label="Done"><div><strong>goAML (SAFIU) STR filing</strong>
+<pre>PAYOPS_GOAML_SUBMISSION_URL=&lt;goAML web service URL from SAFIU, https only&gt;</pre>
+Leave empty to keep MANUAL mode (download the XML and upload it in the goAML portal). In AML › goAML fill the reporting entity ID, reporting person and code mappings; the readiness check lists missing fields. Filing needs an ESCALATED case and AML_REVIEW.</div></li>
+<li id="p7-bank"><input type="checkbox" aria-label="Done"><div><strong>Bank host-to-host payouts (pain.001 / pain.002)</strong>
+<pre>PAYOPS_PAYOUTS_RAIL=bank-h2h
+PAYOPS_PAYOUTS_BANK_CHANNEL=s3
+PAYOPS_PAYOUTS_BANK_BUCKET=&lt;bucket behind AWS Transfer Family SFTP, SSE-KMS&gt;
+PAYOPS_PAYOUTS_BANK_SUCCESS_STATUSES=ACSC,ACCC,ACSP</pre>
+Create an AWS Transfer Family SFTP server on that bucket with one user for the bank (its SSH key, home <code>/bucket</code>), and give the API task role <code>s3:GetObject/PutObject/DeleteObject/ListBucket</code> on <code>outbound/</code>, <code>inbound/</code>, <code>archive/</code>. Agree with the bank: file naming, pain.001.001.09 profile, which pain.002 statuses mean paid. Run one test batch on the bank's UAT before go-live. Without these settings the simulated rail stays on. If the bank sends reports by e-mail, upload them in Payouts › Bank files.</div></li>
+<li id="p7-tap"><input type="checkbox" aria-label="Done"><div><strong>Tap Payments (GCC: mada, KNET, Benefit, Apple Pay, STC Pay)</strong>
+In Settings › Connectors add a TAP connection on the provider used for Tap traffic; paste the Tap secret key (<code>sk_live_…</code>) as both webhook secret and API key. In the Tap dashboard set the webhook (post) URL to the connection's webhook path. Tap signs with the <code>hashstring</code> header. Optional override: <code>PAYOPS_TAP_API_BASE</code>.</div></li>
+<li id="p7-zatca"><input type="checkbox" aria-label="Done"><div><strong>ZATCA phase 2 onboarding</strong>
+<pre>PAYOPS_ZATCA_ENABLED=true
+PAYOPS_ZATCA_SELLER_STREET=&lt;street&gt;
+PAYOPS_ZATCA_SELLER_BUILDING=&lt;4-digit building number&gt;
+PAYOPS_ZATCA_SELLER_DISTRICT=&lt;district&gt;</pre>
+The seller CR number (Phase 6) is required. In the FATOORA portal generate an OTP, then in Settings › Billing › Invoices (operator) choose the environment and onboard. Order: SANDBOX first (expect success with the developer portal), then SIMULATION, then PRODUCTION. Onboarding creates the secp256k1 key, the CSR, runs the six compliance checks and stores the production CSID encrypted. Invoices issued from then on are signed (hash chain) and cleared (B2B) or reported (B2C) every minute. Watch the card for rejected documents; renew the CSID before its expiry date shown there. <strong>Verify the first sandbox run carefully:</strong> the stamp follows the ZATCA SDK rules but was tested only against a local stub.</div></li>
+</ol>
+</section>
+
+<p class="meta" style="margin-top:28px">Last updated 2026-12-11 · <button type="button" id="reset">Clear my ticks</button></p>
+</main>
+<script>
+(function () {
+  var KEY = "payops360-deploy-steps";
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { saved = {}; }
+  function refresh() {
+    document.querySelectorAll(".phase").forEach(function (phase) {
+      var boxes = phase.querySelectorAll("ol.steps > li > input");
+      var done = 0;
+      boxes.forEach(function (b) { if (b.checked) done++; });
+      var out = phase.querySelector("[data-progress]");
+      if (out) out.textContent = done + " of " + boxes.length + " done";
+    });
+  }
+  document.querySelectorAll("ol.steps > li").forEach(function (li) {
+    var box = li.querySelector("input");
+    box.checked = !!saved[li.id];
+    li.classList.toggle("checked", box.checked);
+    box.addEventListener("change", function () {
+      saved[li.id] = box.checked;
+      li.classList.toggle("checked", box.checked);
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+      refresh();
+    });
+  });
+  document.getElementById("reset").addEventListener("click", function () {
+    saved = {};
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    document.querySelectorAll("ol.steps > li").forEach(function (li) {
+      li.querySelector("input").checked = false;
+      li.classList.remove("checked");
+    });
+    refresh();
+  });
+  refresh();
+})();
+</script>
+</body>
+</html>

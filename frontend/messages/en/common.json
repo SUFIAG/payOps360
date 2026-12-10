@@ -1,0 +1,187 @@
+{
+  "meta": {
+    "title": "PayOps360 — AI Payment Operations",
+    "description": "AI-native command center for payment operations: real-time monitoring, anomaly detection, incident intelligence and an ops copilot."
+  },
+  "actions": {
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "close": "Close",
+    "delete": "Delete",
+    "edit": "Edit",
+    "create": "Create",
+    "add": "Add",
+    "remove": "Remove",
+    "retry": "Retry",
+    "refresh": "Refresh",
+    "export": "Export",
+    "exportCsv": "Export CSV",
+    "download": "Download",
+    "search": "Search",
+    "filter": "Filter",
+    "clear": "Clear",
+    "clearFilters": "Clear filters",
+    "apply": "Apply",
+    "back": "Back",
+    "next": "Next",
+    "previous": "Previous",
+    "viewAll": "View all",
+    "view": "View",
+    "copy": "Copy",
+    "copied": "Copied",
+    "submit": "Submit",
+    "continue": "Continue",
+    "enable": "Enable",
+    "disable": "Disable",
+    "test": "Test",
+    "upload": "Upload",
+    "assign": "Assign",
+    "resolve": "Resolve",
+    "acknowledge": "Acknowledge",
+    "open": "Open",
+    "send": "Send",
+    "showMore": "Show more",
+    "showLess": "Show less"
+  },
+  "states": {
+    "loading": "Loading…",
+    "empty": "Nothing to show yet.",
+    "noResults": "No results match your filters.",
+    "error": "Could not load this data.",
+    "never": "Never",
+    "none": "None",
+    "unknown": "Unknown",
+    "yes": "Yes",
+    "no": "No",
+    "on": "On",
+    "off": "Off",
+    "all": "All",
+    "optional": "Optional",
+    "required": "Required"
+  },
+  "table": {
+    "sortBy": "Sort by {column}",
+    "page": "Page {page} of {pages}",
+    "rows": "{count, plural, one {# row} other {# rows}}",
+    "showing": "Showing {from}–{to} of {total}",
+    "actions": "Actions"
+  },
+  "toast": {
+    "saved": "Changes saved",
+    "deleted": "Deleted",
+    "exportStarted": "Export started",
+    "exportDone": "Export downloaded",
+    "copied": "Copied to clipboard"
+  },
+  "errors": {
+    "generic": "Something went wrong"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The page you are looking for does not exist or has moved.",
+    "home": "Go to the Command Center"
+  },
+  "errorPage": {
+    "title": "Something went wrong",
+    "body": "This page hit an unexpected error. Try again; if it keeps happening, contact support with the reference below.",
+    "reference": "Reference: {id}",
+    "retry": "Try again",
+    "home": "Go to the Command Center"
+  },
+  "time": {
+    "last1h": "Last hour",
+    "last24h": "Last 24 hours",
+    "last7d": "Last 7 days",
+    "last30d": "Last 30 days",
+    "last90d": "Last 90 days"
+  },
+  "enums": {
+    "paymentStatus": {
+      "INITIATED": "Initiated",
+      "AUTHORIZED": "Authorized",
+      "CAPTURED": "Captured",
+      "PROCESSING": "Processing",
+      "SETTLED": "Settled",
+      "FAILED": "Failed",
+      "RETRY_PENDING": "Retry pending",
+      "RETRY_IN_PROGRESS": "Retry in progress",
+      "RETRY_FAILED": "Retry failed",
+      "REFUNDED": "Refunded",
+      "CHARGEBACK": "Chargeback",
+      "CANCELLED": "Cancelled"
+    },
+    "severity": {
+      "LOW": "Low",
+      "MEDIUM": "Medium",
+      "HIGH": "High",
+      "CRITICAL": "Critical"
+    },
+    "risk": {
+      "LOW": "Low",
+      "MEDIUM": "Medium",
+      "HIGH": "High",
+      "CRITICAL": "Critical"
+    },
+    "health": {
+      "HEALTHY": "Healthy",
+      "DEGRADED": "Degraded",
+      "CRITICAL": "Critical",
+      "UNKNOWN": "Unknown"
+    },
+    "status": {
+      "OPEN": "Open",
+      "ACKNOWLEDGED": "Acknowledged",
+      "RESOLVED": "Resolved",
+      "INVESTIGATING": "Investigating",
+      "IDENTIFIED": "Identified",
+      "MONITORING": "Monitoring",
+      "CLOSED": "Closed",
+      "ASSIGNED": "Assigned",
+      "MATCHED": "Matched",
+      "WRITTEN_OFF": "Written off",
+      "PENDING": "Pending",
+      "SENT": "Sent",
+      "DELIVERED": "Delivered",
+      "FAILED": "Failed",
+      "SKIPPED": "Skipped",
+      "DRAFT": "Draft",
+      "PUBLISHED": "Published",
+      "ACTIVE": "Active",
+      "INACTIVE": "Inactive",
+      "PROCESSING": "Processing",
+      "COMPLETED": "Completed"
+    },
+    "role": {
+      "ADMIN": "Administrator",
+      "OPERATIONS_MANAGER": "Operations manager",
+      "ANALYST": "Analyst",
+      "SUPPORT": "Support",
+      "AUDITOR": "Auditor"
+    },
+    "userStatus": {
+      "ACTIVE": "Active",
+      "DISABLED": "Disabled",
+      "INVITED": "Invited",
+      "PENDING_VERIFICATION": "Pending verification"
+    },
+    "method": {
+      "CARD": "Card",
+      "DIGITAL_WALLET": "Digital wallet",
+      "BANK_TRANSFER": "Bank transfer",
+      "REAL_TIME_PAYMENT": "Real-time payment",
+      "CASH_PICKUP": "Cash pickup",
+      "BNPL": "Buy now, pay later"
+    },
+    "providerType": {
+      "CARD_ACQUIRER": "Card acquirer",
+      "PAYMENT_GATEWAY": "Payment gateway",
+      "DIGITAL_WALLET": "Digital wallet",
+      "BANK_TRANSFER": "Bank transfer",
+      "REAL_TIME_PAYMENTS": "Real-time payments",
+      "REMITTANCE_CORRIDOR": "Remittance corridor",
+      "BNPL": "Buy now, pay later"
+    }
+  }
+}

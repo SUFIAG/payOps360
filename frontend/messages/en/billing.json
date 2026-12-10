@@ -1,0 +1,59 @@
+{
+  "title": "Plan & Billing",
+  "subtitle": "Your plan, this month's usage and monthly statements. Prices in SAR, excluding VAT.",
+  "restricted": { "title": "Access restricted", "hint": "Viewing the plan and statements requires the BILLING_MANAGE permission (Administrator)." },
+  "usage": {
+    "title": "Usage this month",
+    "period": "{from} – {to} ({zone})",
+    "ofLimit": "{used} of {limit}",
+    "unlimited": "{used} (unlimited)",
+    "overage": "Payments above the included volume are billed as overage."
+  },
+  "metrics": { "PAYMENTS": "Payments", "SEATS": "Users", "AI_TOKENS": "AI tokens" },
+  "metricHints": {
+    "PAYMENTS": "Payments received this month. Never blocked: extra volume is billed per 1,000.",
+    "SEATS": "Active and invited users. Disabled users free their seat.",
+    "AI_TOKENS": "When used up, AI features switch to the built-in rules engine until next month."
+  },
+  "estimate": { "title": "Estimate to date", "note": "Final statements are issued after each month closes in your organisation's time zone." },
+  "lines": {
+    "PLAN_FEE": "Plan fee", "PAYMENT_OVERAGE_PER_1000": "Overage per 1,000 payments", "SUBTOTAL": "Subtotal",
+    "VAT": "VAT (15%)", "TOTAL": "Total"
+  },
+  "plansTitle": "Plans",
+  "plans": {
+    "STARTER": { "name": "Starter", "tagline": "For new payment teams and pilots." },
+    "GROWTH": { "name": "Growth", "tagline": "For scaling remittance and PSP operations." },
+    "ENTERPRISE": { "name": "Enterprise", "tagline": "For banks and large processors, with custom terms." }
+  },
+  "perMonth": "/ month",
+  "features": {
+    "payments": "{count} payments included per month",
+    "unlimitedPayments": "Unlimited payments",
+    "overage": "{price} per extra 1,000 payments",
+    "seats": "Up to {count} users",
+    "unlimitedSeats": "Unlimited users",
+    "ai": "{count} AI tokens per month",
+    "unlimitedAi": "Unlimited AI usage"
+  },
+  "current": "Current plan",
+  "choose": "Switch to this plan",
+  "confirmChange": {
+    "title": "Switch to {plan}?",
+    "body": "The new plan starts now at {price} per month (excluding VAT). Changes within a month are not prorated.",
+    "action": "Switch plan"
+  },
+  "planChanged": "You are now on the {plan} plan",
+  "vatNote": "All prices exclude 15% VAT. Enterprise prices are a starting point; contact sales for custom terms.",
+  "history": {
+    "title": "Statements",
+    "subtitle": "Closed months are frozen and never change.",
+    "empty": "No closed months yet.",
+    "exportCurrent": "Export this month",
+    "period": "Month",
+    "plan": "Plan",
+    "total": "Total incl. VAT",
+    "export": "Export",
+    "exportMonth": "Export the statement for {month}"
+  }
+}

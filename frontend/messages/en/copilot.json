@@ -1,0 +1,58 @@
+{
+  "title": "AI Copilot",
+  "subtitle": "Ask questions in plain language. Answers are grounded in your live payment data.",
+  "restricted": {
+    "title": "Access restricted",
+    "hint": "Your role does not include the AI_USE permission."
+  },
+  "capabilities": {
+    "title": "What I can do",
+    "subtitle": "Tools the copilot can call",
+    "items": {
+      "kpis": { "title": "Performance KPIs", "detail": "Volume, success rate, latency and value over any recent window." },
+      "rootCauses": { "title": "Failure root causes", "detail": "Groups failures by code and provider and explains what they mean." },
+      "routing": { "title": "Smart routing", "detail": "Ranks providers on success, p95 latency and cost to suggest routing." },
+      "forecasting": { "title": "Forecasting", "detail": "Projects near-term volume with confidence bands." },
+      "risk": { "title": "Risk review", "detail": "Surfaces high-risk payments and the factors driving their scores." },
+      "incidents": { "title": "Incident summaries", "detail": "Summarises open incidents, impact and next best actions." },
+      "lookup": { "title": "Payment lookup", "detail": "Mention a PAY- reference to get its status, timeline and retry advice." }
+    }
+  },
+  "clear": "Clear conversation",
+  "governance": {
+    "title": "Governance",
+    "subtitle": "How AI access is controlled",
+    "items": {
+      "readOnly": "Read-only tools — the copilot cannot move money or change state.",
+      "masked": "Customer identifiers are masked before any data reaches the model.",
+      "audited": "Every question is recorded in the tamper-evident audit trail."
+    },
+    "advisory": "AI output is advisory. Verify before acting on payments or incidents."
+  },
+  "chat": {
+    "heading": "PayOps Copilot",
+    "intro": "Grounded in your live payment data. Ask about performance, failures, providers, incidents, risk or forecasts.",
+    "analysing": "Analysing live data…",
+    "placeholder": "Ask about payments, providers, incidents…",
+    "inputLabel": "Your question for the copilot",
+    "send": "Send",
+    "you": "You",
+    "assistant": "Copilot",
+    "toolsUsed": "Tools used",
+    "suggestionsLabel": "Suggested questions",
+    "conversationLabel": "Conversation with the copilot",
+    "error": "**Sorry, I couldn't answer that.** {message}",
+    "footer": "AI output is advisory. Customer identifiers are masked before analysis.",
+    "suggestions": {
+      "performance": "How are we performing in the last 24 hours?",
+      "failures": "Why are payments failing right now?",
+      "routing": "Which provider should we route to?",
+      "forecast": "Forecast volume for the next 6 hours"
+    }
+  },
+  "drawer": {
+    "label": "AI copilot",
+    "fullScreen": "Open full screen",
+    "close": "Close"
+  }
+}

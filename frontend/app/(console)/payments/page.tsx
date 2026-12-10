@@ -1,21 +1,29 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import {
-  AlertTriangle, ChevronLeft, ChevronRight, Download, Radio, RotateCcw, Search, Sparkles, X,
+  AlertTriangle, Bookmark, ChevronLeft, ChevronRight, Download, Radio, RotateCcw, Search, Sparkles, Trash2, X,
 } from "lucide-react";
 import { aiApi, paymentsApi, providersApi, type PaymentFilters } from "@/lib/api/endpoints";
 import { errorMessage } from "@/lib/api/client";
 import { useLive } from "@/lib/live";
-import { cn, flag, formatDateTime, formatMoney, humanize, timeAgo } from "@/lib/utils";
+import { notify } from "@/lib/toast";
+import { cn, countryName, flag, formatDateTime, formatMoney, formatNumber, timeAgo } from "@/lib/utils";
 import {
   Badge, Button, Card, CardBody, Empty, ErrorNote, Input, Label, PageHeader, Select, Skeleton,
 } from "@/components/ui/primitives";
+import { Dialog, DialogClose, DialogContent } from "@/components/ui/dialog";
+import { confirmAction } from "@/components/ui/confirm";
+import { useEnumLabel } from "@/components/ui/enum-label";
+import { SortHeader, type SortState } from "@/components/ui/sort";
 import { PaymentStatusBadge, RiskBadge } from "@/components/ui/status";
-import type { Payment, PaymentMethod, PaymentStatus, RiskLevel, SearchInterpretation } from "@/types/api";
+import type {
+  Payment, PaymentMethod, PaymentSortField, PaymentStatus, RiskLevel, SearchInterpretation,
+} from "@/types/api";
 
 const PAGE_SIZE = 25;
 
@@ -26,7 +34,9 @@ const STATUSES: PaymentStatus[] = [
 const METHODS: PaymentMethod[] = ["CARD", "DIGITAL_WALLET", "BANK_TRANSFER", "REAL_TIME_PAYMENT", "CASH_PICKUP", "BNPL"];
 const RISK_LEVELS: RiskLevel[] = ["LOW", "MEDIUM", "HIGH", "CRITICAL"];
 
-type Filters = Omit<PaymentFilters, "page" | "size">;
+type Filters = Omit<PaymentFilters, "page" | "size" | "sort" | "dir">;
+type Sort = SortState<PaymentSortField>;
+const DEFAULT_SORT: Sort = { key: null, dir: "desc" };
 
 /** Maps the AI's structured interpretation onto the REST filter contract. */
 function toFilters(i: SearchInterpretation): Filters {
@@ -45,66 +55,124 @@ function toFilters(i: SearchInterpretation): Filters {
   };
 }
 
+/** Sort as sent to the API: nothing for the default (newest first). */
+function sortParams(sort: Sort): Pick<PaymentFilters, "sort" | "dir"> {
+  return sort.key ? { sort: sort.key, dir: sort.dir } : {};
+}
+
+/** Translated payment-method label; the shared enum table does not cover every method yet. */
+function useMethodLabel() {
+  const t = useTranslations("payments.methods");
+  const label = useEnumLabel();
+  return (m?: string | null) => (m && t.has(m) ? t(m) : label("method", m));
+}
+
 interface Chip { key: string; label: string; remove: (f: Filters) => Filters }
 
-function filterChips(f: Filters): Chip[] {
-  const chips: Chip[] = [];
-  const drop = (key: keyof Filters) => (cur: Filters) => ({ ...cur, [key]: undefined });
-  f.status?.forEach((s) =>
-    chips.push({
-      key: `status-${s}`,
-      label: humanize(s),
-      remove: (cur) => {
-        const next = (cur.status ?? []).filter((x) => x !== s);
-        return { ...cur, status: next.length ? next : undefined };
-      },
-    }),
-  );
-  if (f.provider) chips.push({ key: "provider", label: `Provider: ${f.provider}`, remove: drop("provider") });
-  if (f.method) chips.push({ key: "method", label: `Method: ${humanize(f.method)}`, remove: drop("method") });
-  if (f.risk) chips.push({ key: "risk", label: `Risk: ${f.risk}`, remove: drop("risk") });
-  if (f.currency) chips.push({ key: "currency", label: `Currency: ${f.currency}`, remove: drop("currency") });
-  if (f.minAmount !== undefined) chips.push({ key: "min", label: `≥ ${f.minAmount}`, remove: drop("minAmount") });
-  if (f.maxAmount !== undefined) chips.push({ key: "max", label: `≤ ${f.maxAmount}`, remove: drop("maxAmount") });
-  if (f.country) chips.push({ key: "country", label: `${flag(f.country)} ${f.country}`, remove: drop("country") });
-  if (f.stuck) chips.push({ key: "stuck", label: "Stuck only", remove: drop("stuck") });
-  if (f.from) chips.push({ key: "from", label: `Since ${timeAgo(f.from)}`, remove: drop("from") });
-  if (f.q) chips.push({ key: "q", label: `“${f.q}”`, remove: drop("q") });
-  return chips;
+function useFilterChips() {
+  const t = useTranslations("payments.chips");
+  const label = useEnumLabel();
+  const method = useMethodLabel();
+  return (f: Filters): Chip[] => {
+    const chips: Chip[] = [];
+    const drop = (key: keyof Filters) => (cur: Filters) => ({ ...cur, [key]: undefined });
+    f.status?.forEach((s) =>
+      chips.push({
+        key: `status-${s}`,
+        label: label("paymentStatus", s),
+        remove: (cur) => {
+          const next = (cur.status ?? []).filter((x) => x !== s);
+          return { ...cur, status: next.length ? next : undefined };
+        },
+      }),
+    );
+    if (f.provider) chips.push({ key: "provider", label: t("provider", { value: f.provider }), remove: drop("provider") });
+    if (f.method) chips.push({ key: "method", label: t("method", { value: method(f.method) }), remove: drop("method") });
+    if (f.risk) chips.push({ key: "risk", label: t("risk", { value: label("risk", f.risk) }), remove: drop("risk") });
+    if (f.currency) chips.push({ key: "currency", label: t("currency", { value: f.currency }), remove: drop("currency") });
+    if (f.minAmount !== undefined) chips.push({ key: "min", label: t("min", { value: formatNumber(f.minAmount) }), remove: drop("minAmount") });
+    if (f.maxAmount !== undefined) chips.push({ key: "max", label: t("max", { value: formatNumber(f.maxAmount) }), remove: drop("maxAmount") });
+    if (f.country) chips.push({ key: "country", label: `${flag(f.country)} ${countryName(f.country)}`, remove: drop("country") });
+    if (f.stuck) chips.push({ key: "stuck", label: t("stuck"), remove: drop("stuck") });
+    if (f.from) chips.push({ key: "from", label: t("since", { value: formatDateTime(f.from) }), remove: drop("from") });
+    if (f.q) chips.push({ key: "q", label: t("text", { value: f.q }), remove: drop("q") });
+    return chips;
+  };
 }
 
-// ------------------------------------------------------------------ CSV export
-function csvCell(value: string | number | boolean | undefined) {
-  const s = value === undefined ? "" : String(value);
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+// ------------------------------------------------------------------ saved views (localStorage)
+const VIEWS_KEY = "payops-payment-views";
+const VIEWS_EVENT = "payops-payment-views-change";
+
+interface SavedView { name: string; filters: Filters; sort: Sort }
+
+function subscribeViews(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  window.addEventListener(VIEWS_EVENT, onChange);
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener(VIEWS_EVENT, onChange);
+  };
 }
 
-function exportCsv(rows: Payment[]) {
-  const header = ["reference", "createdAt", "amount", "currency", "provider", "method", "country", "status", "riskScore", "riskLevel", "latencyMs", "stuck"];
-  const lines = rows.map((p) =>
-    [p.reference, p.createdAt, p.amount, p.currency, p.providerCode, p.method, p.country, p.status, p.riskScore, p.riskLevel, p.latencyMs, p.stuck]
-      .map(csvCell)
-      .join(","),
-  );
-  const blob = new Blob([[header.join(","), ...lines].join("\n")], { type: "text/csv;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `payments-${new Date().toISOString().slice(0, 19).replace(/:/g, "")}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
+function readViewsRaw() {
+  try {
+    return localStorage.getItem(VIEWS_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function parseViews(raw: string | null): SavedView[] {
+  if (!raw) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? parsed.filter((v): v is SavedView => !!v && typeof v === "object" && typeof (v as SavedView).name === "string")
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeViews(views: SavedView[]) {
+  try {
+    localStorage.setItem(VIEWS_KEY, JSON.stringify(views));
+  } finally {
+    window.dispatchEvent(new Event(VIEWS_EVENT));
+  }
+}
+
+function useSavedViews() {
+  const raw = useSyncExternalStore(subscribeViews, readViewsRaw, () => null);
+  return useMemo(() => parseViews(raw), [raw]);
 }
 
 // ------------------------------------------------------------------ page
 export default function PaymentsPage() {
+  const t = useTranslations("payments.list");
   const [filters, setFilters] = useState<Filters>({});
+  const [sort, setSort] = useState<Sort>(DEFAULT_SORT);
   const [page, setPage] = useState(0);
   const [live, setLive] = useState(false);
   const [interpretation, setInterpretation] = useState<SearchInterpretation | null>(null);
+  const [exporting, setExporting] = useState(false);
 
   const applyFilters = (next: Filters) => {
     setFilters(next);
     setPage(0);
+  };
+
+  const onSort = (key: PaymentSortField) => {
+    setSort((s) => (s.key === key ? { key, dir: s.dir === "asc" ? "desc" : "asc" } : { key, dir: key === "CUSTOMER" ? "asc" : "desc" }));
+    setPage(0);
+  };
+
+  const applyView = (view: SavedView) => {
+    setFilters(view.filters ?? {});
+    setSort(view.sort ?? DEFAULT_SORT);
+    setPage(0);
+    setInterpretation(null);
   };
 
   const interpret = useMutation({
@@ -116,11 +184,23 @@ export default function PaymentsPage() {
   });
 
   const payments = useQuery({
-    queryKey: ["payments", "search", filters, page],
-    queryFn: () => paymentsApi.search({ ...filters, page, size: PAGE_SIZE }),
+    queryKey: ["payments", "search", filters, sort, page],
+    queryFn: () => paymentsApi.search({ ...filters, ...sortParams(sort), page, size: PAGE_SIZE }),
     placeholderData: keepPreviousData,
     refetchInterval: live ? 10_000 : false,
   });
+
+  const exportAll = async () => {
+    setExporting(true);
+    try {
+      await paymentsApi.exportCsv({ ...filters, ...sortParams(sort) });
+      notify.success(t("exportDone"));
+    } catch (e) {
+      notify.error(e);
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const reset = () => {
     setInterpretation(null);
@@ -130,18 +210,20 @@ export default function PaymentsPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Payments"
-        subtitle="Search, filter and inspect every transaction across the provider network."
+        title={t("title")}
+        subtitle={t("subtitle")}
         actions={
           <>
             <LiveToggle live={live} onToggle={() => setLive((v) => !v)} since={payments.dataUpdatedAt} />
             <Button
               variant="secondary"
               size="sm"
-              onClick={() => payments.data && exportCsv(payments.data.items)}
-              disabled={!payments.data?.items.length}
+              onClick={exportAll}
+              loading={exporting}
+              disabled={!payments.data?.totalItems}
+              title={t("exportTitle")}
             >
-              <Download className="h-4 w-4" /> Export CSV
+              {!exporting && <Download className="h-4 w-4" aria-hidden />} {t("exportCsv")}
             </Button>
           </>
         }
@@ -161,12 +243,15 @@ export default function PaymentsPage() {
 
       <FilterBar filters={filters} onChange={applyFilters} />
 
-      <ActiveChips filters={filters} onChange={applyFilters} onReset={reset} />
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <ActiveChips filters={filters} onChange={applyFilters} onReset={reset} />
+        <SavedViews filters={filters} sort={sort} onApply={applyView} />
+      </div>
 
       <ErrorNote message={payments.isError ? errorMessage(payments.error) : null} />
 
       <Card className="overflow-hidden">
-        <PaymentsTable rows={payments.data?.items} loading={payments.isPending} />
+        <PaymentsTable rows={payments.data?.items} loading={payments.isPending} sort={sort} onSort={onSort} />
         {payments.data && (
           <Pagination
             page={payments.data.page}
@@ -203,6 +288,7 @@ function SmartSearch({ loading, error, interpretation, onAsk, onDismiss }: {
   onAsk: (query: string) => void;
   onDismiss: () => void;
 }) {
+  const t = useTranslations("payments.smart");
   const [query, setQuery] = useState("");
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -214,31 +300,31 @@ function SmartSearch({ loading, error, interpretation, onAsk, onDismiss }: {
       <CardBody className="space-y-3">
         <form onSubmit={submit} className="flex flex-col gap-2 sm:flex-row">
           <div className="relative flex-1">
-            <Sparkles className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-jade-400" />
+            <Sparkles className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-jade-400" aria-hidden />
             <Input
-              aria-label="Ask in plain English"
+              aria-label={t("ariaLabel")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Ask in plain English, e.g. failed card payments over 500 GBP to Pakistan today"
-              className="pl-9"
+              placeholder={t("placeholder")}
+              className="ps-9"
             />
           </div>
           <Button type="submit" loading={loading} disabled={!query.trim()}>
-            <Search className="h-4 w-4" /> Ask AI
+            <Search className="h-4 w-4" aria-hidden /> {t("ask")}
           </Button>
         </form>
         <ErrorNote message={error} />
         {interpretation && (
-          <div className="flex items-start justify-between gap-3 rounded-lg border border-jade-500/20 bg-jade-500/5 px-3 py-2 text-sm">
+          <div className="flex items-start justify-between gap-3 rounded-lg border border-jade-500/20 bg-jade-500/5 px-3 py-2 text-sm" aria-live="polite">
             <div className="flex items-start gap-2">
-              <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-brass-400" />
+              <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-brass-400" aria-hidden />
               <p>
                 {interpretation.explanation}{" "}
-                <Badge tone="brass" className="ml-1 align-middle">{interpretation.engine}</Badge>
+                <Badge tone="brass" className="ms-1 align-middle">{interpretation.engine}</Badge>
               </p>
             </div>
-            <button onClick={onDismiss} aria-label="Dismiss explanation" className="cursor-pointer text-muted hover:text-foreground">
-              <X className="h-4 w-4" />
+            <button onClick={onDismiss} aria-label={t("dismiss")} className="cursor-pointer text-muted hover:text-foreground">
+              <X className="h-4 w-4" aria-hidden />
             </button>
           </div>
         )}
@@ -249,11 +335,14 @@ function SmartSearch({ loading, error, interpretation, onAsk, onDismiss }: {
 
 // ------------------------------------------------------------------ manual filters
 function FilterBar({ filters, onChange }: { filters: Filters; onChange: (f: Filters) => void }) {
+  const t = useTranslations("payments.filters");
+  const label = useEnumLabel();
+  const method = useMethodLabel();
   const providers = useQuery({ queryKey: ["providers"], queryFn: providersApi.list });
   const [text, setText] = useState(filters.q ?? "");
   const [prevQ, setPrevQ] = useState(filters.q);
   if (prevQ !== filters.q) {
-    // keep the text box in sync when the AI or a chip changes the query
+    // keep the text box in sync when the AI, a chip or a saved view changes the query
     setPrevQ(filters.q);
     setText(filters.q ?? "");
   }
@@ -265,16 +354,17 @@ function FilterBar({ filters, onChange }: { filters: Filters; onChange: (f: Filt
       <CardBody className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
         <form
           className="lg:col-span-2"
+          role="search"
           onSubmit={(e) => {
             e.preventDefault();
             set("q", text.trim() || undefined);
           }}
         >
-          <Label htmlFor="pay-q">Search</Label>
-          <Input id="pay-q" value={text} onChange={(e) => setText(e.target.value)} placeholder="Reference, customer, card…" />
+          <Label htmlFor="pay-q">{t("search")}</Label>
+          <Input id="pay-q" value={text} onChange={(e) => setText(e.target.value)} placeholder={t("searchPlaceholder")} />
         </form>
         <div>
-          <Label htmlFor="pay-status">Status</Label>
+          <Label htmlFor="pay-status">{t("status")}</Label>
           <Select
             id="pay-status"
             className="w-full"
@@ -284,47 +374,47 @@ function FilterBar({ filters, onChange }: { filters: Filters; onChange: (f: Filt
               if (s && !filters.status?.includes(s)) set("status", [...(filters.status ?? []), s]);
             }}
           >
-            <option value="">{filters.status?.length ? `${filters.status.length} selected — add…` : "Any status"}</option>
+            <option value="">{filters.status?.length ? t("statusSelected", { count: filters.status.length }) : t("anyStatus")}</option>
             {STATUSES.filter((s) => !filters.status?.includes(s)).map((s) => (
-              <option key={s} value={s}>{humanize(s)}</option>
+              <option key={s} value={s}>{label("paymentStatus", s)}</option>
             ))}
           </Select>
         </div>
         <div>
-          <Label htmlFor="pay-provider">Provider</Label>
+          <Label htmlFor="pay-provider">{t("provider")}</Label>
           <Select
             id="pay-provider"
             className="w-full"
             value={filters.provider ?? ""}
             onChange={(e) => set("provider", e.target.value || undefined)}
           >
-            <option value="">All providers</option>
+            <option value="">{t("allProviders")}</option>
             {providers.data?.map((p) => <option key={p.code} value={p.code}>{p.name}</option>)}
           </Select>
         </div>
         <div>
-          <Label htmlFor="pay-method">Method</Label>
+          <Label htmlFor="pay-method">{t("method")}</Label>
           <Select
             id="pay-method"
             className="w-full"
             value={filters.method ?? ""}
             onChange={(e) => set("method", (e.target.value || undefined) as PaymentMethod | undefined)}
           >
-            <option value="">All methods</option>
-            {METHODS.map((m) => <option key={m} value={m}>{humanize(m)}</option>)}
+            <option value="">{t("allMethods")}</option>
+            {METHODS.map((m) => <option key={m} value={m}>{method(m)}</option>)}
           </Select>
         </div>
         <div className="flex items-end gap-3">
           <div className="flex-1">
-            <Label htmlFor="pay-risk">Risk</Label>
+            <Label htmlFor="pay-risk">{t("risk")}</Label>
             <Select
               id="pay-risk"
               className="w-full"
               value={filters.risk ?? ""}
               onChange={(e) => set("risk", (e.target.value || undefined) as RiskLevel | undefined)}
             >
-              <option value="">Any</option>
-              {RISK_LEVELS.map((r) => <option key={r} value={r}>{humanize(r)}</option>)}
+              <option value="">{t("anyRisk")}</option>
+              {RISK_LEVELS.map((r) => <option key={r} value={r}>{label("risk", r)}</option>)}
             </Select>
           </div>
           <Button
@@ -332,9 +422,9 @@ function FilterBar({ filters, onChange }: { filters: Filters; onChange: (f: Filt
             variant={filters.stuck ? "outline" : "secondary"}
             aria-pressed={!!filters.stuck}
             onClick={() => set("stuck", filters.stuck ? undefined : true)}
-            title="Show only stuck payments"
+            title={t("stuckTitle")}
           >
-            <AlertTriangle className="h-4 w-4" /> Stuck
+            <AlertTriangle className="h-4 w-4" aria-hidden /> {t("stuck")}
           </Button>
         </div>
       </CardBody>
@@ -343,45 +433,150 @@ function FilterBar({ filters, onChange }: { filters: Filters; onChange: (f: Filt
 }
 
 function ActiveChips({ filters, onChange, onReset }: { filters: Filters; onChange: (f: Filters) => void; onReset: () => void }) {
-  const chips = filterChips(filters);
-  if (!chips.length) return null;
+  const t = useTranslations("payments.filters");
+  const chips = useFilterChips()(filters);
+  if (!chips.length) return <div />;
   return (
-    <div className="flex flex-wrap items-center gap-2" aria-label="Active filters">
+    <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("active")}>
       {chips.map((c) => (
-        <span key={c.key} className="inline-flex items-center gap-1 rounded-full border border-jade-500/30 bg-jade-500/10 py-0.5 pl-2.5 pr-1 text-xs text-jade-400">
-          {c.label}
+        <span key={c.key} className="inline-flex items-center gap-1 rounded-full border border-jade-500/30 bg-jade-500/10 py-0.5 ps-2.5 pe-1 text-xs text-jade-400">
+          <span className="ltr-nums">{c.label}</span>
           <button
             onClick={() => onChange(c.remove(filters))}
-            aria-label={`Remove filter ${c.label}`}
+            aria-label={t("removeFilter", { label: c.label })}
             className="cursor-pointer rounded-full p-0.5 hover:bg-jade-500/20"
           >
-            <X className="h-3 w-3" />
+            <X className="h-3 w-3" aria-hidden />
           </button>
         </span>
       ))}
       <Button variant="ghost" size="sm" onClick={onReset}>
-        <RotateCcw className="h-3.5 w-3.5" /> Clear all
+        <RotateCcw className="h-3.5 w-3.5" aria-hidden /> {t("clearAll")}
       </Button>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ saved views
+function SavedViews({ filters, sort, onApply }: { filters: Filters; sort: Sort; onApply: (v: SavedView) => void }) {
+  const t = useTranslations("payments.views");
+  const tc = useTranslations("common.actions");
+  const views = useSavedViews();
+  const [selected, setSelected] = useState("");
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const current = views.find((v) => v.name === selected);
+
+  const save = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    writeViews([...views.filter((v) => v.name !== trimmed), { name: trimmed, filters, sort }]);
+    setSelected(trimmed);
+    setOpen(false);
+    notify.success(t("saved", { name: trimmed }));
+  };
+
+  const remove = async () => {
+    if (!current) return;
+    const ok = await confirmAction({
+      title: t("deleteTitle", { name: current.name }),
+      description: t("deleteDescription"),
+      confirmLabel: t("delete"),
+      tone: "danger",
+    });
+    if (!ok) return;
+    writeViews(views.filter((v) => v.name !== current.name));
+    setSelected("");
+    notify.success(t("deleted"));
+  };
+
+  return (
+    <div className="flex items-center gap-2" role="group" aria-label={t("label")}>
+      <Select
+        id="pay-views"
+        aria-label={t("label")}
+        className="w-48"
+        value={current ? current.name : ""}
+        onChange={(e) => {
+          const view = views.find((v) => v.name === e.target.value);
+          setSelected(e.target.value);
+          if (view) {
+            onApply(view);
+            notify.success(t("applied", { name: view.name }));
+          }
+        }}
+      >
+        <option value="">{views.length ? t("choose") : t("none")}</option>
+        {views.map((v) => <option key={v.name} value={v.name}>{v.name}</option>)}
+      </Select>
+      {current && (
+        <Button variant="ghost" size="icon" onClick={remove} aria-label={t("delete")} title={t("delete")}>
+          <Trash2 className="h-4 w-4" aria-hidden />
+        </Button>
+      )}
+      <Dialog open={open} onOpenChange={setOpen}>
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => {
+            setName(current?.name ?? "");
+            setOpen(true);
+          }}
+        >
+          <Bookmark className="h-4 w-4" aria-hidden /> {t("save")}
+        </Button>
+        <DialogContent title={t("saveTitle")} description={t("saveDescription")}>
+          <form onSubmit={save} className="space-y-4">
+            <div>
+              <Label htmlFor="pay-view-name">{t("name")}</Label>
+              <Input
+                id="pay-view-name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder={t("namePlaceholder")}
+                maxLength={60}
+                required
+                aria-required
+                autoFocus
+              />
+            </div>
+            <div className="flex justify-end gap-2">
+              <DialogClose asChild>
+                <Button type="button" variant="ghost">{tc("cancel")}</Button>
+              </DialogClose>
+              <Button type="submit" disabled={!name.trim()}>{t("save")}</Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
 
 // ------------------------------------------------------------------ live toggle
 function LiveToggle({ live, onToggle, since }: { live: boolean; onToggle: () => void; since: number }) {
+  const t = useTranslations("payments.live");
   const feed = useLive((s) => s.feed);
   const fresh = useMemo(() => feed.filter((p) => Date.parse(p.createdAt) > since).length, [feed, since]);
   return (
     <div className="flex items-center gap-2">
-      {live && fresh > 0 && <Badge tone="jade" dot>{fresh} new payment{fresh === 1 ? "" : "s"}</Badge>}
+      <span aria-live="polite">
+        {live && fresh > 0 && <Badge tone="jade" dot>{t("newPayments", { count: fresh })}</Badge>}
+      </span>
       <Button variant={live ? "outline" : "secondary"} size="sm" onClick={onToggle} aria-pressed={live}>
-        <Radio className={cn("h-4 w-4", live && "animate-pulse")} /> {live ? "Live" : "Go live"}
+        <Radio className={cn("h-4 w-4", live && "animate-pulse")} aria-hidden /> {live ? t("live") : t("goLive")}
       </Button>
     </div>
   );
 }
 
 // ------------------------------------------------------------------ table
-function PaymentsTable({ rows, loading }: { rows?: Payment[]; loading: boolean }) {
+function PaymentsTable({ rows, loading, sort, onSort }: {
+  rows?: Payment[]; loading: boolean; sort: Sort; onSort: (key: PaymentSortField) => void;
+}) {
+  const t = useTranslations("payments");
+  const method = useMethodLabel();
   if (loading) {
     return (
       <div className="space-y-2 p-5">
@@ -390,22 +585,32 @@ function PaymentsTable({ rows, loading }: { rows?: Payment[]; loading: boolean }
     );
   }
   if (!rows?.length) {
-    return <Empty icon={<Search className="h-6 w-6" />} title="No payments match" hint="Try widening the filters or asking the AI a different question." />;
+    return <Empty icon={<Search className="h-6 w-6" aria-hidden />} title={t("list.emptyTitle")} hint={t("list.emptyHint")} />;
   }
+  const columns: Partial<Record<PaymentSortField, string>> = {
+    CREATED_AT: t("table.created"), AMOUNT: t("table.amount"), STATUS: t("table.status"),
+    RISK_SCORE: t("table.risk"), LATENCY: t("table.latency"),
+  };
+  const th = "px-4 py-3 font-medium";
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[960px] text-sm">
+        <caption className="sr-only">
+          {t("list.tableCaption", {
+            sort: sort.key ? t("list.sortedBy", { column: columns[sort.key] ?? sort.key, dir: sort.dir }) : t("list.sortDefault"),
+          })}
+        </caption>
         <thead>
-          <tr className="border-b border-border text-left text-xs uppercase tracking-wider text-muted">
-            <th className="px-4 py-3 font-medium">Reference</th>
-            <th className="px-4 py-3 font-medium">Created</th>
-            <th className="px-4 py-3 text-right font-medium">Amount</th>
-            <th className="px-4 py-3 font-medium">Provider</th>
-            <th className="px-4 py-3 font-medium">Method</th>
-            <th className="px-4 py-3 font-medium">Country</th>
-            <th className="px-4 py-3 font-medium">Status</th>
-            <th className="px-4 py-3 font-medium">Risk</th>
-            <th className="px-4 py-3 text-right font-medium">Latency</th>
+          <tr className="border-b border-border text-start text-xs uppercase tracking-wider text-muted">
+            <th scope="col" className={cn(th, "text-start")}>{t("table.reference")}</th>
+            <SortHeader label={t("table.created")} column="CREATED_AT" sort={sort} onSort={onSort} className={cn(th, "text-start")} />
+            <SortHeader label={t("table.amount")} column="AMOUNT" sort={sort} onSort={onSort} className={cn(th, "text-end")} align="end" />
+            <th scope="col" className={cn(th, "text-start")}>{t("table.provider")}</th>
+            <th scope="col" className={cn(th, "text-start")}>{t("table.method")}</th>
+            <th scope="col" className={cn(th, "text-start")}>{t("table.country")}</th>
+            <SortHeader label={t("table.status")} column="STATUS" sort={sort} onSort={onSort} className={cn(th, "text-start")} />
+            <SortHeader label={t("table.risk")} column="RISK_SCORE" sort={sort} onSort={onSort} className={cn(th, "text-start")} />
+            <SortHeader label={t("table.latency")} column="LATENCY" sort={sort} onSort={onSort} className={cn(th, "text-end")} align="end" />
           </tr>
         </thead>
         <tbody>
@@ -414,23 +619,31 @@ function PaymentsTable({ rows, loading }: { rows?: Payment[]; loading: boolean }
               key={p.reference}
               className={cn(
                 "border-b border-border/60 transition-colors hover:bg-surface-2/60",
-                p.stuck && "bg-warning/5 shadow-[inset_3px_0_0_var(--color-warning)]",
+                p.stuck && "bg-warning/5 shadow-[inset_3px_0_0_var(--color-warning)] rtl:shadow-[inset_-3px_0_0_var(--color-warning)]",
               )}
             >
               <td className="px-4 py-2.5">
-                <Link href={`/payments/${encodeURIComponent(p.reference)}`} className="font-mono text-xs text-jade-400 hover:underline">
+                <Link href={`/payments/${encodeURIComponent(p.reference)}`} className="font-mono text-xs text-jade-400 hover:underline" dir="ltr">
                   {p.reference}
                 </Link>
-                {p.stuck && <Badge tone="amber" className="ml-2">Stuck</Badge>}
+                {p.stuck && <Badge tone="amber" className="ms-2">{t("table.stuck")}</Badge>}
               </td>
               <td className="px-4 py-2.5 whitespace-nowrap text-muted" title={formatDateTime(p.createdAt)}>{timeAgo(p.createdAt)}</td>
-              <td className="px-4 py-2.5 text-right font-medium tabular-nums">{formatMoney(p.amount, p.currency)}</td>
+              <td className="px-4 py-2.5 text-end font-medium tabular-nums">
+                <span className="ltr-nums">{formatMoney(p.amount, p.currency)}</span>
+              </td>
               <td className="px-4 py-2.5">{p.providerName}</td>
-              <td className="px-4 py-2.5 text-muted">{humanize(p.method)}{p.cardLast4 ? ` ·${p.cardLast4}` : ""}</td>
-              <td className="px-4 py-2.5" title={p.country}>{flag(p.country)} <span className="text-xs text-muted">{p.country}</span></td>
+              <td className="px-4 py-2.5 text-muted">
+                {method(p.method)}{p.cardLast4 && <span className="ltr-nums"> ·{p.cardLast4}</span>}
+              </td>
+              <td className="px-4 py-2.5" title={p.country}>
+                <span aria-hidden>{flag(p.country)}</span> <span className="text-xs text-muted">{countryName(p.country)}</span>
+              </td>
               <td className="px-4 py-2.5"><PaymentStatusBadge status={p.status} /></td>
               <td className="px-4 py-2.5"><RiskBadge level={p.riskLevel} score={p.riskScore} /></td>
-              <td className="px-4 py-2.5 text-right tabular-nums text-muted">{p.latencyMs !== undefined ? `${p.latencyMs} ms` : "—"}</td>
+              <td className="px-4 py-2.5 text-end tabular-nums text-muted">
+                {p.latencyMs !== undefined ? <span className="ltr-nums">{t("table.ms", { value: formatNumber(p.latencyMs) })}</span> : "—"}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -442,21 +655,22 @@ function PaymentsTable({ rows, loading }: { rows?: Payment[]; loading: boolean }
 function Pagination({ page, totalPages, totalItems, size, fetching, onPage }: {
   page: number; totalPages: number; totalItems: number; size: number; fetching: boolean; onPage: (p: number) => void;
 }) {
+  const t = useTranslations("payments.list");
   const first = totalItems === 0 ? 0 : page * size + 1;
   const last = Math.min((page + 1) * size, totalItems);
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3 text-xs text-muted">
       <span>
-        {first}–{last} of {totalItems.toLocaleString()} payments
-        {fetching && <span className="ml-2 animate-pulse text-jade-400">refreshing…</span>}
+        {t("range", { from: formatNumber(first), to: formatNumber(last), total: formatNumber(totalItems) })}
+        {fetching && <span className="ms-2 animate-pulse text-jade-400">{t("refreshing")}</span>}
       </span>
       <div className="flex items-center gap-2">
-        <Button variant="secondary" size="sm" onClick={() => onPage(page - 1)} disabled={page <= 0} aria-label="Previous page">
-          <ChevronLeft className="h-4 w-4" />
+        <Button variant="secondary" size="sm" onClick={() => onPage(page - 1)} disabled={page <= 0} aria-label={t("previousPage")}>
+          <ChevronLeft className="h-4 w-4 rtl:rotate-180" aria-hidden />
         </Button>
-        <span>Page {page + 1} of {Math.max(totalPages, 1)}</span>
-        <Button variant="secondary" size="sm" onClick={() => onPage(page + 1)} disabled={page + 1 >= totalPages} aria-label="Next page">
-          <ChevronRight className="h-4 w-4" />
+        <span>{t("page", { page: formatNumber(page + 1), pages: formatNumber(Math.max(totalPages, 1)) })}</span>
+        <Button variant="secondary" size="sm" onClick={() => onPage(page + 1)} disabled={page + 1 >= totalPages} aria-label={t("nextPage")}>
+          <ChevronRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
         </Button>
       </div>
     </div>
