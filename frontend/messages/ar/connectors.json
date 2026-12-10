@@ -1,0 +1,84 @@
+{
+  "title": "موصلات مزودي الدفع",
+  "subtitle": "اتصالات أصلية مع Stripe وCheckout.com وTap Payments (مدى، كي نت، بنفت، Apple Pay، STC Pay): استقبال webhooks موقّعة ومزامنة حالة المدفوعات.",
+  "add": "إضافة اتصال",
+  "restricted": {
+    "title": "إدارة الموصلات مقيّدة",
+    "hint": "اطلب من المسؤول صلاحية إدارة الموصلات."
+  },
+  "empty": {
+    "title": "لا توجد اتصالات بعد",
+    "hint": "اربط حساب Stripe أو Checkout.com لاستقبال إشعارات webhook الخاصة به."
+  },
+  "columns": {
+    "provider": "المزود",
+    "status": "الحالة",
+    "webhook": "مسار webhook",
+    "events24h": "الأحداث (24 ساعة)",
+    "lastEvent": "آخر حدث",
+    "actions": "الإجراءات"
+  },
+  "types": { "STRIPE": "Stripe", "CHECKOUT": "Checkout.com", "TAP": "Tap Payments (GCC)" },
+  "environments": { "SANDBOX": "بيئة تجريبية", "LIVE": "بيئة إنتاج" },
+  "eventStatus": { "PROCESSED": "معالَج", "IGNORED": "متجاهَل", "FAILED": "فاشل", "DUPLICATE": "مكرر" },
+  "active": "نشط",
+  "inactive": "غير نشط",
+  "apiKeyStored": "مفتاح API محفوظ",
+  "apiKeyNone": "لا يوجد مفتاح API",
+  "settlesOnCapture": "تسوية عند التحصيل",
+  "never": "أبدًا",
+  "noEvents": "لا شيء",
+  "copied": "تم نسخ مسار webhook",
+  "copyWebhook": "نسخ مسار webhook",
+  "webhookNote": "سجّل في لوحة تحكم المزود عنوان هذه المنصة متبوعًا بالمسار (مثل https://payops.example.com/api/v1/webhooks/…). تُحوِّل المنصة إشعارات webhook إلى واجهة البرمجة.",
+  "eventsFor": "الأحداث الأخيرة لـ {provider}",
+  "editFor": "تعديل اتصال {provider}",
+  "deactivateFor": "إيقاف اتصال {provider}",
+  "created": "تم إنشاء اتصال {provider}",
+  "updated": "تم تحديث اتصال {provider}",
+  "deactivated": "تم إيقاف اتصال {provider}",
+  "confirmDeactivate": {
+    "title": "هل تريد إيقاف اتصال {provider}؟",
+    "body": "سيتم رفض إشعارات webhook من هذا الحساب إلى أن يُعاد تفعيل الاتصال.",
+    "action": "إيقاف"
+  },
+  "create": {
+    "title": "إضافة اتصال بمزود",
+    "description": "تُشفَّر الأسرار عند التخزين ولا تُعرض مرة أخرى."
+  },
+  "edit": {
+    "title": "تعديل اتصال {provider}",
+    "description": "اترك حقل السر فارغًا للإبقاء على القيمة المحفوظة."
+  },
+  "fields": {
+    "provider": "المزود",
+    "providerPlaceholder": "اختر مزودًا",
+    "connectorType": "الموصل",
+    "environment": "البيئة",
+    "webhookSecret": "سر توقيع webhook",
+    "webhookSecretHint": "من إعدادات webhook لدى المزود؛ {min} حرفًا على الأقل. في Tap أدخل مفتاح API السري للحساب (sk_…)، إذ يوقّع Tap الـ webhooks به.",
+    "apiKey": "المفتاح السري لواجهة البرمجة (اختياري)",
+    "apiKeyHint": "مطلوب فقط لإصدار المبالغ المستردة عبر المزود.",
+    "rotateSecret": "سر توقيع webhook جديد",
+    "rotateApiKey": "مفتاح API سري جديد",
+    "keepCurrent": "اتركه فارغًا للإبقاء على القيمة الحالية",
+    "removeApiKey": "حذف مفتاح API",
+    "keepApiKey": "الإبقاء على مفتاح API",
+    "removeApiKeyNote": "سيُحذف مفتاح API المحفوظ عند الحفظ.",
+    "active": "نشط",
+    "activeHint": "الاتصالات غير النشطة ترفض إشعارات webhook الواردة.",
+    "settleOnCapture": "التسوية عند التحصيل",
+    "settleOnCaptureHint": "اعتبار المدفوعات مسوّاة عندما يبلّغ المزود عن التحصيل، بدلًا من انتظار حدث الدفع أو التسوية."
+  },
+  "events": {
+    "title": "أحداث webhook الأخيرة",
+    "empty": "لم تُستقبل أي أحداث بعد.",
+    "close": "إغلاق"
+  },
+  "errors": {
+    "CONNECTION_EXISTS": "لدى هذا المزود اتصال من النوع نفسه بالفعل.",
+    "INVALID_WEBHOOK_SECRET": "يجب أن يتراوح طول سر توقيع webhook بين 16 و500 حرف.",
+    "INVALID_API_KEY": "يجب ألا يتجاوز طول مفتاح API ‏500 حرف.",
+    "INVALID_CONNECTOR": "اختر Stripe أو Checkout.com موصلًا."
+  }
+}

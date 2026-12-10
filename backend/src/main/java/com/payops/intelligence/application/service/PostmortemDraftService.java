@@ -1,8 +1,8 @@
 package com.payops.intelligence.application.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.payops.audit.application.port.input.AuditTrail;
 import com.payops.audit.domain.AuditAction;
 import com.payops.audit.domain.AuditEntry;
@@ -85,7 +85,7 @@ public class PostmortemDraftService implements PostmortemDraftUseCase {
         PostmortemDraft draft = ai.generate(actor.organizationId(), actor.userId(),
                         new GenerativeAiPort.Request("incident-postmortem", PROMPT,
                                 List.of(new GenerativeAiPort.AiMessage(GenerativeAiPort.Role.USER,
-                                        "<data>" + toJson(evidence(details)) + "</data>\n\nDraft the postmortem.")),
+                                        PromptData.json(toJson(evidence(details))) + "\n\nDraft the postmortem.")),
                                 List.of(), SCHEMA, 4000),
                         GenerativeAiPort.ToolExecutor.none())
                 .flatMap(result -> parse(result.text(), result.engine()))
@@ -171,19 +171,19 @@ public class PostmortemDraftService implements PostmortemDraftUseCase {
     private Optional<PostmortemDraft> parse(String json, String engine) {
         try {
             JsonNode node = objectMapper.readTree(json);
-            if (node.path("summary").asText().isBlank() || node.path("rootCause").asText().isBlank()) {
+            if (node.path("summary").asString().isBlank() || node.path("rootCause").asString().isBlank()) {
                 return Optional.empty();
             }
             List<PostmortemDraft.Item> items = new ArrayList<>();
             node.path("actionItems").forEach(item -> {
-                String text = item.path("text").asText();
+                String text = item.path("text").asString();
                 if (!text.isBlank()) {
-                    items.add(new PostmortemDraft.Item(text, item.path("owner").asText(null)));
+                    items.add(new PostmortemDraft.Item(text, item.path("owner").asString(null)));
                 }
             });
-            return Optional.of(new PostmortemDraft(node.path("summary").asText(), node.path("impact").asText(),
-                    node.path("rootCause").asText(), items.stream().limit(10).toList(), engine));
-        } catch (JsonProcessingException e) {
+            return Optional.of(new PostmortemDraft(node.path("summary").asString(), node.path("impact").asString(),
+                    node.path("rootCause").asString(), items.stream().limit(10).toList(), engine));
+        } catch (JacksonException e) {
             return Optional.empty();
         }
     }
@@ -191,7 +191,7 @@ public class PostmortemDraftService implements PostmortemDraftUseCase {
     private String toJson(Object value) {
         try {
             return objectMapper.writeValueAsString(value);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return "{}";
         }
     }

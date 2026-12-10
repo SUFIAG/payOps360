@@ -2,7 +2,8 @@ spring:
   application:
     name: payops360
   profiles:
-    default: dev
+    # Defence in depth only: ProfileGuard refuses to start unless SPRING_PROFILES_ACTIVE is set.
+    default: prod
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/payops360}
     username: ${DB_USERNAME:postgres}
@@ -26,8 +27,10 @@ spring:
     enabled: true
     locations: classpath:db/migration
   jackson:
-    serialization:
-      write-dates-as-timestamps: false
+    # Jackson 3: date handling moved from SerializationFeature to DateTimeFeature.
+    datatype:
+      datetime:
+        write-dates-as-timestamps: false
     deserialization:
       fail-on-unknown-properties: false
     default-property-inclusion: non_null
@@ -35,6 +38,16 @@ spring:
   threads:
     virtual:
       enabled: true
+  data:
+    redis:
+      # Used only when payops.redis.enabled=true (AWS ElastiCache in staging and production).
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_AUTH_TOKEN:}
+      ssl:
+        enabled: ${REDIS_TLS:false}
+      timeout: 2s
+      connect-timeout: 2s
   servlet:
     multipart:
       # Settlement files are streamed to disk above the threshold, never held in memory.
@@ -45,7 +58,16 @@ spring:
 server:
   port: ${PAYOPS_PORT:8417}
   shutdown: graceful
-  forward-headers-strategy: framework
+  # Tomcat's RemoteIpValve honours X-Forwarded-For only when the direct peer is a trusted
+  # proxy (TRUSTED_PROXIES, a Java regex). A client cannot forge its IP to dodge rate
+  # limits or login lockout. The default trusts loopback only (a co-located reverse
+  # proxy or the Next.js server). Behind a load balancer, set TRUSTED_PROXIES to its subnet.
+  forward-headers-strategy: native
+  tomcat:
+    remoteip:
+      internal-proxies: '${TRUSTED_PROXIES:127\.\d+\.\d+\.\d+|0:0:0:0:0:0:0:1|::1}'
+      remote-ip-header: X-Forwarded-For
+      protocol-header: X-Forwarded-Proto
   error:
     include-message: never
     include-stacktrace: never
@@ -61,6 +83,10 @@ management:
     web:
       exposure:
         include: health,info,prometheus,metrics
+  health:
+    redis:
+      # Redis is optional: probe it only when it is in use.
+      enabled: ${REDIS_ENABLED:false}
   endpoint:
     health:
       show-details: never
@@ -69,6 +95,33 @@ management:
   metrics:
     tags:
       application: ${spring.application.name}
+      environment: ${PAYOPS_ENVIRONMENT:local}
+    distribution:
+      # Histogram buckets for latency SLOs (p95/p99 in Prometheus and the dashboards).
+      percentiles-histogram:
+        http.server.requests: true
+      slo:
+        http.server.requests: 100ms,300ms,500ms,1s,2s
+  # OpenTelemetry traces. Export is off unless OTEL_EXPORT_ENABLED=true; in AWS the ADOT
+  # collector sidecar receives OTLP on localhost:4318 and forwards to AWS X-Ray.
+  # Metrics are scraped from /actuator/prometheus (by the ADOT sidecar in AWS), not pushed.
+  otlp:
+    metrics:
+      export:
+        enabled: false
+  tracing:
+    sampling:
+      probability: ${OTEL_TRACES_SAMPLER_RATIO:0.1}
+    export:
+      enabled: ${OTEL_EXPORT_ENABLED:false}
+  opentelemetry:
+    resource-attributes:
+      service.name: payops360-backend
+      deployment.environment: ${PAYOPS_ENVIRONMENT:local}
+    tracing:
+      export:
+        otlp:
+          endpoint: ${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:http://localhost:4318/v1/traces}
 
 springdoc:
   api-docs:
@@ -81,7 +134,12 @@ logging:
     root: INFO
     com.payops: INFO
   pattern:
-    console: "%d{ISO8601} %-5level [%X{correlationId:-}] %logger{36} - %msg%n"
+    console: "%d{ISO8601} %-5level [%X{correlationId:-}] [%X{traceId:-}] %logger{36} - %msg%n"
+  # JSON (Elastic Common Schema) logs when LOG_FORMAT=ecs; traceId/spanId and correlationId
+  # come from the MDC, so CloudWatch Logs Insights can join logs to X-Ray traces.
+  structured:
+    format:
+      console: ${LOG_FORMAT:}
 
 payops:
   app:
@@ -110,6 +168,20 @@ payops:
     # allow-insecure-targets: false
   incidents:
     sla-check-interval: PT1M
+  redis:
+    # Shared rate limits and live-stream fan-out. Required when more than one backend
+    # instance runs; without it each instance keeps its own budgets and SSE subscribers.
+    enabled: ${REDIS_ENABLED:false}
+  audit:
+    # HMAC keys sealing the audit chain: "<keyId>:<base64 key>[,<keyId>:<base64 key>...]".
+    # The first key seals new entries; the rest only verify older ones (rotation). Mandatory.
+    hmac-keys: ${AUDIT_HMAC_KEYS:}
+    # External anchoring: the head of every tenant chain is copied hourly to an S3 bucket with
+    # Object Lock (write once). Empty bucket = anchoring off (local development).
+    anchor:
+      bucket: ${AUDIT_ANCHOR_BUCKET:}
+      prefix: ${AUDIT_ANCHOR_PREFIX:anchors}
+      cron: "0 5 * * * *"
   security:
     jwt:
       # 256-bit+ secret, base64 encoded. Mandatory outside the dev profile.
@@ -148,7 +220,26 @@ payops:
       PROCESSING: 5m
       RETRY_PENDING: 30m
     health-window: 15m
+    # Operational data (payments, events, settlements, provider health, AI usage); see DataRetentionJob.
     retention-days: 365
+  retention:
+    # Nightly retention and partition upkeep (UTC). Audit logs are never purged by the application.
+    cron: "0 30 2 * * *"
+    security-log-days: 90
+    housekeeping-days: 30
+  aml:
+    goaml:
+      # FIU report-upload endpoint (https). Blank: tenants file STRs by uploading the XML on the FIU portal.
+      submission-url: ${PAYOPS_GOAML_SUBMISSION_URL:}
+      timeout: PT30S
+  webhooks:
+    # How often due merchant webhook deliveries are sent.
+    poll-interval: ${PAYOPS_WEBHOOKS_POLL_INTERVAL:PT5S}
+  ledger:
+    # How often the posting job turns payment, refund and payout changes into journal entries.
+    post-interval: ${PAYOPS_LEDGER_POST_INTERVAL:PT30S}
+    # Rows changed more recently than this are left for the next run (in-flight transactions).
+    settle-lag: ${PAYOPS_LEDGER_SETTLE_LAG:PT1M}
   reconciliation:
     # Settlement amount may differ from the ledger by at most this much (same currency) and still match.
     amount-tolerance: 0.01
@@ -162,6 +253,74 @@ payops:
     exception-alert-threshold: 5
     max-lines-per-file: 200000
     sweep-interval: PT5M
+  billing:
+    # Plan of an organisation without a subscription row (new self sign-ups).
+    default-plan: ${PAYOPS_BILLING_DEFAULT_PLAN:STARTER}
+    # Freezes each tenant's closed month (hourly, because months close in each tenant's time zone).
+    freeze-cron: "0 20 * * * *"
+    # Issues a tax invoice for each newly frozen statement (needs the seller below).
+    invoice-cron: "0 35 * * * *"
+    payment-terms-days: ${PAYOPS_BILLING_PAYMENT_TERMS_DAYS:14}
+    # The platform operator's legal entity, printed on every invoice. No invoice is issued
+    # until name and vat-number are set.
+    seller:
+      name: ${PAYOPS_SELLER_NAME:}
+      vat-number: ${PAYOPS_SELLER_VAT_NUMBER:}
+      cr-number: ${PAYOPS_SELLER_CR_NUMBER:}
+      address: ${PAYOPS_SELLER_ADDRESS:}
+      city: ${PAYOPS_SELLER_CITY:}
+      postal-code: ${PAYOPS_SELLER_POSTAL_CODE:}
+      country: ${PAYOPS_SELLER_COUNTRY:SA}
+      email: ${PAYOPS_SELLER_EMAIL:}
   simulator:
     enabled: false
     payments-per-minute: 40
+  # Indicative FX rates for dashboards (roadmap Phase 4). Never used for settlement.
+  fx:
+    refresh-enabled: ${PAYOPS_FX_REFRESH_ENABLED:true}
+    provider: ${PAYOPS_FX_PROVIDER:ECB}
+    refresh-cron: "0 30 16 * * MON-FRI"   # Europe/Berlin, after the ECB publishes
+    ecb-url: https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml
+    timeout: 10s
+  # Provider connectors (roadmap Phase 4): API bases for refunds, webhook body cap.
+  payouts:
+    rail: ${PAYOPS_PAYOUTS_RAIL:simulated}
+    bank:
+      channel: ${PAYOPS_PAYOUTS_BANK_CHANNEL:directory}
+      bucket: ${PAYOPS_PAYOUTS_BANK_BUCKET:}
+      success-statuses: ${PAYOPS_PAYOUTS_BANK_SUCCESS_STATUSES:ACSC,ACCC,ACSP}
+  zatca:
+    enabled: ${PAYOPS_ZATCA_ENABLED:false}
+    seller-street: ${PAYOPS_ZATCA_SELLER_STREET:}
+    seller-building-number: ${PAYOPS_ZATCA_SELLER_BUILDING:}
+    seller-district: ${PAYOPS_ZATCA_SELLER_DISTRICT:}
+  connectors:
+    stripe-api-base: https://api.stripe.com
+    checkout-sandbox-api-base: https://api.sandbox.checkout.com
+    checkout-live-api-base: https://api.checkout.com
+    tap-api-base: ${PAYOPS_TAP_API_BASE:https://api.tap.company}
+    timeout: 10s
+    max-webhook-bytes: 262144
+  # Sanctions screening (roadmap Phase 4): OFAC SDN + UN consolidated lists, refreshed daily.
+  screening:
+    match-threshold: 0.90
+    high-risk-countries: [IR, KP, SY, CU]
+    refresh-enabled: ${PAYOPS_SCREENING_REFRESH_ENABLED:true}
+    refresh-cron: "0 0 3 * * *"   # UTC
+    # Politically exposed persons list (OpenSanctions "targets.simple.csv" layout, max 100 MB).
+    # Licensed data: leave blank (no PEP screening) until a commercial feed or licence is in place.
+    pep-url: ${PAYOPS_SCREENING_PEP_URL:}
+    pep-countries: ${PAYOPS_SCREENING_PEP_COUNTRIES:}
+  kyc:
+    # Daily: expire profiles past their review date, re-screen profiles against fresh lists.
+    monitor-cron: "0 30 3 * * *"   # UTC
+  # OIDC / SAML single sign-on (roadmap Phase 4 / 5a): the console origin the IdP redirects back to
+  # (/sso/callback) and that hosts the SAML SP endpoints (/api/v1/auth/sso/saml/{metadata,acs}).
+  sso:
+    public-base-url: ${SSO_PUBLIC_BASE_URL:http://localhost:3417}
+    # Known and unknown e-mail domains answer the public SSO start no faster than this.
+    start-min-response-time: ${SSO_START_MIN_RESPONSE_TIME:300ms}
+  # Platform operations (roadmap Phase 5b): the organisation that runs PayOps360 and may publish
+  # status-page incidents and maintenance. Empty: nobody can manage the status page.
+  ops:
+    operator-organization-id: ${PAYOPS_OPERATOR_ORGANIZATION_ID:}

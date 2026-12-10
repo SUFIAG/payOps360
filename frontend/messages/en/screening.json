@@ -1,0 +1,87 @@
+{
+  "title": "Sanctions screening",
+  "subtitle": "Review potential matches, monitor the sanctions lists and check names on demand.",
+  "coverage": "Screening covers the OFAC SDN list and the UN Security Council consolidated list. Names are matched in Latin and Arabic script as written; there is no transliteration between scripts.",
+  "restricted": {
+    "title": "Screening review is restricted",
+    "hint": "Ask an administrator for the screening review permission."
+  },
+  "tabs": { "hits": "Hits", "lists": "Lists", "check": "Check a name" },
+  "hitStatus": { "OPEN": "Open", "FALSE_POSITIVE": "False positive", "CONFIRMED": "Confirmed match", "ALL": "All" },
+  "sources": { "OFAC_SDN": "OFAC SDN", "UN_CONSOLIDATED": "UN consolidated", "PEP": "Politically exposed person", "COUNTRY": "High-risk country" },
+  "versionStatus": { "APPLIED": "Applied", "UNCHANGED": "Unchanged", "REJECTED": "Rejected", "FAILED": "Failed" },
+  "outcome": { "CLEAR": "Clear", "POTENTIAL_MATCH": "Potential match", "CONFIRMED_MATCH": "Confirmed match", "NOT_SCREENED": "Not screened" },
+  "entryType": { "INDIVIDUAL": "Individual", "ENTITY": "Entity", "VESSEL": "Vessel", "OTHER": "Other" },
+  "hits": {
+    "filter": "Status",
+    "empty": "No hits with this status.",
+    "payment": "Payment",
+    "screenedName": "Screened name",
+    "country": "Country",
+    "source": "List",
+    "matchedName": "Matched name",
+    "score": "Score",
+    "status": "Status",
+    "actions": "Actions",
+    "review": "Review",
+    "reviewedBy": "By {user}",
+    "total": "{count} hits",
+    "page": "Page {page} of {pages}",
+    "previousPage": "Previous page",
+    "nextPage": "Next page"
+  },
+  "review": {
+    "title": "Review screening hit",
+    "description": "{name} matched {matched} with a score of {score}.",
+    "decision": "Decision",
+    "hint": {
+      "FALSE_POSITIVE": "Not the listed party. The payment is cleared when no open hits remain.",
+      "CONFIRMED": "The counterparty is the listed party. The payment is stopped if it is still in flight."
+    },
+    "note": "Review note",
+    "notePlaceholder": "Evidence and reasoning for the decision (required)",
+    "submit": "Record decision",
+    "done": "Decision recorded: {decision}"
+  },
+  "lists": {
+    "title": "Sanctions lists",
+    "index": "{entries} entries, {names} names indexed · loaded {at}",
+    "source": "List",
+    "entries": "Entries",
+    "lastApplied": "Last applied",
+    "latestAttempt": "Latest refresh attempt",
+    "never": "Never",
+    "refresh": "Refresh now",
+    "refreshed": "Sanctions lists refreshed",
+    "refreshRestricted": "Only administrators can refresh the lists manually; they also refresh on a schedule.",
+    "resultTitle": "Refresh result",
+    "resultCounts": "{previous} → {current} entries",
+    "confirm": {
+      "title": "Refresh the sanctions lists now?",
+      "body": "Downloads the OFAC and UN lists from their official sources. This can take a minute.",
+      "action": "Refresh"
+    }
+  },
+  "check": {
+    "name": "Name",
+    "namePlaceholder": "Person or company name, in Latin or Arabic script",
+    "country": "Country (optional)",
+    "countryHint": "Two-letter ISO country code, for example SA. Nothing is stored.",
+    "submit": "Check",
+    "resultTitle": "Best candidates",
+    "threshold": "Match threshold {threshold}",
+    "listsNotLoaded": "No sanctions list is loaded, so the name could not be screened.",
+    "countryHighRisk": "This country is configured as high risk.",
+    "noCandidates": "No similar names on the lists.",
+    "primaryName": "Listed name",
+    "entryType": "Type",
+    "countries": "Countries",
+    "aboveThreshold": "Above threshold"
+  },
+  "errors": {
+    "HIT_ALREADY_REVIEWED": "This hit was already reviewed by someone else. The list has been refreshed.",
+    "REFRESH_IN_PROGRESS": "A list refresh is already running. Try again in a minute.",
+    "NOTE_REQUIRED": "A review note is required.",
+    "INVALID_DECISION": "Choose false positive or confirmed match."
+  }
+}

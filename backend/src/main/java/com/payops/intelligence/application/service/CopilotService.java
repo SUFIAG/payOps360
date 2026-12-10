@@ -7,6 +7,7 @@ import com.payops.audit.domain.AuditEntry;
 import com.payops.audit.domain.AuditOutcome;
 import com.payops.incident.application.port.input.IncidentView;
 import com.payops.intelligence.application.port.input.CopilotUseCase;
+import com.payops.intelligence.application.port.output.ConversationSealPort;
 import com.payops.intelligence.application.port.output.GenerativeAiPort;
 import com.payops.intelligence.application.port.output.OperationsDataPort;
 import com.payops.intelligence.domain.failure.FailureKnowledgeBase;
@@ -60,6 +61,7 @@ public class CopilotService implements CopilotUseCase {
     private final CopilotToolbox toolbox;
     private final OperationsDataPort data;
     private final AuditTrail auditTrail;
+    private final ConversationSealPort seals;
     private final Clock clock;
 
     @Override
@@ -78,20 +80,29 @@ public class CopilotService implements CopilotUseCase {
             if (turn.content() == null || turn.content().isBlank()) {
                 continue;
             }
-            messages.add(new GenerativeAiPort.AiMessage("assistant".equalsIgnoreCase(turn.role())
-                    ? GenerativeAiPort.Role.ASSISTANT : GenerativeAiPort.Role.USER, truncate(turn.content())));
+            if ("assistant".equalsIgnoreCase(turn.role())) {
+                // Only answers this server produced for this user may speak as the assistant.
+                if (!actor.isSystem()
+                        && seals.verify(actor.organizationId(), actor.userId(), turn.content(), turn.seal())) {
+                    messages.add(new GenerativeAiPort.AiMessage(GenerativeAiPort.Role.ASSISTANT, truncate(turn.content())));
+                }
+                continue;
+            }
+            messages.add(new GenerativeAiPort.AiMessage(GenerativeAiPort.Role.USER, truncate(turn.content())));
         }
         messages.add(new GenerativeAiPort.AiMessage(GenerativeAiPort.Role.USER, "<data>Current UTC time: "
                 + clock.instant() + "</data>\n\n" + q));
 
         final String finalQuestion = q;
-        return ai.generate(actor.organizationId(), actor.userId(),
+        CopilotReply reply = ai.generate(actor.organizationId(), actor.userId(),
                         new GenerativeAiPort.Request("copilot", SYSTEM_PROMPT, mergeConsecutive(messages),
                                 toolbox.definitions(), null, 4000),
                         (name, input) -> toolbox.execute(actor.organizationId(), name, input))
                 .map(result -> new CopilotReply(result.text(), result.toolsUsed(), suggestions(finalQuestion),
                         result.engine(), clock.instant()))
                 .orElseGet(() -> offline(actor.organizationId(), finalQuestion));
+        return actor.isSystem() ? reply
+                : reply.sealed(seals.seal(actor.organizationId(), actor.userId(), reply.answer()));
     }
 
     // ------------------------------------------------------- offline engine

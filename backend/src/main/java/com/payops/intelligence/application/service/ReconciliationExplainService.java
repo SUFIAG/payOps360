@@ -1,8 +1,8 @@
 package com.payops.intelligence.application.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.payops.audit.application.port.input.AuditTrail;
 import com.payops.audit.domain.AuditAction;
 import com.payops.audit.domain.AuditEntry;
@@ -67,7 +67,7 @@ public class ReconciliationExplainService implements ReconciliationExplainUseCas
         ExceptionExplanation explanation = ai.generate(actor.organizationId(), actor.userId(),
                         new GenerativeAiPort.Request("reconciliation-explain", PROMPT,
                                 List.of(new GenerativeAiPort.AiMessage(GenerativeAiPort.Role.USER,
-                                        "<data>" + toJson(evidence(details)) + "</data>\n\nExplain this exception.")),
+                                        PromptData.json(toJson(evidence(details))) + "\n\nExplain this exception.")),
                                 List.of(), SCHEMA, 1500),
                         GenerativeAiPort.ToolExecutor.none())
                 .flatMap(result -> parse(exceptionReference, result.text(), result.engine()))
@@ -185,21 +185,21 @@ public class ReconciliationExplainService implements ReconciliationExplainUseCas
     private Optional<ExceptionExplanation> parse(String reference, String json, String engine) {
         try {
             JsonNode node = objectMapper.readTree(json);
-            String cause = node.path("likelyCause").asText();
-            String action = node.path("suggestedAction").asText();
+            String cause = node.path("likelyCause").asString();
+            String action = node.path("suggestedAction").asString();
             if (cause.isBlank() || action.isBlank()) {
                 return Optional.empty();
             }
             List<String> checks = new ArrayList<>();
             node.path("checks").forEach(c -> {
-                if (!c.asText().isBlank() && checks.size() < 6) {
-                    checks.add(c.asText());
+                if (!c.asString().isBlank() && checks.size() < 6) {
+                    checks.add(c.asString());
                 }
             });
-            String confidence = node.path("confidence").asText("MEDIUM");
+            String confidence = node.path("confidence").asString("MEDIUM");
             return Optional.of(new ExceptionExplanation(reference, cause, action, checks, confidence, engine,
                     clock.instant()));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return Optional.empty();
         }
     }
@@ -207,7 +207,7 @@ public class ReconciliationExplainService implements ReconciliationExplainUseCas
     private String toJson(Object value) {
         try {
             return objectMapper.writeValueAsString(value);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return "{}";
         }
     }

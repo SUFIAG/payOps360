@@ -8,9 +8,10 @@ public interface AuthenticationUseCase {
 
     AuthOutcome completeMfa(String challengeToken, String code, RequestContext context);
 
-    MfaEnrollment beginEnrollment(String challengeToken);
+    /** Stages a secret; when mailbox proof is needed it also e-mails a code (see {@code emailCodeRequired}). */
+    MfaEnrollment beginEnrollment(String challengeToken, RequestContext context);
 
-    AuthOutcome completeEnrollment(String challengeToken, String code, RequestContext context);
+    AuthOutcome completeEnrollment(String challengeToken, String code, String emailCode, RequestContext context);
 
     AuthOutcome refresh(String refreshToken, RequestContext context);
 

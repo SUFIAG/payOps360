@@ -56,7 +56,7 @@ class IntelligenceController {
                                                  @Valid @RequestBody CopilotRequest request) {
         return ApiResponse.ok(copilot.ask(user.actor(), request.question(),
                 request.history() == null ? List.of() : request.history().stream()
-                        .map(t -> new CopilotUseCase.Turn(t.role(), t.content())).toList()));
+                        .map(t -> new CopilotUseCase.Turn(t.role(), t.content(), t.seal())).toList()));
     }
 
     @PostMapping("/incidents/{reference}/investigate")
@@ -110,7 +110,7 @@ class IntelligenceController {
     record CopilotRequest(@NotBlank @Size(max = 2000) String question, @Size(max = 20) List<@Valid TurnDto> history) {
     }
 
-    record TurnDto(@Size(max = 20) String role, @Size(max = 8000) String content) {
+    record TurnDto(@Size(max = 20) String role, @Size(max = 8000) String content, @Size(max = 100) String seal) {
     }
 
     record SearchRequest(@NotBlank @Size(max = 500) String query) {

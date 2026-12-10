@@ -17,6 +17,7 @@ import com.payops.identity.application.port.output.TokenService;
 import com.payops.identity.application.port.output.UserRepository;
 import com.payops.identity.domain.AuthenticationFailedException;
 import com.payops.identity.domain.Organization;
+import com.payops.identity.domain.SsoRequiredException;
 import com.payops.identity.domain.Totp;
 import com.payops.identity.domain.User;
 import com.payops.identity.domain.UserSession;
@@ -45,6 +46,10 @@ import java.util.UUID;
  *   <li>Progressive account lockout; MFA failures count towards it.</li>
  *   <li>Per-IP failure ceiling against credential stuffing.</li>
  *   <li>Refresh tokens rotate on every use; reuse revokes the whole family.</li>
+ *   <li>Single sign-on: accounts without a password and non-admin users of an organisation that
+ *       enforces SSO are refused with {@code SSO_REQUIRED} before any password check, so the
+ *       refusal never counts towards lockout. Unknown addresses of an enforcing domain get the
+ *       same answer.</li>
  * </ul>
  */
 @Slf4j
@@ -69,6 +74,8 @@ public class AuthenticationService implements AuthenticationUseCase, SessionVali
     private final RecoveryCodes recoveryCodes;
     private final AuditTrail auditTrail;
     private final IdentitySettings settings;
+    private final SsoSignInPolicy ssoPolicy;
+    private final MfaEnrolmentGuard enrolmentGuard;
     private final Clock clock;
 
     @Override
@@ -82,10 +89,18 @@ public class AuthenticationService implements AuthenticationUseCase, SessionVali
                     "Too many failed attempts from your network. Try again later.");
         }
 
-        User user = users.findByEmail(normalizedEmail).orElse(null);
+        User user = users.findByEmailForUpdate(normalizedEmail).orElse(null);
         if (user == null) {
             passwordHasher.simulateVerification();
+            if (ssoPolicy.domainEnforcesSso(normalizedEmail)) {
+                throw ssoRequired(normalizedEmail, null, context, "UNKNOWN_USER");
+            }
             throw fail(normalizedEmail, null, context, "UNKNOWN_USER");
+        }
+        String ssoRefusal = ssoPolicy.passwordRefusal(user).orElse(null);
+        if (ssoRefusal != null) {
+            passwordHasher.simulateVerification();
+            throw ssoRequired(normalizedEmail, user, context, ssoRefusal);
         }
         if (user.status() == UserStatus.PENDING_VERIFICATION && !user.isLocked(now)) {
             // Only someone who knows the password learns that verification is pending.
@@ -133,7 +148,7 @@ public class AuthenticationService implements AuthenticationUseCase, SessionVali
     }
 
     @Override
-    public MfaEnrollment beginEnrollment(String challengeToken) {
+    public MfaEnrollment beginEnrollment(String challengeToken, RequestContext context) {
         User user = challengedUser(challengeToken);
         if (user.mfaEnabled()) {
             throw new AuthenticationFailedException("MFA_ALREADY_ENABLED", "MFA is already configured");
@@ -141,14 +156,28 @@ public class AuthenticationService implements AuthenticationUseCase, SessionVali
         String secret = Totp.generateSecret();
         user.stageMfaSecret(cipher.encrypt(secret));
         users.save(user);
-        return new MfaEnrollment(secret, Totp.otpauthUri(settings.mfaIssuer(), user.email(), secret));
+        boolean proof = enrolmentGuard.mailboxProofRequired(user);
+        if (proof) {
+            enrolmentGuard.sendCode(user, context.ipAddress());
+        }
+        return new MfaEnrollment(secret, Totp.otpauthUri(settings.mfaIssuer(), user.email(), secret), proof);
     }
 
     @Override
-    public AuthOutcome completeEnrollment(String challengeToken, String code, RequestContext context) {
+    public AuthOutcome completeEnrollment(String challengeToken, String code, String emailCode, RequestContext context) {
         User user = challengedUser(challengeToken);
         if (user.mfaEnabled()) {
             throw new AuthenticationFailedException("MFA_ALREADY_ENABLED", "MFA is already configured");
+        }
+        if (enrolmentGuard.mailboxProofRequired(user)) {
+            try {
+                enrolmentGuard.verifyCode(user, emailCode);
+            } catch (AuthenticationFailedException e) {
+                if (emailCode != null && !emailCode.isBlank()) {
+                    registerFailure(user, context, "BAD_MFA_EMAIL_CODE");
+                }
+                throw e;
+            }
         }
         OptionalLong step = secondFactor.verifyStaged(user, code);
         if (step.isEmpty()) {
@@ -170,8 +199,13 @@ public class AuthenticationService implements AuthenticationUseCase, SessionVali
                 .orElseThrow(this::sessionInvalid);
 
         if (session.revokedAt() != null) {
+            // Two tabs of one browser may present the same token at once. That race is benign only
+            // within the grace window AND from the same client (IP and user agent) that performed the
+            // rotation. A replay from any other client is token theft: the whole family is revoked,
+            // which also ends the session of an attacker who rotated a stolen token first.
             boolean benignRace = "ROTATED".equals(session.revokedReason())
-                    && session.revokedAt().plus(ROTATION_GRACE).isAfter(now);
+                    && session.revokedAt().plus(ROTATION_GRACE).isAfter(now)
+                    && sameClientAsSuccessor(session, context, now);
             if ("ROTATED".equals(session.revokedReason()) && !benignRace) {
                 int revoked = sessions.revokeFamily(session.familyId(), "TOKEN_REUSE", now);
                 users.findById(session.userId()).ifPresent(u -> audit(u.organizationId(), u.id(), u.email(),
@@ -191,6 +225,14 @@ public class AuthenticationService implements AuthenticationUseCase, SessionVali
             throw sessionInvalid();
         }
         return sessionIssuer.rotate(user, session, context);
+    }
+
+    /** True when the live successor of a rotated session was created by the same client as this request. */
+    private boolean sameClientAsSuccessor(UserSession rotated, RequestContext context, Instant now) {
+        return sessions.findActiveByUser(rotated.userId(), now).stream()
+                .filter(s -> rotated.familyId().equals(s.familyId()))
+                .anyMatch(s -> java.util.Objects.equals(s.ipAddress(), context.ipAddress())
+                        && java.util.Objects.equals(s.userAgent(), context.userAgent()));
     }
 
     @Override
@@ -219,7 +261,7 @@ public class AuthenticationService implements AuthenticationUseCase, SessionVali
         Long userId = tokens.verifyMfaChallengeToken(challengeToken)
                 .orElseThrow(() -> new AuthenticationFailedException("MFA_CHALLENGE_EXPIRED",
                         "Your sign-in attempt expired. Please sign in again."));
-        User user = users.findById(userId).orElseThrow(AuthenticationFailedException::new);
+        User user = users.findByIdForUpdate(userId).orElseThrow(AuthenticationFailedException::new);
         if (!user.canAuthenticate(clock.instant())) {
             throw new AuthenticationFailedException();
         }
@@ -243,6 +285,13 @@ public class AuthenticationService implements AuthenticationUseCase, SessionVali
         audit(user == null ? null : user.organizationId(), user == null ? null : user.id(), email,
                 AuditAction.LOGIN_FAILED, AuditOutcome.FAILURE, context, Map.of("reason", reason));
         return new AuthenticationFailedException();
+    }
+
+    private SsoRequiredException ssoRequired(String email, User user, RequestContext context, String reason) {
+        loginAttempts.record(email, context.ipAddress(), context.userAgent(), false, "SSO_REQUIRED", clock.instant());
+        audit(user == null ? null : user.organizationId(), user == null ? null : user.id(), email,
+                AuditAction.LOGIN_BLOCKED, AuditOutcome.DENIED, context, Map.of("reason", reason));
+        return new SsoRequiredException();
     }
 
     private AuthenticationFailedException sessionInvalid() {

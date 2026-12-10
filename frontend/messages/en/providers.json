@@ -1,0 +1,99 @@
+{
+  "page": {
+    "title": "Provider network",
+    "subtitle": "Live health of every acquirer, gateway, wallet and corridor against its SLA.",
+    "healthSummary": "Provider health summary",
+    "healthCount": "{count} {status}",
+    "listLabel": "Providers"
+  },
+  "empty": {
+    "title": "No providers configured",
+    "hint": "Add your first provider to start routing payments.",
+    "selectTitle": "Select a provider",
+    "selectHint": "Click any provider card to see its 24-hour health history."
+  },
+  "sort": {
+    "label": "Sort by",
+    "name": "Name",
+    "health": "Health",
+    "successRate": "Success rate",
+    "latency": "p95 latency",
+    "volume": "Volume",
+    "cost": "Cost",
+    "asc": "Ascending",
+    "desc": "Descending",
+    "toggleDir": "Sort direction: {dir, select, asc {ascending} other {descending}}. Click to reverse."
+  },
+  "card": {
+    "showHistory": "Show health history for {name}",
+    "active": "Active",
+    "inactive": "Inactive",
+    "successRate": "Success rate",
+    "p95Latency": "p95 latency",
+    "sla": "SLA {value}",
+    "ms": "{value} ms",
+    "payments": "<n>{count}</n> payments",
+    "bps": "<n>{value}</n> bps",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "activateLabel": "Activate {name}",
+    "deactivateLabel": "Deactivate {name}",
+    "deactivateTitle": "Deactivate {name}?",
+    "deactivateDescription": "Smart routing stops sending new payments to this provider until it is activated again.",
+    "activated": "{name} activated",
+    "deactivated": "{name} deactivated"
+  },
+  "health": {
+    "subtitle": "Health history · last 24h",
+    "close": "Close",
+    "empty": "No health snapshots yet",
+    "emptyHint": "Snapshots appear once the provider processes traffic.",
+    "chartLabel": "Line chart of {name} success rate and p95 latency over the last 24 hours, with dashed SLA targets of {success} and {latency}.",
+    "successRate": "Success rate",
+    "p95Latency": "p95 latency",
+    "sla": "SLA",
+    "percentAxis": "%",
+    "msAxis": "ms"
+  },
+  "routing": {
+    "title": "Smart-routing leaderboard",
+    "subtitle": "AI-ranked by success, latency and cost",
+    "empty": "No rankings yet",
+    "emptyHint": "Rankings appear once active providers carry traffic.",
+    "rank": "Rank {rank}",
+    "score": "Score {score}",
+    "details": "{rate} · p95 {latency} · {cost} bps — {rationale}"
+  },
+  "types": {
+    "CARD_ACQUIRER": "Card acquirer",
+    "PAYMENT_GATEWAY": "Payment gateway",
+    "DIGITAL_WALLET": "Digital wallet",
+    "BANK_TRANSFER": "Bank transfer",
+    "REAL_TIME_PAYMENTS": "Real-time payments",
+    "REMITTANCE_CORRIDOR": "Remittance corridor",
+    "BNPL": "Buy now, pay later"
+  },
+  "add": {
+    "button": "Add provider",
+    "title": "Add provider",
+    "description": "Register a new acquirer, gateway or corridor and its SLA targets.",
+    "code": "Code",
+    "name": "Name",
+    "namePlaceholder": "Adyen Europe",
+    "type": "Type",
+    "region": "Region",
+    "regionPlaceholder": "EU",
+    "slaLatency": "SLA latency (ms)",
+    "slaSuccessRate": "SLA success rate (%)",
+    "cost": "Cost (bps)",
+    "create": "Create provider",
+    "created": "Provider {name} created",
+    "invalid": {
+      "code": "Code must be 2–40 letters, digits, dashes or underscores.",
+      "name": "Name is required.",
+      "latency": "SLA latency must be a positive whole number of milliseconds.",
+      "successRate": "SLA success rate must be between 0 and 100.",
+      "cost": "Cost must be zero or more basis points."
+    }
+  }
+}

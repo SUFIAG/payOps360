@@ -1,0 +1,18 @@
+{
+  "id": "evt_3QaTD5J2eZvKYlo21Dsp00002",
+  "object": "event",
+  "created": 1766361600,
+  "type": "charge.dispute.closed",
+  "data": {
+    "object": {
+      "id": "dp_1QaTC4J2eZvKYlo2Xy7Zq0Rs",
+      "object": "dispute",
+      "amount": 15075,
+      "charge": "ch_3QaT7mJ2eZvKYlo21x0Lk4Pq",
+      "currency": "sar",
+      "payment_intent": {"id": "pi_3QaT7mJ2eZvKYlo21h8xYz9W", "object": "payment_intent"},
+      "reason": "fraudulent",
+      "status": "lost"
+    }
+  }
+}

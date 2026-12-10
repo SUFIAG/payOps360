@@ -14,6 +14,7 @@ import com.payops.identity.domain.Organization;
 import com.payops.identity.domain.PasswordPolicy;
 import com.payops.identity.domain.TokenPurpose;
 import com.payops.identity.domain.User;
+import com.payops.identity.domain.UserStatus;
 import com.payops.identity.domain.UserSession;
 import com.payops.notification.application.port.input.EmailSender;
 import com.payops.notification.domain.EmailMessage;
@@ -61,6 +62,8 @@ final class IdentityFakes {
     final PasswordRules passwordRules = new PasswordRules(hasher, history, identitySettings);
     final EmailSender emailSender = outbox::add;
     final AuditTrail auditTrail = audit::add;
+    final SsoConfigurations ssoConfigurations = new SsoConfigurations();
+    final SsoSignInPolicy ssoPolicy = new SsoSignInPolicy(ssoConfigurations);
 
     IdentityEmails emails(OnboardingSettings settings) {
         return new IdentityEmails(emailSender, settings);
@@ -92,6 +95,26 @@ final class IdentityFakes {
 
     // ------------------------------------------------------------------ fakes
 
+    static final class SsoConfigurations implements com.payops.identity.application.port.output.SsoConfigurationRepository {
+        final Map<Long, com.payops.identity.domain.SsoConfiguration> byOrg = new LinkedHashMap<>();
+
+        @Override
+        public Optional<com.payops.identity.domain.SsoConfiguration> find(long organizationId) {
+            return Optional.ofNullable(byOrg.get(organizationId));
+        }
+
+        @Override
+        public Optional<com.payops.identity.domain.SsoConfiguration> findActiveByDomain(String domain) {
+            return byOrg.values().stream().filter(c -> c.active() && c.emailDomains().contains(domain)).findFirst();
+        }
+
+        @Override
+        public com.payops.identity.domain.SsoConfiguration save(com.payops.identity.domain.SsoConfiguration c) {
+            byOrg.put(c.organizationId(), c);
+            return c;
+        }
+    }
+
     static final class MutableClock extends Clock {
         private Instant now;
 
@@ -121,6 +144,7 @@ final class IdentityFakes {
 
     static final class Users implements UserRepository {
         private final Map<Long, User> byId = new LinkedHashMap<>();
+        private final Map<Long, com.payops.identity.domain.UserPreferences> preferences = new LinkedHashMap<>();
         private final AtomicLong ids = new AtomicLong(100);
 
         @Override
@@ -131,6 +155,16 @@ final class IdentityFakes {
         @Override
         public Optional<User> findById(long id) {
             return Optional.ofNullable(byId.get(id));
+        }
+
+        @Override
+        public Optional<User> findByEmailForUpdate(String email) {
+            return findByEmail(email);
+        }
+
+        @Override
+        public Optional<User> findByIdForUpdate(long id) {
+            return findById(id);
         }
 
         @Override
@@ -159,6 +193,28 @@ final class IdentityFakes {
                     u.version());
             byId.put(stored.id(), stored);
             return stored;
+        }
+
+        @Override
+        public com.payops.identity.domain.UserPreferences preferences(long userId) {
+            return preferences.getOrDefault(userId, com.payops.identity.domain.UserPreferences.DEFAULT);
+        }
+
+        @Override
+        public void savePreferences(long userId, com.payops.identity.domain.UserPreferences value) {
+            preferences.put(userId, value);
+        }
+
+        @Override
+        public long countSeats(long organizationId) {
+            return byId.values().stream()
+                    .filter(u -> u.organizationId() == organizationId && u.status() != UserStatus.DISABLED).count();
+        }
+
+        @Override
+        public long countActiveAdmins(long organizationId) {
+            return byId.values().stream().filter(u -> u.organizationId() == organizationId
+                    && u.role() == com.payops.identity.domain.Role.ADMIN && u.status() == UserStatus.ACTIVE).count();
         }
 
         @Override
@@ -248,6 +304,13 @@ final class IdentityFakes {
         public Optional<Instant> lastIssuedAt(long userId, TokenPurpose purpose) {
             return rows.stream().filter(t -> t.userId() == userId && t.purpose() == purpose)
                     .map(ActionToken::createdAt).max(Comparator.naturalOrder());
+        }
+
+        @Override
+        public Optional<Instant> lastConsumedAt(long userId, java.util.Collection<TokenPurpose> purposes) {
+            return rows.stream().filter(t -> t.userId() == userId && purposes.contains(t.purpose())
+                            && t.consumedAt() != null)
+                    .map(ActionToken::consumedAt).max(Comparator.naturalOrder());
         }
     }
 

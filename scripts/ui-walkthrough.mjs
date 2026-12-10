@@ -21,7 +21,7 @@ page.on("response", (r) => {
 
 await page.goto(`${BASE}/login`);
 await page.fill("#email", "admin@payops360.io");
-await page.fill("#password", process.env.PAYOPS_ADMIN_PASSWORD ?? "PayOps#Admin2026");
+await page.fill("#password", process.env.PAYOPS_ADMIN_PASSWORD ?? "");
 await page.click("button[type=submit]");
 await page.waitForURL("**/dashboard", { timeout: 20000 });
 

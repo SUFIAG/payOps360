@@ -1,8 +1,8 @@
 package com.payops.intelligence.application.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.payops.intelligence.application.port.input.SmartSearchUseCase;
 import com.payops.intelligence.application.port.output.GenerativeAiPort;
 import com.payops.intelligence.application.port.output.OperationsDataPort;
@@ -78,7 +78,7 @@ public class SmartSearchService implements SmartSearchUseCase {
         final String userQuery = q;
         return ai.generate(actor.organizationId(), actor.userId(),
                         new GenerativeAiPort.Request("smart-search", system,
-                                List.of(new GenerativeAiPort.AiMessage(GenerativeAiPort.Role.USER, "<data>" + userQuery + "</data>")),
+                                List.of(new GenerativeAiPort.AiMessage(GenerativeAiPort.Role.USER, PromptData.text(userQuery))),
                                 List.of(), schema(), 1000),
                         GenerativeAiPort.ToolExecutor.none())
                 .flatMap(result -> fromLlm(result.text(), result.engine(), providerCodes))
@@ -216,7 +216,7 @@ public class SmartSearchService implements SmartSearchUseCase {
             JsonNode n = objectMapper.readTree(json);
             List<String> statuses = new ArrayList<>();
             n.path("statuses").forEach(s -> {
-                String v = s.asText().toUpperCase(Locale.ROOT);
+                String v = s.asString().toUpperCase(Locale.ROOT);
                 if (Arrays.stream(PaymentStatus.values()).anyMatch(ps -> ps.name().equals(v))) {
                     statuses.add(v);
                 }
@@ -235,7 +235,7 @@ public class SmartSearchService implements SmartSearchUseCase {
             String explanation = text(n, "explanation").orElse("Interpreted by AI.");
             return Optional.of(new SearchInterpretation(statuses, provider, method, risk, currency, min, max, country,
                     hours, stuck, null, explanation, engine));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return Optional.empty();
         }
     }
@@ -264,7 +264,7 @@ public class SmartSearchService implements SmartSearchUseCase {
 
     private static Optional<String> text(JsonNode node, String field) {
         JsonNode v = node.path(field);
-        return v.isTextual() && !v.asText().isBlank() ? Optional.of(v.asText()) : Optional.empty();
+        return v.isString() && !v.asString().isBlank() ? Optional.of(v.asString()) : Optional.empty();
     }
 
     private static BigDecimal amount(Matcher matcher) {

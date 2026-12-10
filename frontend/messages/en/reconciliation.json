@@ -1,0 +1,294 @@
+{
+  "access": {
+    "title": "Access restricted",
+    "hint": "Reconciliation requires the RECON_READ permission."
+  },
+  "page": {
+    "title": "Reconciliation",
+    "subtitle": "Match provider settlement files against the ledger, work the exception queue and catch fee leakage."
+  },
+  "kpi": {
+    "matchRate": "Match rate",
+    "matchRateHint": "{matched} of {total} lines · last {days} days",
+    "amountAtRisk": "Amount at risk",
+    "amountAtRiskHint": "Open & investigating, in {currency}",
+    "openExceptions": "Open exceptions",
+    "openExceptionsHint": "{count, plural, one {{n} batch imported} other {{n} batches imported}} · last {days} days",
+    "feeLeakage": "Fee leakage",
+    "feeLeakageHint": "Overcharged fees · last {days} days"
+  },
+  "chart": {
+    "title": "Match rate over time",
+    "subtitle": "Share of settlement lines matched to the ledger, last {days} days",
+    "matchRate": "Match rate",
+    "lines": "Lines",
+    "target": "{value}% target",
+    "label": "Daily settlement match rate in percent and number of settlement lines over the last {days} days, against a 98% target.",
+    "emptyTitle": "No settlements yet",
+    "emptyHint": "Import a settlement file to start tracking the match rate."
+  },
+  "openByType": {
+    "title": "Open exceptions by type",
+    "emptyTitle": "Queue is clear",
+    "emptyHint": "No open reconciliation exceptions."
+  },
+  "tabs": {
+    "exceptions": "Exception queue",
+    "batches": "Settlement batches",
+    "fees": "Fee schedules"
+  },
+  "types": {
+    "AMOUNT_MISMATCH": "Amount mismatch",
+    "MISSING_IN_SETTLEMENT": "Missing in settlement",
+    "MISSING_IN_LEDGER": "Missing in ledger",
+    "DUPLICATE": "Duplicate",
+    "FEE_OVERCHARGE": "Fee overcharge"
+  },
+  "typeHints": {
+    "AMOUNT_MISMATCH": "Settled amount differs from the ledger",
+    "MISSING_IN_SETTLEMENT": "Payment succeeded but was never settled",
+    "MISSING_IN_LEDGER": "Settlement line with no matching payment",
+    "DUPLICATE": "Payment settled more than once",
+    "FEE_OVERCHARGE": "Fee above the expected schedule"
+  },
+  "statuses": {
+    "OPEN": "Open",
+    "INVESTIGATING": "Investigating",
+    "RESOLVED": "Resolved",
+    "WRITTEN_OFF": "Written off"
+  },
+  "batchStatuses": {
+    "RECEIVED": "Received",
+    "MATCHING": "Matching",
+    "COMPLETED": "Completed",
+    "FAILED": "Failed"
+  },
+  "reasons": {
+    "PROVIDER_CORRECTED": "Provider corrected",
+    "LEDGER_CORRECTED": "Ledger corrected",
+    "TIMING_DIFFERENCE": "Timing difference",
+    "SETTLED_LATER": "Settled later",
+    "REFUND_RECOVERED": "Refund / amount recovered",
+    "FALSE_POSITIVE": "False positive",
+    "MANUAL_MATCH": "Manual match",
+    "OTHER": "Other"
+  },
+  "lineTypes": {
+    "SALE": "Sale",
+    "REFUND": "Refund",
+    "CHARGEBACK": "Chargeback",
+    "FEE": "Fee"
+  },
+  "matchStatuses": {
+    "PENDING": "Pending",
+    "MATCHED": "Matched",
+    "AMOUNT_MISMATCH": "Amount mismatch",
+    "MISSING_IN_LEDGER": "Missing in ledger",
+    "DUPLICATE": "Duplicate",
+    "FEE_ONLY": "Fee only"
+  },
+  "matchMethods": {
+    "EXACT": "Exact",
+    "FUZZY": "Fuzzy",
+    "MANUAL": "Manual"
+  },
+  "confidence": {
+    "LOW": "Low",
+    "MEDIUM": "Medium",
+    "HIGH": "High"
+  },
+  "age": {
+    "lessThanHour": "under 1h",
+    "hours": "{count}h",
+    "days": "{count}d"
+  },
+  "filters": {
+    "type": "Type",
+    "allTypes": "All types",
+    "status": "Status",
+    "active": "Open & investigating",
+    "allStatuses": "All statuses",
+    "provider": "Provider",
+    "allProviders": "All providers",
+    "batch": "Batch <ref>{reference}</ref>",
+    "clearBatch": "Clear batch filter"
+  },
+  "exceptions": {
+    "caption": "Reconciliation exceptions matching the filters, with type, status, amount at risk and age",
+    "emptyTitle": "No exceptions match",
+    "emptyHint": "Import a settlement file or widen the filters.",
+    "open": "Open exception {reference}",
+    "count": "{count, plural, one {{n} exception} other {{n} exceptions}}",
+    "columns": {
+      "exception": "Exception",
+      "type": "Type",
+      "status": "Status",
+      "provider": "Provider",
+      "reference": "Payment / settlement ref",
+      "atRisk": "At risk",
+      "assignee": "Assignee",
+      "age": "Age"
+    }
+  },
+  "batches": {
+    "caption": "Imported settlement batches with matching progress, match rate, exceptions and gross amount",
+    "emptyTitle": "No settlement files imported",
+    "emptyHint": "Use “Upload settlement” — you can download a sample CSV built from recent payments.",
+    "rejected": "{count} rejected",
+    "viewExceptions": "View exceptions",
+    "progress": "Matching progress for {reference}",
+    "count": "{count, plural, one {{n} batch} other {{n} batches}}",
+    "columns": {
+      "batch": "Batch",
+      "provider": "Provider",
+      "status": "Status",
+      "lines": "Lines",
+      "matchRate": "Match rate",
+      "exceptions": "Exceptions",
+      "gross": "Gross ({currency})",
+      "imported": "Imported",
+      "actions": "Actions"
+    }
+  },
+  "pager": {
+    "previous": "Previous page",
+    "next": "Next page"
+  },
+  "fees": {
+    "title": "Expected fee schedules",
+    "subtitle": "Settlement fees above these rates are flagged as fee overcharges and counted as leakage.",
+    "provider": "Provider",
+    "formula": "Fee = amount × % + fixed (in the settlement currency). The most specific rule wins.",
+    "fallback": "Without a matching rule, the provider's catalogue cost of {percent} applies.",
+    "emptyTitle": "No fee rules yet",
+    "emptyHint": "Settlement fees are compared against the provider's catalogue cost until rules are added.",
+    "caption": "Fee rules by payment method and currency",
+    "columns": {
+      "method": "Method",
+      "currency": "Currency",
+      "percentage": "Percentage",
+      "fixedFee": "Fixed fee",
+      "actions": "Actions"
+    },
+    "anyMethod": "Any method",
+    "anyCurrency": "Any",
+    "removeRule": "Remove rule",
+    "addRule": "Add rule",
+    "save": "Save schedule",
+    "lastChanged": "Last changed {date}",
+    "lastChangedBy": "Last changed {date} by {user}",
+    "neverChanged": "Never changed",
+    "readOnly": "Read-only: editing requires the RECON_MANAGE permission.",
+    "saved": "Fee schedule saved",
+    "invalid": {
+      "percentage": "Percentage must be between 0 and 100.",
+      "fixedFee": "Fixed fee must be zero or more.",
+      "currency": "Currency must be a 3-letter code or empty.",
+      "duplicate": "Each method / currency combination may appear only once."
+    },
+    "methods": {
+      "CARD": "Card",
+      "DIGITAL_WALLET": "Digital wallet",
+      "BANK_TRANSFER": "Bank transfer",
+      "REAL_TIME_PAYMENT": "Real-time payment",
+      "CASH_PICKUP": "Cash pickup",
+      "BNPL": "Buy now, pay later"
+    }
+  },
+  "upload": {
+    "button": "Upload settlement",
+    "title": "Import settlement file",
+    "description": "Upload a provider settlement CSV (max 10 MB). Lines are matched against the ledger in the background.",
+    "provider": "Provider",
+    "file": "Settlement CSV",
+    "dropTitle": "Drag and drop a CSV file here",
+    "dropOr": "or",
+    "browse": "Choose file",
+    "dropHint": "CSV or TXT, up to 10 MB",
+    "selected": "Selected: {name} ({size})",
+    "removeFile": "Remove selected file",
+    "columns": "Default columns:",
+    "sampleHint": "No real file? Generate one from recent payments, with deliberate mismatches.",
+    "sample": "Download sample CSV",
+    "sampleDone": "Sample CSV downloaded",
+    "import": "Import",
+    "started": "Settlement file uploaded — matching started",
+    "invalid": {
+      "provider": "Choose a provider.",
+      "file": "Choose a CSV file to upload.",
+      "type": "Only .csv settlement files are supported.",
+      "size": "The file exceeds the 10 MB limit."
+    },
+    "progress": {
+      "matching": "Matching against the ledger…",
+      "failed": "Matching failed",
+      "complete": "Reconciliation complete",
+      "label": "Matching progress",
+      "lines": "Lines",
+      "matchRate": "Match rate",
+      "exceptions": "Exceptions",
+      "rejected": "{count, plural, one {# line could not be parsed and was skipped.} other {# lines could not be parsed and were skipped.}}",
+      "another": "Import another",
+      "background": "Continue in background",
+      "done": "Done"
+    }
+  },
+  "drawer": {
+    "title": "Reconciliation exception",
+    "close": "Close",
+    "amountAtRisk": "Amount at risk",
+    "reporting": "≈ {currency}",
+    "expected": "Expected",
+    "expectedFee": "Expected fee",
+    "settled": "Settled",
+    "chargedFee": "Charged fee",
+    "age": "Age",
+    "assignee": "Assignee",
+    "unassigned": "Unassigned",
+    "batch": "Batch",
+    "closedBy": "Closed by",
+    "resolution": "Resolution",
+    "line": "Settlement line #{lineNo}",
+    "reference": "Reference",
+    "type": "Type",
+    "amount": "Amount",
+    "fee": "Fee",
+    "match": "Match",
+    "ledgerPayment": "Ledger payment",
+    "status": "Status",
+    "method": "Method",
+    "created": "Created",
+    "provider": "Provider",
+    "ai": {
+      "title": "AI analysis",
+      "explain": "Explain with AI",
+      "again": "Explain again",
+      "likelyCause": "Likely cause",
+      "suggestedAction": "Suggested action",
+      "confidence": "Confidence: {level}"
+    },
+    "actions": {
+      "title": "Actions",
+      "assign": "Assign",
+      "resolve": "Resolve",
+      "match": "Manual match",
+      "writeoff": "Write off",
+      "assignee": "Assignee e-mail",
+      "me": "Me",
+      "assignHint": "Assigning an open exception moves it to Investigating.",
+      "reason": "Reason",
+      "paymentReference": "Payment reference",
+      "matchHint": "Links the settlement line to this payment and resolves the exception.",
+      "note": "Note",
+      "noteRequired": "Note (required)",
+      "notePlaceholderWriteoff": "Why is this amount being written off?",
+      "notePlaceholder": "What was found and done?",
+      "done": {
+        "assign": "Exception assigned",
+        "resolve": "Exception resolved",
+        "match": "Settlement line matched",
+        "writeoff": "Exception written off"
+      }
+    }
+  }
+}

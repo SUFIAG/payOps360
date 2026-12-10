@@ -40,10 +40,17 @@ payops:
       # Relaxed so automated smoke tests can run; production keeps 10/min.
       login-per-ip-per-minute: 120
       api-per-user-per-minute: 600
+  audit:
+    # Dev-only key. Startup fails if this value is used outside the dev profile.
+    hmac-keys: ${AUDIT_HMAC_KEYS:dev-1:ZGV2LW9ubHktYXVkaXQtaG1hYy1rZXktcGF5b3BzMzYwLSEh}
   bootstrap:
     # Seeds a demo tenant on an empty database (dev only).
     enabled: true
     admin-email: admin@payops360.io
-    admin-password: ${PAYOPS_ADMIN_PASSWORD:PayOps#Admin2026}
+    # No default: set PAYOPS_ADMIN_PASSWORD, or read the generated one from the log on first start.
+    admin-password: ${PAYOPS_ADMIN_PASSWORD:}
   simulator:
     enabled: true
+  ops:
+    # The seeded demo organisation operates the platform locally (its id is not known in advance).
+    operator-organization-slug: ${PAYOPS_OPERATOR_ORGANIZATION_SLUG:atlas-remit}

@@ -14,7 +14,10 @@ import com.payops.identity.domain.UserStatus;
 import com.payops.identity.domain.WeakPasswordException;
 import com.payops.shared.application.Actor;
 import com.payops.shared.application.RequestContext;
+import com.payops.shared.adapter.ratelimit.InMemoryRateLimiter;
+import com.payops.shared.domain.ConflictException;
 import com.payops.shared.domain.NotFoundException;
+import com.payops.shared.domain.RateLimitExceededException;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
@@ -37,11 +40,36 @@ class OnboardingFlowsTest {
     }
 
     @Nested
+    class AdminPasswordReset {
+
+        private final UserAdministrationService service = new UserAdministrationService(fx.users, fx.sessions,
+                fx.hasher, new RecoveryCodes(null, null), fx.auditTrail,
+                new EmailAvailability(fx.users, new InMemoryRateLimiter(fx.clock), fx.auditTrail, fx.clock),
+                (actor, seats) -> { }, fx.tokens, fx.emails(IdentityFakes.onboarding(false)), fx.clock);
+
+        @Test
+        void emailsAResetLinkAndNeverReturnsAPassword() {
+            Organization org = fx.organization("Acme");
+            User dana = activeUser(org, "dana@acme.com");
+            var admin = new com.payops.shared.application.Actor(999L, org.id(), "admin@acme.com", "ADMIN");
+
+            var view = service.resetPassword(admin, dana.publicId(), CTX);
+
+            assertThat(view.email()).isEqualTo("dana@acme.com");
+            assertThat(fx.hasher.matches("Old!Passw0rd#2025", fx.users.findById(dana.id()).orElseThrow().passwordHash()))
+                    .as("old password stops working").isFalse();
+            assertThat(fx.emailsTo("dana@acme.com")).isOne();
+            assertThat(fx.outbox.get(0).content().text()).contains("http://localhost:3417/reset-password?token=");
+            assertThat(fx.audit).anyMatch(e -> e.action() == AuditAction.PASSWORD_RESET);
+        }
+    }
+
+    @Nested
     class ForgotPassword {
 
         private final PasswordRecoveryService service = new PasswordRecoveryService(fx.users, fx.sessions, fx.hasher,
                 fx.history, fx.passwordRules, fx.tokens, fx.emails(IdentityFakes.onboarding(false)), fx.auditTrail,
-                fx.clock);
+                fx.ssoPolicy, fx.clock);
 
         @Test
         void requestDoesNotRevealWhetherTheAccountExists() {
@@ -65,6 +93,30 @@ class OnboardingFlowsTest {
             assertThat(fx.outbox.get(0).content().text())
                     .contains("http://localhost:3417/reset-password?token=")
                     .contains("30 minutes");
+        }
+
+        @Test
+        void ssoOnlyAccountsAndEnforcedNonAdminsGetNoResetLink() {
+            Organization org = fx.organization("Acme");
+            fx.users.save(User.provisionExternal(org.id(), "sso@acme.com", "Sam Sso", Role.ANALYST, true,
+                    IdentityFakes.START));
+            activeUser(org, "dana@acme.com");
+            fx.users.save(User.register(org.id(), "boss@acme.com", "Bo Admin", fx.hasher.hash("Old!Passw0rd#2025"),
+                    Role.ADMIN, false, IdentityFakes.START));
+
+            service.requestReset("sso@acme.com", CTX);
+            assertThat(fx.emailsTo("sso@acme.com")).as("no password to reset").isZero();
+
+            fx.ssoConfigurations.save(new com.payops.identity.domain.SsoConfiguration(org.id(),
+                    "https://idp.acme.com", "client", "enc", java.util.List.of("acme.com"), true, true, Role.ANALYST,
+                    true, IdentityFakes.START, null));
+            service.requestReset("dana@acme.com", CTX);
+            service.requestReset("boss@acme.com", CTX);
+            assertThat(fx.emailsTo("dana@acme.com")).as("SSO enforced").isZero();
+            assertThat(fx.emailsTo("boss@acme.com")).as("admin break-glass").isOne();
+            assertThat(fx.audit).filteredOn(e -> e.action() == AuditAction.PASSWORD_RESET_REQUESTED)
+                    .extracting(e -> e.details().get("reason"))
+                    .containsExactly("SSO_ONLY_ACCOUNT", "SSO_ENFORCED", null);
         }
 
         @Test
@@ -121,7 +173,9 @@ class OnboardingFlowsTest {
     class Invitations {
 
         private final InvitationService service = new InvitationService(fx.users, fx.organizations, fx.hasher,
-                fx.passwordRules, fx.tokens, fx.emails(IdentityFakes.onboarding(false)), fx.auditTrail, fx.clock);
+                fx.passwordRules, fx.tokens, fx.emails(IdentityFakes.onboarding(false)), fx.auditTrail,
+                new EmailAvailability(fx.users, new InMemoryRateLimiter(fx.clock), fx.auditTrail, fx.clock),
+                (actor, seats) -> { }, fx.clock);
 
         private Actor admin(Organization org) {
             User admin = fx.users.save(User.register(org.id(), "admin@acme.com", "Ada Admin", "x", Role.ADMIN, false,
@@ -153,6 +207,33 @@ class OnboardingFlowsTest {
                     .contains(AuditAction.USER_INVITED, AuditAction.INVITATION_ACCEPTED);
             assertThatThrownBy(() -> service.accept(token, STRONG_PASSWORD, CTX)).isInstanceOf(InvalidTokenException.class);
             assertThatThrownBy(() -> service.describe(token)).isInstanceOf(InvalidTokenException.class);
+        }
+
+        @Test
+        void emailCollisionsAreAuditedMaskedAndThrottledPerOrganization() {
+            Organization other = fx.organization("Other Bank");
+            for (int i = 0; i < EmailAvailability.COLLISIONS_PER_DAY; i++) {
+                fx.users.save(User.register(other.id(), "taken" + i + "@other.com", "Taken", "x", Role.ANALYST, false,
+                        IdentityFakes.START));
+            }
+            Actor admin = admin(fx.organization("Acme"));
+            for (int i = 0; i < EmailAvailability.COLLISIONS_PER_DAY; i++) {
+                int n = i;
+                assertThatThrownBy(() -> service.invite(admin, "taken" + n + "@other.com", "X", Role.ANALYST, CTX))
+                        .isInstanceOf(ConflictException.class)
+                        .hasMessageNotContaining("other");
+            }
+            // Budget spent: every invite now gets 429, even for a free address, so nothing leaks.
+            assertThatThrownBy(() -> service.invite(admin, "free@acme.com", "Free", Role.ANALYST, CTX))
+                    .isInstanceOf(RateLimitExceededException.class);
+            assertThat(fx.users.findByEmail("free@acme.com")).isEmpty();
+            assertThat(fx.audit).filteredOn(e -> e.action() == AuditAction.EMAIL_UNAVAILABLE)
+                    .hasSize(EmailAvailability.COLLISIONS_PER_DAY + 1)
+                    .allSatisfy(e -> assertThat(e.details().get("email")).contains("***@"));
+
+            fx.clock.advance(Duration.ofHours(25));
+            assertThatCode(() -> service.invite(admin, "free@acme.com", "Free", Role.ANALYST, CTX))
+                    .doesNotThrowAnyException();
         }
 
         @Test

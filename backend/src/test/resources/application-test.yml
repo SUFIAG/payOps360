@@ -1,0 +1,42 @@
+# Integration-test profile. Keys below are random test values, never used anywhere else.
+spring:
+  main:
+    banner-mode: off
+
+payops:
+  screening:
+    refresh-enabled: false
+  fx:
+    refresh-enabled: false
+    provider: BUILT_IN
+  audit:
+    hmac-keys: it-1:dGVzdC1vbmx5LWF1ZGl0LWhtYWMta2V5LWZvci1pdC10ZXN0cyEh
+  security:
+    jwt:
+      secret: dGVzdC1vbmx5LWludGVncmF0aW9uLXRlc3Qtc2lnbmluZy1rZXktcGF5b3BzMzYwLTUxMi1iaXRzLWxvbmctZW5vdWdoLSEh
+    data-encryption-key: dGVzdC1vbmx5LWFlcy1rZXktZm9yLWl0LXRlc3RzISE=
+    cookie-secure: false
+    rate-limit:
+      login-per-ip-per-minute: 1000
+      api-per-user-per-minute: 10000
+    lockout:
+      max-ip-failures-per15-minutes: 1000
+  onboarding:
+    recovery-per-ip-per-minute: 1000
+  bootstrap:
+    enabled: false
+  simulator:
+    enabled: false
+  ops:
+    operator-organization-slug: it-platform-operator
+  billing:
+    seller:
+      name: PayOps360 IT Seller LLC
+      vat-number: "310000000000003"
+      cr-number: "1010000000"
+      address: King Fahd Road
+      city: Riyadh
+
+logging:
+  level:
+    com.payops: WARN

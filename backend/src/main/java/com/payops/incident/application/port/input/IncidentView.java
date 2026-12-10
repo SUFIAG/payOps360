@@ -14,6 +14,9 @@ import java.time.Instant;
  * @param sla             SLA deadlines, breach flags and remaining time (negative once overdue)
  * @param escalationLevel highest escalation-policy level notified so far (0 = none)
  */
+/**
+ * @param affectedAmount amount at risk in USD (failed or stuck payments, converted at indicative rates)
+ */
 public record IncidentView(String reference, String title, String description, Severity severity,
                            IncidentStatus status, String providerCode, int affectedPayments,
                            BigDecimal affectedAmount, Instant openedAt, Instant acknowledgedAt,

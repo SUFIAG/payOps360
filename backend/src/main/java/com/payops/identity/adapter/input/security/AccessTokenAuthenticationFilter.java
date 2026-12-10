@@ -16,22 +16,19 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.time.Clock;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Authenticates Bearer access tokens. Besides signature/expiry/type checks,
- * the referenced server-side session must still be active, so logout,
- * password change and admin revocation take effect within seconds.
+ * the referenced server-side session must still be active. The session is checked on every
+ * request (a primary-key lookup) and never cached, so logout, refresh-token reuse, password
+ * change and admin revocation take effect on the very next request on every API node.
  */
 @RequiredArgsConstructor
 class AccessTokenAuthenticationFilter extends OncePerRequestFilter {
 
-    private static final long SESSION_CACHE_MILLIS = 10_000;
     private static final String BEARER = "Bearer ";
     /** Paths reachable while a password change is pending. */
     private static final Set<String> PASSWORD_CHANGE_ALLOWED = Set.of(
@@ -40,12 +37,49 @@ class AccessTokenAuthenticationFilter extends OncePerRequestFilter {
     private final JwtTokenService tokens;
     private final SessionValidationUseCase sessionValidation;
     private final JsonErrorWriter errorWriter;
-    private final Clock clock;
-    private final Map<UUID, CachedValidity> sessionCache = new ConcurrentHashMap<>();
+
+    /** SCIM requests carry a SCIM token, not an access token; {@link ScimTokenAuthenticationFilter} owns them. */
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        return ScimTokenAuthenticationFilter.isScimPath(request) || ApiKeyAuthenticationFilter.carriesApiKey(request);
+    }
+
+    /**
+     * Long-lived responses (the SSE stream) end with an ASYNC dispatch, and a failure with an ERROR
+     * dispatch, through the same security chain. Without the original authentication the
+     * authorization filter denies that dispatch and tries to write a 401 on a response that is
+     * already committed, which logged an ERROR every time a stream closed. These dispatches reuse
+     * the authentication of the request that started them (kept as a request attribute) instead.
+     */
+    static final String AUTHENTICATION_ATTRIBUTE = AccessTokenAuthenticationFilter.class.getName() + ".AUTHENTICATION";
+
+    @Override
+    protected boolean shouldNotFilterAsyncDispatch() {
+        return false;
+    }
+
+    @Override
+    protected boolean shouldNotFilterErrorDispatch() {
+        return false;
+    }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
+        if (request.getDispatcherType() != jakarta.servlet.DispatcherType.REQUEST) {
+            Object original = request.getAttribute(AUTHENTICATION_ATTRIBUTE);
+            if (original instanceof UsernamePasswordAuthenticationToken restored) {
+                SecurityContextHolder.getContext().setAuthentication(restored);
+                try {
+                    chain.doFilter(request, response);
+                } finally {
+                    SecurityContextHolder.clearContext();
+                }
+            } else {
+                chain.doFilter(request, response);
+            }
+            return;
+        }
         String header = request.getHeader(HttpHeaders.AUTHORIZATION);
         if (header == null || !header.startsWith(BEARER)) {
             chain.doFilter(request, response);
@@ -70,6 +104,7 @@ class AccessTokenAuthenticationFilter extends OncePerRequestFilter {
                 .toList();
         var authentication = new UsernamePasswordAuthenticationToken(principal, null, authorities);
         SecurityContextHolder.getContext().setAuthentication(authentication);
+        request.setAttribute(AUTHENTICATION_ATTRIBUTE, authentication);
         try {
             chain.doFilter(request, response);
         } finally {
@@ -78,19 +113,6 @@ class AccessTokenAuthenticationFilter extends OncePerRequestFilter {
     }
 
     private boolean sessionActive(UUID sessionId) {
-        long now = clock.millis();
-        CachedValidity cached = sessionCache.get(sessionId);
-        if (cached != null && now - cached.checkedAt() < SESSION_CACHE_MILLIS) {
-            return cached.active();
-        }
-        boolean active = sessionValidation.isSessionActive(sessionId);
-        if (sessionCache.size() > 50_000) {
-            sessionCache.clear();
-        }
-        sessionCache.put(sessionId, new CachedValidity(active, now));
-        return active;
-    }
-
-    private record CachedValidity(boolean active, long checkedAt) {
+        return sessionValidation.isSessionActive(sessionId);
     }
 }

@@ -39,10 +39,14 @@ export const useLive = create<LiveState>((set) => ({
     }),
 }));
 
-export function describeNotification(event: LiveEvent): { title: string; detail: string; href: string; severity?: string } {
+/** Translator for the "dashboard" namespace: pass `useTranslations("dashboard")`. */
+type Translate = (key: string, values?: Record<string, string | number>) => string;
+
+/** Title and detail of a live notification; alert titles and descriptions are server text. */
+export function describeNotification(event: LiveEvent, t: Translate): { title: string; detail: string; href: string; severity?: string } {
   if (event.type === "incident.opened") {
     const i = event.payload as Incident;
-    return { title: `Incident ${i.reference}`, detail: i.title, href: `/incidents/${i.reference}`, severity: i.severity };
+    return { title: t("notifications.incidentTitle", { reference: i.reference }), detail: i.title, href: `/incidents/${i.reference}`, severity: i.severity };
   }
   const a = event.payload as Alert;
   return { title: a.title, detail: a.description ?? "", href: "/alerts", severity: a.severity };

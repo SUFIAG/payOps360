@@ -1,0 +1,82 @@
+{
+  "title": "Disputes",
+  "subtitle": "Chargeback disputes raised by customers' banks. Submit evidence before the due date.",
+  "tabs": { "label": "Filter disputes by status", "all": "All" },
+  "status": {
+    "OPEN": "Open",
+    "EVIDENCE_SUBMITTED": "Evidence submitted",
+    "WON": "Won",
+    "LOST": "Lost",
+    "ACCEPTED": "Accepted"
+  },
+  "table": {
+    "caption": "Disputes",
+    "dispute": "Dispute",
+    "disputeId": "#{id}",
+    "payment": "Payment",
+    "reasonCode": "Reason code",
+    "amount": "Amount",
+    "status": "Status",
+    "dueBy": "Due by",
+    "opened": "Opened"
+  },
+  "empty": { "title": "No disputes here", "hint": "Disputes appear when a provider reports a chargeback or someone opens one." },
+  "due": { "overdue": "Overdue", "soon": "{days, plural, =0 {Due today} one {# day left} other {# days left}}" },
+  "open": {
+    "button": "Open dispute",
+    "title": "Open a dispute",
+    "description": "Record a chargeback dispute against a settled payment.",
+    "paymentReference": "Payment reference",
+    "reasonCode": "Reason code",
+    "reasonCodePlaceholder": "e.g. 10.4 Fraud – card absent",
+    "amount": "Disputed amount",
+    "amountIn": "Disputed amount ({currency})",
+    "amountHint": "Optional. Defaults to the full payment amount.",
+    "dueBy": "Evidence due by",
+    "submit": "Open dispute",
+    "opened": "Dispute #{id} opened"
+  },
+  "detail": {
+    "back": "All disputes",
+    "invalidId": "This dispute link is not valid.",
+    "heading": "Dispute #{id}",
+    "payment": "Payment",
+    "reasonCode": "Reason code",
+    "dueBy": "Due by",
+    "openedBy": "Opened by",
+    "provider": "Provider",
+    "user": "User #{id}",
+    "external": "Provider dispute ID",
+    "evidence": "Evidence",
+    "noEvidence": "No evidence submitted yet.",
+    "resolution": "Resolution",
+    "timeline": "Timeline",
+    "created": "Opened",
+    "updated": "Last updated",
+    "resolved": "Resolved"
+  },
+  "evidence": {
+    "label": "Evidence note",
+    "placeholder": "Describe the evidence: delivery confirmation, customer correspondence, terms accepted…",
+    "counter": "{count} / {max}",
+    "submit": "Submit evidence",
+    "submitted": "Evidence submitted"
+  },
+  "resolve": {
+    "title": "Resolve dispute",
+    "subtitle": "Record the outcome the card scheme or bank decided.",
+    "as": { "WON": "Mark as won", "LOST": "Mark as lost", "ACCEPTED": "Accept chargeback" },
+    "chargebackNote": "Lost or accepted disputes mark the payment as a chargeback.",
+    "confirmTitle": "Resolve dispute as “{outcome}”?",
+    "confirm": "Resolve as {outcome}",
+    "wonDescription": "The dispute is closed in your favour and the payment stays settled.",
+    "lossDescription": "The funds are lost and payment {reference} will be marked as a chargeback. This cannot be undone.",
+    "resolved": "Dispute resolved: {outcome}"
+  },
+  "errors": {
+    "PAYMENT_NOT_DISPUTABLE": "Disputes can only be opened on settled payments.",
+    "DISPUTE_EXCEEDS_PAYMENT": "A dispute cannot exceed the payment amount.",
+    "INVALID_REASON_CODE": "Reason code must be 1 to 100 characters.",
+    "INVALID_EVIDENCE": "Evidence note must be 1 to 4000 characters."
+  }
+}

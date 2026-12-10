@@ -1,0 +1,27 @@
+# Weekly dependency updates. Security updates are raised as soon as an advisory lands
+# (enable "Dependabot security updates" in the repository settings).
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /backend
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 10
+    groups:
+      spring:
+        patterns: ["org.springframework*", "io.micrometer*", "org.hibernate*"]
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 10
+    groups:
+      next-react:
+        patterns: ["next", "eslint-config-next", "react", "react-dom", "@types/react*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday }
+  - package-ecosystem: docker
+    directories: ["/backend", "/frontend"]
+    schedule: { interval: weekly, day: monday }
+  - package-ecosystem: terraform
+    directories: ["/infra/bootstrap", "/infra/environments/staging", "/infra/environments/production"]
+    schedule: { interval: weekly, day: monday }

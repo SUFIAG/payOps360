@@ -2,6 +2,7 @@
 
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 export const Dialog = DialogPrimitive.Root;
@@ -11,6 +12,7 @@ export const DialogClose = DialogPrimitive.Close;
 export function DialogContent({ title, description, children, className }: {
   title: string; description?: string; children: React.ReactNode; className?: string;
 }) {
+  const tc = useTranslations("common.actions");
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-ink-950/70 backdrop-blur-sm data-[state=open]:animate-in data-[state=open]:fade-in-0" />
@@ -29,7 +31,7 @@ export function DialogContent({ title, description, children, className }: {
               <DialogPrimitive.Description className="sr-only">{title}</DialogPrimitive.Description>
             )}
           </div>
-          <DialogPrimitive.Close className="rounded-md p-1 text-muted hover:text-foreground cursor-pointer" aria-label="Close">
+          <DialogPrimitive.Close className="rounded-md p-1 text-muted hover:text-foreground cursor-pointer" aria-label={tc("close")}>
             <X className="h-4 w-4" />
           </DialogPrimitive.Close>
         </div>

@@ -14,14 +14,15 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 @RequiredArgsConstructor
 class LiveStreamController {
 
-    private final SseLiveEventPublisher publisher;
+    private final LiveConnections connections;
 
     /**
      * Real-time feed of payments, alerts, incidents and provider health for the
-     * caller's organisation. Authenticated with the usual Bearer token.
+     * caller's organisation. Authenticated with the usual Bearer token; the stream closes
+     * when the sign-in session ends.
      */
     @GetMapping(path = "/api/v1/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     SseEmitter stream(@AuthenticationPrincipal AuthenticatedUser user) {
-        return publisher.subscribe(user.organizationId());
+        return connections.subscribe(user);
     }
 }

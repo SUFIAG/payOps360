@@ -1,0 +1,17 @@
+{
+  "id": "evt_dsl2q6l3qyyezmhrb5f5bdlhxi",
+  "type": "payment_declined",
+  "version": "1.0.33",
+  "created_on": "2026-12-07T10:02:03.778Z",
+  "data": {
+    "id": "pay_h5xgb7vt7k5e7lzvduvrz5cfbu",
+    "action_id": "act_h5xgb7vt7k5e7lzvduvrz5cfbu",
+    "amount": 1000,
+    "currency": "BHD",
+    "approved": false,
+    "response_code": "20051",
+    "response_summary": "Insufficient Funds",
+    "reference": "ORD-9911",
+    "source": {"type": "card", "last4": "0259", "billing_address": {"country": "bh"}}
+  }
+}

@@ -1,8 +1,8 @@
 package com.payops.reconciliation.adapter.output.persistence;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import com.payops.analytics.domain.FxRates;
 import com.payops.reconciliation.application.port.input.BatchView;
 import com.payops.reconciliation.application.port.input.ExceptionView;
@@ -240,9 +240,13 @@ class JdbcReconciliationRepository implements ReconciliationRepository {
     @Override
     public List<BatchKey> stalledBatches(Instant receivedBefore, Instant matchingStartedBefore) {
         return jdbc.query("""
-                SELECT id, organization_id, provider_id, reference FROM settlement_batches
-                WHERE (status = 'RECEIVED' AND created_at < ?) OR (status = 'MATCHING' AND started_at < ?)
-                ORDER BY created_at LIMIT 20
+                SELECT b.id, b.organization_id, b.provider_id, b.reference FROM settlement_batches b
+                WHERE ((b.status = 'RECEIVED' AND b.created_at < ?) OR (b.status = 'MATCHING' AND b.started_at < ?))
+                  -- Safety net only for batches without a job: an open job will run, and a job
+                  -- that exhausted its retries needs an operator, not an endless loop.
+                  AND NOT EXISTS (SELECT 1 FROM recon_jobs j WHERE j.batch_id = b.id
+                                  AND j.status IN ('QUEUED', 'RUNNING', 'FAILED'))
+                ORDER BY b.created_at LIMIT 20
                 """, BATCH_KEY, Timestamp.from(receivedBefore), Timestamp.from(matchingStartedBefore));
     }
 
@@ -563,7 +567,7 @@ class JdbcReconciliationRepository implements ReconciliationRepository {
     private String toJson(Object value) {
         try {
             return objectMapper.writeValueAsString(value);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException(e);
         }
     }
@@ -575,7 +579,7 @@ class JdbcReconciliationRepository implements ReconciliationRepository {
         try {
             return objectMapper.readValue(json, new TypeReference<List<String>>() {
             });
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return List.of();
         }
     }
@@ -584,7 +588,7 @@ class JdbcReconciliationRepository implements ReconciliationRepository {
         try {
             return objectMapper.readValue(json, new TypeReference<Map<String, String>>() {
             });
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return Map.of();
         }
     }

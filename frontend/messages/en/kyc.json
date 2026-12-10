@@ -1,0 +1,53 @@
+{
+  "title": "KYC",
+  "subtitle": "Customer due diligence. Every profile is screened against sanctions and PEP lists, risk-rated, and reviewed again after 3, 2 or 1 years. HIGH risk needs a second person to sign off.",
+  "all": "All",
+  "search": "Search name or customer reference",
+  "empty": "No KYC profiles",
+  "emptyHint": "Add a customer here, through the API, or let your KYC vendor create profiles through the webhook.",
+  "col": { "customer": "Customer", "name": "Name", "status": "Status", "risk": "Risk", "flags": "Matches", "review": "Next review", "updated": "Updated" },
+  "flags": { "pep": "PEP", "sanctions": "Sanctions" },
+  "form": {
+    "title": "Add or update a customer",
+    "customerRef": "Customer reference",
+    "partyType": "Party type",
+    "fullName": "Full legal name",
+    "country": "Country (ISO)",
+    "dateOfBirth": "Date of birth",
+    "registrationNo": "Registration number",
+    "save": "Save and screen",
+    "saved": "Profile saved and screened"
+  },
+  "detail": {
+    "title": "Profile {ref}",
+    "reasons": "Risk reasons",
+    "screening": "Screening",
+    "noMatches": "No list matches",
+    "provider": "Vendor",
+    "decision": "Decision note",
+    "notePlaceholder": "Required for rejection and for HIGH-risk approval (source of funds, basis for approval)",
+    "verify": "Verify",
+    "reject": "Reject",
+    "rescreen": "Re-screen",
+    "decided": "Decision recorded",
+    "history": "History",
+    "close": "Close"
+  },
+  "webhook": {
+    "title": "KYC vendor webhook",
+    "help": "Your KYC vendor posts verdicts here. Sign each request: header X-PayOps-Signature: t=UNIX_SECONDS,v1=HEX, where HEX is HMAC-SHA256(secret, t + \".\" + body). Body: eventId, customerRef, status (VERIFIED, REJECTED, PENDING), provider, providerRef, reason, and for new customers fullName, partyType, country, dateOfBirth.",
+    "none": "Not set up yet.",
+    "url": "Endpoint",
+    "secret": "Secret (shown once, store it now)",
+    "sumsubUrl": "Sumsub endpoint",
+    "sumsubHelp": "Sumsub: in the Sumsub dashboard add this URL as a webhook, paste the secret above as its secret key, and use HMAC_SHA256_HEX. The Sumsub externalUserId must equal the customer reference. Sumsub sends no name, so the customer profile must already exist here.",
+    "rotate": "Generate secret",
+    "rotated": "New secret generated"
+  },
+  "enum": {
+    "PENDING": "Pending", "VERIFIED": "Verified", "REJECTED": "Rejected", "EXPIRED": "Review due",
+    "LOW": "Low", "MEDIUM": "Medium", "HIGH": "High", "INDIVIDUAL": "Individual", "BUSINESS": "Business",
+    "SANCTIONS_MATCH": "Possible sanctions match", "PEP": "Possible PEP", "HIGH_RISK_COUNTRY": "High-risk country",
+    "NOT_SCREENED": "Not screened (no list loaded)", "INCOMPLETE_DATA": "Incomplete identity data"
+  }
+}

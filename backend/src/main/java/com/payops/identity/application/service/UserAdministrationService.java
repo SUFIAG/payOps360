@@ -8,13 +8,15 @@ import com.payops.identity.application.port.input.UserAdministrationUseCase;
 import com.payops.identity.application.port.input.UserView;
 import com.payops.identity.application.port.output.PasswordHasher;
 import com.payops.identity.application.port.output.SessionRepository;
+import com.payops.identity.application.port.output.SeatAllowance;
 import com.payops.identity.application.port.output.UserRepository;
 import com.payops.identity.domain.EmailAddress;
 import com.payops.identity.domain.Role;
+import com.payops.identity.domain.TokenPurpose;
 import com.payops.identity.domain.User;
+import com.payops.identity.domain.UserStatus;
 import com.payops.shared.application.Actor;
 import com.payops.shared.application.RequestContext;
-import com.payops.shared.domain.ConflictException;
 import com.payops.shared.domain.DomainException;
 import com.payops.shared.domain.NotFoundException;
 import com.payops.shared.domain.PageQuery;
@@ -50,6 +52,10 @@ public class UserAdministrationService implements UserAdministrationUseCase {
     private final PasswordHasher passwordHasher;
     private final RecoveryCodes recoveryCodes;
     private final AuditTrail auditTrail;
+    private final EmailAvailability emailAvailability;
+    private final SeatAllowance seats;
+    private final OneTimeTokens tokens;
+    private final IdentityEmails emails;
     private final Clock clock;
 
     @Override
@@ -62,9 +68,8 @@ public class UserAdministrationService implements UserAdministrationUseCase {
     @Override
     public CreatedUser create(Actor actor, String email, String fullName, Role role, RequestContext context) {
         String normalized = EmailAddress.normalize(email);
-        if (users.existsByEmail(normalized)) {
-            throw new ConflictException("USER_EXISTS", "A user with this email already exists");
-        }
+        emailAvailability.requireAvailable(actor, normalized, context);
+        seats.require(actor, users.countSeats(actor.organizationId()) + 1);
         String temporaryPassword = temporaryPassword();
         User user = users.save(User.register(actor.organizationId(), normalized, fullName,
                 passwordHasher.hash(temporaryPassword), role, true, clock.instant()));
@@ -96,6 +101,9 @@ public class UserAdministrationService implements UserAdministrationUseCase {
     @Override
     public UserView enable(Actor actor, UUID userId, RequestContext context) {
         User user = load(actor, userId);
+        if (user.status() == UserStatus.DISABLED) {
+            seats.require(actor, users.countSeats(actor.organizationId()) + 1);
+        }
         user.enable();
         audit(actor, user, AuditAction.USER_ENABLED, context, Map.of());
         return view(users.save(user));
@@ -110,13 +118,16 @@ public class UserAdministrationService implements UserAdministrationUseCase {
     }
 
     @Override
-    public CreatedUser resetPassword(Actor actor, UUID userId, RequestContext context) {
+    public UserView resetPassword(Actor actor, UUID userId, RequestContext context) {
         User user = load(actor, userId);
-        String temporaryPassword = temporaryPassword();
-        user.resetPassword(passwordHasher.hash(temporaryPassword), clock.instant());
+        // The old password stops working at once. The admin never sees a usable
+        // credential: the user sets a new password through the emailed link.
+        user.resetPassword(passwordHasher.hash(temporaryPassword()), clock.instant());
         revokeSessions(user, "PASSWORD_RESET");
-        audit(actor, user, AuditAction.PASSWORD_RESET, context, Map.of());
-        return new CreatedUser(view(users.save(user)), temporaryPassword);
+        User saved = users.save(user);
+        emails.passwordReset(saved, tokens.issue(saved.id(), TokenPurpose.PASSWORD_RESET), context.ipAddress());
+        audit(actor, user, AuditAction.PASSWORD_RESET, context, Map.of("delivery", "EMAIL_LINK"));
+        return view(saved);
     }
 
     @Override

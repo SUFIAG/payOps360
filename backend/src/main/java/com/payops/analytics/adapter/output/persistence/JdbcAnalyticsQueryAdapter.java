@@ -26,7 +26,10 @@ import java.util.List;
 @RequiredArgsConstructor
 class JdbcAnalyticsQueryAdapter implements AnalyticsQueryPort {
 
-    private static final String USD = FxRates.sqlToUsd("p.amount", "p.currency");
+    /** Built per query so a rate refresh takes effect without a restart. */
+    private static String usd() {
+        return FxRates.sqlToUsd("p.amount", "p.currency");
+    }
     private static final String SUCCESS = "p.status IN ('AUTHORIZED','CAPTURED','PROCESSING','SETTLED','REFUNDED','CHARGEBACK')";
     private static final String FAILURE = "p.status IN ('FAILED','RETRY_FAILED')";
     private static final String IN_FLIGHT = "p.status IN ('INITIATED','AUTHORIZED','CAPTURED','PROCESSING','RETRY_PENDING','RETRY_IN_PROGRESS')";
@@ -49,7 +52,7 @@ class JdbcAnalyticsQueryAdapter implements AnalyticsQueryPort {
                        count(DISTINCT p.customer_ref) AS customers
                 FROM payments p
                 WHERE p.organization_id = ? AND p.created_at >= ? AND p.created_at < ?
-                """.formatted(SUCCESS, FAILURE, IN_FLIGHT, USD, SUCCESS, USD, FAILURE),
+                """.formatted(SUCCESS, FAILURE, IN_FLIGHT, usd(), SUCCESS, usd(), FAILURE),
                 (rs, i) -> new WindowStats(rs.getLong("total"), rs.getLong("succeeded"), rs.getLong("failed"),
                         rs.getLong("in_flight"), rs.getLong("stuck"), rs.getLong("high_risk"),
                         money(rs.getBigDecimal("volume")), money(rs.getBigDecimal("failed_volume")),
@@ -71,7 +74,7 @@ class JdbcAnalyticsQueryAdapter implements AnalyticsQueryPort {
                 LEFT JOIN payments p ON p.organization_id = ? AND p.created_at >= gs
                                      AND p.created_at < gs + make_interval(secs => ?)
                 GROUP BY gs ORDER BY gs
-                """.formatted(SUCCESS, FAILURE, USD, SUCCESS),
+                """.formatted(SUCCESS, FAILURE, usd(), SUCCESS),
                 (rs, i) -> new TimeBucket(rs.getTimestamp("bucket").toInstant(), rs.getLong("total"),
                         rs.getLong("succeeded"), rs.getLong("failed"), money(rs.getBigDecimal("volume")),
                         rs.getInt("avg_latency")),
@@ -92,7 +95,7 @@ class JdbcAnalyticsQueryAdapter implements AnalyticsQueryPort {
                 LEFT JOIN payments p ON p.provider_id = pr.id AND p.created_at >= ? AND p.created_at < ?
                 WHERE pr.organization_id = ?
                 GROUP BY pr.id ORDER BY volume DESC
-                """.formatted(SUCCESS, FAILURE, USD, SUCCESS),
+                """.formatted(SUCCESS, FAILURE, usd(), SUCCESS),
                 (rs, i) -> {
                     long succeeded = rs.getLong("succeeded");
                     long failed = rs.getLong("failed");
@@ -130,7 +133,7 @@ class JdbcAnalyticsQueryAdapter implements AnalyticsQueryPort {
                 FROM payments p
                 WHERE p.organization_id = ? AND p.created_at >= ? AND p.created_at < ?
                 GROUP BY 1 ORDER BY volume DESC LIMIT 15
-                """.formatted(USD, SUCCESS, FAILURE),
+                """.formatted(usd(), SUCCESS, FAILURE),
                 (rs, i) -> {
                     long s = rs.getLong("succeeded");
                     long f = rs.getLong("failed");
@@ -147,7 +150,7 @@ class JdbcAnalyticsQueryAdapter implements AnalyticsQueryPort {
                 FROM payments p
                 WHERE p.organization_id = ? AND p.created_at >= ? AND p.created_at < ? AND %s
                 GROUP BY 1 ORDER BY total DESC LIMIT %d
-                """.formatted(labelExpression, USD, filter, limit),
+                """.formatted(labelExpression, usd(), filter, limit),
                 (rs, i) -> new Breakdown(rs.getString("label"), rs.getLong("total"), money(rs.getBigDecimal("volume"))),
                 organizationId, ts(from), ts(to));
     }

@@ -7,7 +7,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.5.16</version>
+        <version>4.2.0</version>
         <relativePath/>
     </parent>
 
@@ -20,17 +20,21 @@
     <properties>
         <java.version>17</java.version>
         <anthropic.version>2.34.0</anthropic.version>
-        <springdoc.version>2.8.9</springdoc.version>
+        <springdoc.version>3.2.1</springdoc.version>
         <jjwt.version>0.12.6</jjwt.version>
-        <shedlock.version>6.9.2</shedlock.version>
+        <shedlock.version>7.12.0</shedlock.version>
         <archunit.version>1.4.1</archunit.version>
+        <aws-sdk.version>2.60.0</aws-sdk.version>
+        <jedis-mock.version>1.1.11</jedis-mock.version>
+        <!-- Override with -Dpayops.build.dir=target-x to run builds side by side -->
+        <payops.build.dir>${project.basedir}/target</payops.build.dir>
     </properties>
 
     <dependencies>
         <!-- Web, persistence, security -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -48,6 +52,46 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
+        <!-- Outbound webhooks: custom DnsResolver pins the vetted IP (SSRF / DNS rebinding guard) -->
+        <dependency>
+            <groupId>org.apache.httpcomponents.client5</groupId>
+            <artifactId>httpclient5</artifactId>
+        </dependency>
+        <!-- ZATCA phase 2: secp256k1 keys, CSRs and certificates (BouncyCastle); XML C14N 1.1 (Santuario). -->
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcpkix-jdk18on</artifactId>
+            <version>1.84</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.santuario</groupId>
+            <artifactId>xmlsec</artifactId>
+            <version>4.0.4</version>
+        </dependency>
+        <!-- Audit anchoring: chain heads written to an S3 bucket with Object Lock (WORM). -->
+        <dependency>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>s3</artifactId>
+            <version>${aws-sdk.version}</version>
+            <exclusions>
+                <!-- Only the synchronous client is used. -->
+                <exclusion>
+                    <groupId>software.amazon.awssdk</groupId>
+                    <artifactId>netty-nio-client</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!-- Redis (AWS ElastiCache): shared rate limits and live-stream fan-out across instances.
+             Used only when payops.redis.enabled=true; otherwise in-memory adapters run. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
+        <!-- OpenTelemetry: traces (Micrometer Tracing bridge) exported over OTLP to the ADOT collector -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-opentelemetry</artifactId>
+        </dependency>
         <!-- Transactional e-mail (outbox delivered over SMTP when configured) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -63,6 +107,11 @@
         <dependency>
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-core</artifactId>
+        </dependency>
+        <dependency>
+            <!-- Boot 4 split auto-configuration into modules: Flyway needs its own starter -->
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-flyway</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flywaydb</groupId>
@@ -127,7 +176,7 @@
         <!-- Test -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-test</artifactId>
+            <artifactId>spring-boot-starter-webmvc-test</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
@@ -141,9 +190,23 @@
             <version>${archunit.version}</version>
             <scope>test</scope>
         </dependency>
+        <!-- Pure-Java Redis server for tests of the Redis adapters (no Docker needed) -->
+        <dependency>
+            <groupId>com.github.fppt</groupId>
+            <artifactId>jedis-mock</artifactId>
+            <version>${jedis-mock.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- Integration tests on a real PostgreSQL (Docker); see IntegrationTestBase -->
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
+        <directory>${payops.build.dir}</directory>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -158,6 +221,19 @@
                         </path>
                     </annotationProcessorPaths>
                 </configuration>
+            </plugin>
+            <plugin>
+                <!-- *IT classes run in the integration-test phase: mvn verify -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>integration-test</goal>
+                            <goal>verify</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>

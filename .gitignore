@@ -132,3 +132,16 @@ Thumbs.db
 *.swp
 *.swo
 
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+.terraform.lock.hcl.bak
+
+# Extra Maven build dirs (-Dpayops.build.dir) and local bank H2H folder
+target-*/
+bank-h2h/

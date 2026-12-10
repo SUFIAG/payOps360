@@ -1,8 +1,8 @@
 package com.payops.intelligence.application.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.payops.analytics.domain.AnalyticsModels;
 import com.payops.audit.application.port.input.AuditTrail;
 import com.payops.audit.domain.AuditAction;
@@ -91,7 +91,7 @@ public class InvestigationService implements InvestigationUseCase {
         AiAnalysis analysis = ai.generate(actor.organizationId(), actor.userId(),
                         new GenerativeAiPort.Request("incident-investigation", RCA_PROMPT,
                                 List.of(new GenerativeAiPort.AiMessage(GenerativeAiPort.Role.USER,
-                                        "<data>" + toJson(evidence.asMap()) + "</data>\n\nAnalyse this incident.")),
+                                        PromptData.json(toJson(evidence.asMap())) + "\n\nAnalyse this incident.")),
                                 List.of(), RCA_SCHEMA, 4000),
                         GenerativeAiPort.ToolExecutor.none())
                 .flatMap(result -> parseRca(result.text(), result.engine()))
@@ -205,14 +205,14 @@ public class InvestigationService implements InvestigationUseCase {
         try {
             JsonNode node = objectMapper.readTree(json);
             List<String> recs = new ArrayList<>();
-            node.path("recommendations").forEach(r -> recs.add(r.asText()));
+            node.path("recommendations").forEach(r -> recs.add(r.asString()));
             double confidence = Math.max(0, Math.min(1, node.path("confidence").asDouble(0.5)));
-            if (node.path("summary").asText().isBlank() || node.path("rootCause").asText().isBlank()) {
+            if (node.path("summary").asString().isBlank() || node.path("rootCause").asString().isBlank()) {
                 return Optional.empty();
             }
-            return Optional.of(new AiAnalysis(node.path("summary").asText(), node.path("rootCause").asText(), recs,
+            return Optional.of(new AiAnalysis(node.path("summary").asString(), node.path("rootCause").asString(), recs,
                     BigDecimal.valueOf(confidence).setScale(3, RoundingMode.HALF_UP), engine, clock.instant()));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return Optional.empty();
         }
     }
@@ -249,7 +249,7 @@ public class InvestigationService implements InvestigationUseCase {
         var llm = ai.generate(actor.organizationId(), actor.userId(),
                 new GenerativeAiPort.Request("payment-explanation", PAYMENT_PROMPT,
                         List.of(new GenerativeAiPort.AiMessage(GenerativeAiPort.Role.USER,
-                                "<data>" + toJson(facts) + "</data>\n\nExplain this payment.")), List.of(), null, 1500),
+                                PromptData.json(toJson(facts)) + "\n\nExplain this payment.")), List.of(), null, 1500),
                 GenerativeAiPort.ToolExecutor.none());
 
         return new PaymentInsight(p.reference(), p.status().name(), p.failureCode(),
@@ -284,7 +284,7 @@ public class InvestigationService implements InvestigationUseCase {
     private String toJson(Object value) {
         try {
             return objectMapper.writeValueAsString(value);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return "{}";
         }
     }

@@ -1,7 +1,7 @@
 package com.payops.intelligence.application.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.payops.alert.application.port.input.AlertQueryUseCase;
 import com.payops.analytics.domain.AnalyticsModels;
 import com.payops.incident.application.port.input.IncidentView;
@@ -57,7 +57,7 @@ public class BriefingService implements BriefingUseCase {
 
         return ai.generate(org, actor.userId(), new GenerativeAiPort.Request("daily-briefing", PROMPT,
                                 List.of(new GenerativeAiPort.AiMessage(GenerativeAiPort.Role.USER,
-                                        "<data>" + toJson(facts) + "</data>\n\nWrite today's briefing.")),
+                                        PromptData.json(toJson(facts)) + "\n\nWrite today's briefing.")),
                                 List.of(), null, 3000),
                         GenerativeAiPort.ToolExecutor.none())
                 .map(r -> new Briefing(r.text(), r.engine(), clock.instant()))
@@ -113,7 +113,7 @@ public class BriefingService implements BriefingUseCase {
     private String toJson(Object value) {
         try {
             return objectMapper.writeValueAsString(value);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return "{}";
         }
     }

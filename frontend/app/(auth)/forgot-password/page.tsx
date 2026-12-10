@@ -2,13 +2,15 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { MailCheck, Send } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { ArrowLeft, MailCheck, Send } from "lucide-react";
 import { Button, ErrorNote, Input, Label } from "@/components/ui/primitives";
 import { authApi } from "@/lib/api/endpoints";
 import { errorMessage } from "@/lib/api/client";
 import { AuthHeading, AuthLayout } from "../_components/auth-layout";
 
 export default function ForgotPasswordPage() {
+  const t = useTranslations("auth");
   const [email, setEmail] = useState("");
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -31,27 +33,27 @@ export default function ForgotPasswordPage() {
     <AuthLayout stepKey={sentTo ? "sent" : "form"}>
       {sentTo ? (
         <div className="space-y-5">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-jade-500/10 text-jade-400"><MailCheck className="h-5 w-5" /></div>
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-jade-500/10 text-jade-400"><MailCheck className="h-5 w-5" aria-hidden /></div>
           <AuthHeading
-            title="Check your inbox"
-            description={<>If an account exists for <span className="font-medium text-foreground">{sentTo}</span>, we&apos;ve sent a link to reset its password. The link works once and expires in 30 minutes.</>}
+            title={t("forgot.sentTitle")}
+            description={t.rich("forgot.sentDescription", { email: sentTo, strong: (chunks) => <span dir="ltr" className="font-medium text-foreground">{chunks}</span> })}
           />
-          <p className="text-xs text-muted">Didn&apos;t receive it? Check spam, or try again in a minute.</p>
+          <p className="text-xs text-muted">{t("forgot.notReceived")}</p>
           <div className="flex gap-2">
-            <Button variant="secondary" className="flex-1" onClick={() => setSentTo(null)}>Try again</Button>
-            <Button asChild className="flex-1"><Link href="/login">Back to sign in</Link></Button>
+            <Button variant="secondary" className="flex-1" onClick={() => setSentTo(null)}>{t("forgot.tryAgain")}</Button>
+            <Button asChild className="flex-1"><Link href="/login">{t("links.backToSignIn")}</Link></Button>
           </div>
         </div>
       ) : (
         <form onSubmit={(e) => { e.preventDefault(); void submit(); }} className="space-y-5">
-          <AuthHeading title="Forgot your password?" description="Enter your work email and we'll send you a secure link to choose a new one." />
+          <AuthHeading title={t("forgot.title")} description={t("forgot.description")} />
           <div>
-            <Label htmlFor="email">Work email</Label>
-            <Input id="email" type="email" autoComplete="username" required autoFocus value={email} onChange={(e) => setEmail(e.target.value)} />
+            <Label htmlFor="email">{t("fields.workEmail")}</Label>
+            <Input id="email" type="email" dir="ltr" autoComplete="username" required autoFocus value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
           <ErrorNote message={error} />
-          <Button type="submit" className="w-full" size="lg" loading={busy} disabled={!email.trim()}><Send className="h-4 w-4" /> Send reset link</Button>
-          <p className="text-center text-xs text-muted"><Link href="/login" className="text-jade-400 hover:underline">← Back to sign in</Link></p>
+          <Button type="submit" className="w-full" size="lg" loading={busy} disabled={!email.trim()}><Send className="h-4 w-4 rtl:-scale-x-100" aria-hidden /> {t("forgot.submit")}</Button>
+          <p className="text-center text-xs text-muted"><Link href="/login" className="inline-flex items-center gap-1 text-jade-400 hover:underline"><ArrowLeft className="h-3 w-3 rtl:rotate-180" aria-hidden /> {t("links.backToSignIn")}</Link></p>
         </form>
       )}
     </AuthLayout>

@@ -1,0 +1,77 @@
+{
+  "title": "Refunds",
+  "subtitle": "Refund requests need approval from a second person before they are sent to the provider.",
+  "provider": "Provider",
+  "tabs": { "label": "Filter refunds by status", "all": "All" },
+  "status": {
+    "REQUESTED": "Awaiting approval",
+    "APPROVED": "Approved",
+    "SUBMITTED": "Submitted",
+    "SUCCEEDED": "Succeeded",
+    "FAILED": "Failed",
+    "REJECTED": "Rejected"
+  },
+  "table": {
+    "caption": "Refunds",
+    "payment": "Payment",
+    "amount": "Amount",
+    "status": "Status",
+    "requestedBy": "Requested by",
+    "approvedBy": "Decided by",
+    "reason": "Reason",
+    "requested": "Requested",
+    "decided": "Decided",
+    "actions": "Actions"
+  },
+  "empty": { "title": "No refunds here", "hint": "Refunds are requested from a settled payment's detail page." },
+  "actions": {
+    "approve": "Approve",
+    "reject": "Reject",
+    "approveAria": "Approve refund of {amount} for {reference}",
+    "rejectAria": "Reject refund of {amount} for {reference}",
+    "approveTitle": "Approve refund of {amount}?",
+    "approveDescription": "The refund for payment {reference} will be sent to the provider. This cannot be undone.",
+    "approved": "Refund of {amount} for {reference} approved",
+    "rejectTitle": "Reject refund of {amount}?",
+    "rejectDescription": "The refund request for payment {reference} will be closed without refunding the customer.",
+    "rejectReason": "Reason (optional)",
+    "rejectReasonPlaceholder": "Why is this refund being rejected?",
+    "confirmReject": "Reject refund",
+    "rejected": "Refund of {amount} for {reference} rejected"
+  },
+  "errors": {
+    "FOUR_EYES_REQUIRED": "You can't approve your own refund request",
+    "fourEyesHint": "Another team member with refund approval rights must approve or reject it.",
+    "REFUND_EXCEEDS_PAYMENT": "This amount is more than what remains refundable on the payment.",
+    "PAYMENT_NOT_REFUNDABLE": "Only settled payments can be refunded.",
+    "REFUND_NOT_PENDING": "This refund has already been decided.",
+    "CURRENCY_MISMATCH": "A refund must be in the payment currency."
+  },
+  "request": {
+    "button": "Request refund",
+    "title": "Request a refund",
+    "description": "For payment {reference}. A second person must approve the request.",
+    "amount": "Amount ({currency})",
+    "amountHint": "Up to {remaining} remains refundable.",
+    "invalidAmount": "Enter an amount greater than zero and no more than {remaining}.",
+    "reason": "Reason",
+    "reasonPlaceholder": "e.g. Customer returned the goods",
+    "fourEyesNote": "You will not be able to approve a refund you requested yourself.",
+    "submit": "Request refund",
+    "requested": "Refund of {amount} requested — awaiting approval",
+    "nothingRemaining": "Nothing remains refundable on this payment"
+  },
+  "card": {
+    "title": "Refunds",
+    "remaining": "{amount} remains refundable",
+    "empty": "No refunds for this payment.",
+    "onlySettled": "Refunds can be requested once the payment is settled."
+  },
+  "pagination": {
+    "range": "{from}–{to} of {total}",
+    "refreshing": "Refreshing…",
+    "page": "Page {page} of {pages}",
+    "previousPage": "Previous page",
+    "nextPage": "Next page"
+  }
+}

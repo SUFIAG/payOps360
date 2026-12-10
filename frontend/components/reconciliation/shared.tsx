@@ -1,48 +1,67 @@
+"use client";
+
+import { useTranslations } from "next-intl";
 import { Badge, type Tone } from "@/components/ui/primitives";
+import { humanize } from "@/lib/utils";
 import type { BatchStatus, ReconExceptionStatus, ReconExceptionType, ResolutionReason } from "@/types/api";
 
-export const EXCEPTION_TYPE_META: Record<ReconExceptionType, { label: string; tone: Tone; hint: string }> = {
-  AMOUNT_MISMATCH: { label: "Amount mismatch", tone: "amber", hint: "Settled amount differs from the ledger" },
-  MISSING_IN_SETTLEMENT: { label: "Missing in settlement", tone: "red", hint: "Payment succeeded but was never settled" },
-  MISSING_IN_LEDGER: { label: "Missing in ledger", tone: "blue", hint: "Settlement line with no matching payment" },
-  DUPLICATE: { label: "Duplicate", tone: "red", hint: "Payment settled more than once" },
-  FEE_OVERCHARGE: { label: "Fee overcharge", tone: "brass", hint: "Fee above the expected schedule" },
+export const EXCEPTION_TYPE_TONE: Record<ReconExceptionType, Tone> = {
+  AMOUNT_MISMATCH: "amber",
+  MISSING_IN_SETTLEMENT: "red",
+  MISSING_IN_LEDGER: "blue",
+  DUPLICATE: "red",
+  FEE_OVERCHARGE: "brass",
 };
-export const EXCEPTION_TYPES = Object.keys(EXCEPTION_TYPE_META) as ReconExceptionType[];
+export const EXCEPTION_TYPES = Object.keys(EXCEPTION_TYPE_TONE) as ReconExceptionType[];
 
 export const EXCEPTION_STATUSES: ReconExceptionStatus[] = ["OPEN", "INVESTIGATING", "RESOLVED", "WRITTEN_OFF"];
 const STATUS_TONE: Record<ReconExceptionStatus, Tone> = { OPEN: "red", INVESTIGATING: "amber", RESOLVED: "jade", WRITTEN_OFF: "ink" };
 const BATCH_TONE: Record<BatchStatus, Tone> = { RECEIVED: "blue", MATCHING: "amber", COMPLETED: "jade", FAILED: "red" };
 
-export const RESOLUTION_REASONS: { value: ResolutionReason; label: string }[] = [
-  { value: "PROVIDER_CORRECTED", label: "Provider corrected" },
-  { value: "LEDGER_CORRECTED", label: "Ledger corrected" },
-  { value: "TIMING_DIFFERENCE", label: "Timing difference" },
-  { value: "SETTLED_LATER", label: "Settled later" },
-  { value: "REFUND_RECOVERED", label: "Refund / amount recovered" },
-  { value: "FALSE_POSITIVE", label: "False positive" },
-  { value: "OTHER", label: "Other" },
+/** Reasons offered when resolving (MANUAL_MATCH is set by the manual-match action only). */
+export const RESOLUTION_REASONS: ResolutionReason[] = [
+  "PROVIDER_CORRECTED", "LEDGER_CORRECTED", "TIMING_DIFFERENCE", "SETTLED_LATER", "REFUND_RECOVERED", "FALSE_POSITIVE", "OTHER",
 ];
 
+/**
+ * Translated label of a reconciliation enum value, from reconciliation.<group>.<VALUE>,
+ * with the humanised value as fallback. Groups: types, typeHints, statuses, batchStatuses,
+ * reasons, lineTypes, matchStatuses, matchMethods, confidence.
+ */
+export function useReconLabel() {
+  const t = useTranslations("reconciliation");
+  return (group: string, value?: string | null) => {
+    if (!value) return "";
+    const key = `${group}.${value}`;
+    return t.has(key) ? t(key) : humanize(value);
+  };
+}
+
+/** Compact age ("< 1h", "5h", "3d") in the current locale. */
+export function useAgeLabel() {
+  const t = useTranslations("reconciliation.age");
+  return (hours: number) => {
+    if (hours < 1) return t("lessThanHour");
+    if (hours < 48) return t("hours", { count: hours });
+    return t("days", { count: Math.floor(hours / 24) });
+  };
+}
+
 export function ExceptionTypeBadge({ type }: { type: ReconExceptionType }) {
-  const meta = EXCEPTION_TYPE_META[type];
-  return <Badge tone={meta.tone}>{meta.label}</Badge>;
+  const label = useReconLabel();
+  return <Badge tone={EXCEPTION_TYPE_TONE[type] ?? "gray"}>{label("types", type)}</Badge>;
 }
 
 export function ExceptionStatusBadge({ status }: { status: ReconExceptionStatus }) {
-  return <Badge tone={STATUS_TONE[status]} dot>{status === "WRITTEN_OFF" ? "Written off" : status.charAt(0) + status.slice(1).toLowerCase()}</Badge>;
+  const label = useReconLabel();
+  return <Badge tone={STATUS_TONE[status] ?? "gray"} dot>{label("statuses", status)}</Badge>;
 }
 
 export function BatchStatusBadge({ status }: { status: BatchStatus }) {
-  return <Badge tone={BATCH_TONE[status]} dot>{status.charAt(0) + status.slice(1).toLowerCase()}</Badge>;
+  const label = useReconLabel();
+  return <Badge tone={BATCH_TONE[status] ?? "gray"} dot>{label("batchStatuses", status)}</Badge>;
 }
 
 export function isActive(status: BatchStatus) {
   return status === "RECEIVED" || status === "MATCHING";
-}
-
-export function ageLabel(hours: number) {
-  if (hours < 1) return "< 1h";
-  if (hours < 48) return `${hours}h`;
-  return `${Math.floor(hours / 24)}d`;
 }

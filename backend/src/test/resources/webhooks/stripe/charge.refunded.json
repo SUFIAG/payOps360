@@ -1,0 +1,30 @@
+{
+  "id": "evt_3QaTB2J2eZvKYlo21Ref00001",
+  "object": "event",
+  "api_version": "2022-08-01",
+  "created": 1765188000,
+  "type": "charge.refunded",
+  "data": {
+    "object": {
+      "id": "ch_3QaT7mJ2eZvKYlo21x0Lk4Pq",
+      "object": "charge",
+      "amount": 15075,
+      "amount_captured": 15075,
+      "amount_refunded": 5000,
+      "currency": "sar",
+      "payment_intent": "pi_3QaT7mJ2eZvKYlo21h8xYz9W",
+      "refunded": false,
+      "refunds": {
+        "object": "list",
+        "data": [
+          {"id": "re_3QaTB2J2eZvKYlo21rF1", "object": "refund", "amount": 5000, "currency": "sar",
+           "status": "succeeded", "payment_intent": "pi_3QaT7mJ2eZvKYlo21h8xYz9W"},
+          {"id": "re_3QaTB2J2eZvKYlo21rF2", "object": "refund", "amount": 700, "currency": "sar",
+           "status": "pending", "payment_intent": "pi_3QaT7mJ2eZvKYlo21h8xYz9W"}
+        ],
+        "has_more": false
+      },
+      "status": "succeeded"
+    }
+  }
+}

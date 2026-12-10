@@ -1,0 +1,7 @@
+{
+  "id": "evt_1QaTE6J2eZvKYlo2Cus00001",
+  "object": "event",
+  "created": 1765101000,
+  "type": "customer.created",
+  "data": {"object": {"id": "cus_RkY2pQe8sT3vWx", "object": "customer"}}
+}

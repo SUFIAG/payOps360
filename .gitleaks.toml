@@ -1,0 +1,15 @@
+# Secret scanning rules: the default gitleaks rule set plus an allow-list for values
+# that are deliberately public. Every entry here must be a non-secret.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Published dev-only keys (refused at startup outside the dev profile) and random test keys"
+paths = [
+  '''backend/src/main/resources/application-dev\.yml''',
+  '''backend/src/test/resources/application-test\.yml''',
+]
+regexes = [
+  # base64("dev-only-..."): the marker every dev key starts with
+  '''ZGV2LW9ubHkt[A-Za-z0-9+/=]*''',
+]

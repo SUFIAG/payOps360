@@ -79,6 +79,18 @@ class IdentityEmails {
                                 + "stays inactive."));
     }
 
+    void mfaEnrolmentCode(User user, String code, String ipAddress) {
+        send(user.organizationId(), user.email(), "Your PayOps360 authenticator set-up code", "MFA_ENROLMENT",
+                BrandedEmail.titled("Confirm it's you")
+                        .paragraph("Hi " + user.fullName() + ",")
+                        .paragraph("Someone signed in to " + user.email() + " with the correct password and is "
+                                + "setting up an authenticator app. Enter this code to continue: " + code)
+                        .paragraph("The code works once and expires in "
+                                + describe(TokenPurpose.MFA_ENROLMENT.ttl()) + ".")
+                        .footnote("If this was not you, do not share the code. Change your password now and tell "
+                                + "your administrator. The request came from IP address " + ipAddress + "."));
+    }
+
     /** Sent instead of a verification link when someone signs up with an already registered address. */
     void signupForExistingAccount(String email, Long organizationId) {
         send(organizationId, email, "Sign-up attempt with your PayOps360 e-mail", "SIGNUP_EXISTING_ACCOUNT",

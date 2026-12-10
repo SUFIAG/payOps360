@@ -10,7 +10,9 @@ import java.time.Duration;
 public enum TokenPurpose {
     PASSWORD_RESET(Duration.ofMinutes(30)),
     INVITATION(Duration.ofHours(72)),
-    EMAIL_VERIFICATION(Duration.ofHours(24));
+    EMAIL_VERIFICATION(Duration.ofHours(24)),
+    /** Short code that proves mailbox ownership before an authenticator is bound during sign-in. */
+    MFA_ENROLMENT(Duration.ofMinutes(10));
 
     private final Duration ttl;
 

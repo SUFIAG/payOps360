@@ -1,6 +1,8 @@
 package com.payops.identity.adapter.output.persistence;
 
 import com.payops.identity.application.port.output.UserRepository;
+import com.payops.identity.domain.DisplayCalendar;
+import com.payops.identity.domain.UserPreferences;
 import com.payops.identity.domain.Role;
 import com.payops.identity.domain.User;
 import com.payops.identity.domain.UserStatus;
@@ -29,6 +31,16 @@ class UserPersistenceAdapter implements UserRepository {
     @Override
     public Optional<User> findById(long id) {
         return jpa.findById(id).map(UserPersistenceAdapter::toDomain);
+    }
+
+    @Override
+    public Optional<User> findByEmailForUpdate(String email) {
+        return jpa.lockByEmail(email).map(UserPersistenceAdapter::toDomain);
+    }
+
+    @Override
+    public Optional<User> findByIdForUpdate(long id) {
+        return jpa.lockById(id).map(UserPersistenceAdapter::toDomain);
     }
 
     @Override
@@ -73,6 +85,32 @@ class UserPersistenceAdapter implements UserRepository {
         entity.setLastLoginIp(user.lastLoginIp());
         entity.setUpdatedAt(Instant.now());
         return toDomain(jpa.saveAndFlush(entity));
+    }
+
+    @Override
+    public UserPreferences preferences(long userId) {
+        return jpa.findById(userId)
+                .map(e -> new UserPreferences(e.getLocale(), DisplayCalendar.valueOf(e.getCalendar())))
+                .orElse(UserPreferences.DEFAULT);
+    }
+
+    @Override
+    public void savePreferences(long userId, UserPreferences preferences) {
+        UserEntity entity = jpa.findById(userId).orElseThrow();
+        entity.setLocale(preferences.locale());
+        entity.setCalendar(preferences.calendar().name());
+        entity.setUpdatedAt(Instant.now());
+        jpa.saveAndFlush(entity);
+    }
+
+    @Override
+    public long countSeats(long organizationId) {
+        return jpa.countSeats(organizationId);
+    }
+
+    @Override
+    public long countActiveAdmins(long organizationId) {
+        return jpa.countActiveAdmins(organizationId);
     }
 
     @Override

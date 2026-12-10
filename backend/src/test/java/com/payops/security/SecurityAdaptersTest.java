@@ -1,9 +1,5 @@
 package com.payops.security;
 
-import com.payops.audit.domain.AuditAction;
-import com.payops.audit.domain.AuditEntry;
-import com.payops.audit.domain.AuditOutcome;
-import com.payops.audit.domain.StoredAuditEntry;
 import com.payops.identity.adapter.config.SecurityProperties;
 import com.payops.identity.adapter.output.security.JwtTokenService;
 import com.payops.identity.domain.Role;
@@ -64,23 +60,6 @@ class SecurityAdaptersTest {
         String a = tokens.newRefreshToken();
         assertThat(a).isNotEqualTo(tokens.newRefreshToken()).hasSizeGreaterThanOrEqualTo(43);
         assertThat(tokens.hashOpaqueToken(a)).hasSize(64).isEqualTo(tokens.hashOpaqueToken(a));
-    }
-
-    @Test
-    void auditHashChainDetectsTampering() {
-        AuditEntry first = entry("first");
-        AuditEntry second = entry("second");
-        String h1 = first.chainHash(null);
-        String h2 = second.chainHash(h1);
-        assertThat(new StoredAuditEntry(1, first, null, h1).isIntact()).isTrue();
-        assertThat(new StoredAuditEntry(2, second, h1, h2).isIntact()).isTrue();
-        AuditEntry tampered = entry("tampered");
-        assertThat(new StoredAuditEntry(2, tampered, h1, h2).isIntact()).isFalse();
-    }
-
-    private static AuditEntry entry(String detail) {
-        return new AuditEntry(1L, 2L, "a@b.com", AuditAction.LOGIN_SUCCESS, "USER", "2", AuditOutcome.SUCCESS,
-                "10.0.0.1", "ua", Map.of("note", detail), NOW);
     }
 
     private static JwtTokenService tokenService(Clock clock, String profile) {

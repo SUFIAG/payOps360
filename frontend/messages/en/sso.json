@@ -1,0 +1,145 @@
+{
+  "title": "Single Sign-On",
+  "subtitle": "Let your team sign in through your identity provider (OpenID Connect) and provision users automatically with SCIM.",
+  "restricted": {
+    "title": "Access restricted",
+    "hint": "Managing single sign-on requires the SSO_MANAGE permission (Administrator)."
+  },
+  "oidc": {
+    "title": "OpenID Connect",
+    "subtitle": "Connect Microsoft Entra ID, Okta or any OIDC identity provider.",
+    "statusActive": "Active",
+    "statusInactive": "Inactive",
+    "statusNotConfigured": "Not configured",
+    "redirectUri": "Redirect URI",
+    "redirectUriHint": "Register this exact URL as the sign-in redirect (callback) URI in your identity provider.",
+    "copyRedirect": "Copy redirect URI",
+    "issuer": "Issuer URL",
+    "issuerHint": "The provider's issuer; its discovery document is read from /.well-known/openid-configuration. Must use https.",
+    "test": "Test connection",
+    "testResult": {
+      "ok": "Discovery succeeded",
+      "failed": "The identity provider could not be reached or returned an invalid discovery document.",
+      "issuer": "Issuer",
+      "authorizationEndpoint": "Authorization endpoint",
+      "tokenEndpoint": "Token endpoint",
+      "jwksUri": "JWKS URI"
+    },
+    "clientId": "Client ID",
+    "clientSecret": "Client secret",
+    "secretSaved": "Secret saved",
+    "secretKeepPlaceholder": "Leave blank to keep the saved secret",
+    "secretHint": "Stored encrypted and never shown again. Enter a new value only to replace it.",
+    "domains": "Email domains",
+    "domainsHint": "Users whose email ends in one of these domains sign in through this provider. Press Enter to add.",
+    "addDomain": "Add",
+    "removeDomain": "Remove {domain}",
+    "domainInvalid": "“{domain}” is not a valid email domain.",
+    "domainsTooMany": "At most 20 domains are allowed.",
+    "defaultRole": "Default role for new users",
+    "defaultRoleHint": "Role given to users created on their first SSO sign-in. Administrators can't be created automatically.",
+    "options": "Sign-in options",
+    "active": "Single sign-on active",
+    "activeHint": "When off, nobody can sign in through the identity provider.",
+    "jit": "Just-in-time provisioning",
+    "jitHint": "Create an account automatically the first time someone from an allowed domain signs in (uses a plan seat).",
+    "enforce": "Require single sign-on",
+    "enforceHint": "Turn off password sign-in for this organisation's users.",
+    "enforceWarning": "Non-admin users must use SSO; admins keep password login as break-glass.",
+    "enforceConfirm": {
+      "title": "Require single sign-on?",
+      "body": "Non-admin users will no longer be able to sign in or reset their password with a password. Test SSO with your own account first. Admins keep password login as break-glass.",
+      "action": "Require SSO"
+    },
+    "saved": "Single sign-on settings saved",
+    "updatedAt": "Last changed {time}"
+  },
+  "scim": {
+    "title": "SCIM provisioning",
+    "subtitle": "Let your identity provider create, update and deactivate users automatically.",
+    "active": "Token active",
+    "inactive": "No token",
+    "created": "Token created",
+    "lastUsed": "Last used",
+    "neverUsed": "Never used",
+    "baseUrl": "SCIM base URL to give your identity provider",
+    "baseUrlHint": "Give your identity provider this console's address followed by /scim/v2. Authentication: bearer token (generate it below).",
+    "generate": "Generate token",
+    "regenerate": "Generate new token",
+    "revoke": "Revoke token",
+    "revoked": "SCIM token revoked",
+    "generateConfirm": {
+      "title": "Generate a SCIM token?",
+      "body": "The token is shown once. Paste it into your identity provider's provisioning settings.",
+      "action": "Generate"
+    },
+    "replaceConfirm": {
+      "title": "Replace the SCIM token?",
+      "body": "The existing token stops working immediately. Provisioning fails until you paste the new token into your identity provider.",
+      "action": "Replace token"
+    },
+    "revokeConfirm": {
+      "title": "Revoke the SCIM token?",
+      "body": "Your identity provider can no longer create, update or deactivate users until a new token is generated.",
+      "action": "Revoke"
+    },
+    "tokenDialog": {
+      "title": "Your SCIM token",
+      "description": "Copy it now and store it in your identity provider.",
+      "warning": "This token will not be shown again. Anyone who has it can manage your organisation's users.",
+      "token": "SCIM bearer token",
+      "copy": "Copy token",
+      "done": "Done"
+    }
+  },
+  "help": {
+    "title": "Setup help",
+    "subtitle": "Short steps for common identity providers.",
+    "entra": {
+      "title": "Microsoft Entra ID",
+      "step1": "In the Entra admin center, open App registrations and create a new registration (single tenant).",
+      "step2": "Add a Web platform redirect URI and paste the redirect URI shown on this page.",
+      "step3": "Under Certificates & secrets, create a client secret and copy its value; copy the Application (client) ID from Overview.",
+      "step4": "Use https://login.microsoftonline.com/TENANT_ID/v2.0 as the issuer URL.",
+      "step5": "For SCIM, add an Enterprise application, set Provisioning to Automatic, and enter the SCIM base URL and token."
+    },
+    "okta": {
+      "title": "Okta",
+      "step1": "In the Okta admin console, create an app integration: OIDC – OpenID Connect, Web Application.",
+      "step2": "Set the sign-in redirect URI to the redirect URI shown on this page and assign the users or groups.",
+      "step3": "Copy the client ID and client secret from the General tab.",
+      "step4": "Use your Okta org URL (for example https://your-org.okta.com) or your authorization server URL as the issuer URL.",
+      "step5": "For SCIM, enable SCIM provisioning on the app and enter the SCIM base URL with the token as the HTTP header bearer token."
+    },
+    "emailClaim": "Make sure the provider sends the email claim (request the openid, email and profile scopes) and that the email address is verified; sign-in fails without it."
+  },
+  "errors": {
+    "SSO_ISSUER_INVALID": "The issuer URL is not valid. It must be a full https URL.",
+    "SSO_CLIENT_ID_INVALID": "Enter a client ID of at most 255 characters.",
+    "SSO_CLIENT_SECRET_REQUIRED": "Enter the client secret.",
+    "SSO_DEFAULT_ROLE_INVALID": "New single sign-on users cannot receive the Administrator role automatically.",
+    "SSO_ENFORCE_REQUIRES_ACTIVE": "Single sign-on must be active to be required.",
+    "SSO_DOMAINS_REQUIRED": "Add at least one email domain.",
+    "SSO_DOMAIN_INVALID": "One of the email domains is not valid.",
+    "SSO_DOMAIN_NOT_ALLOWED": "One of the email domains can't be used for single sign-on (for example a public email provider).",
+    "SSO_DOMAINS_TOO_MANY": "At most 20 domains are allowed.",
+    "SSO_NOT_CONFIGURED": "Enter an issuer URL or save the configuration first."
+  },
+  "saml": {
+    "title": "SAML 2.0",
+    "subtitle": "Use SAML instead of OIDC, for example with ADFS or an older identity provider. Saving here switches the organisation to SAML.",
+    "inUse": "In use",
+    "spEntityId": "Service provider entity ID",
+    "acsUrl": "Assertion consumer service (ACS) URL",
+    "metadataUrl": "Service provider metadata URL",
+    "metadata": "Identity provider metadata XML (optional)",
+    "import": "Import metadata",
+    "imported": "Metadata imported. Check the fields and save.",
+    "idpEntityId": "Identity provider entity ID",
+    "ssoUrl": "Identity provider sign-in URL",
+    "certificates": "Signing certificate(s), PEM",
+    "domains": "Email domains",
+    "save": "Save and use SAML",
+    "saved": "SAML settings saved"
+  }
+}

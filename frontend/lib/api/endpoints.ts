@@ -9,13 +9,14 @@ import type {
   ProviderPerformance, ProviderType, RiskLevel, Role, SearchInterpretation, Session, Severity, TimeBucket, User,
   ChannelInput, ChannelTestResult, DeliveryStatus, EscalationPolicy, NotificationChannel, NotificationDelivery,
   NotificationRule, PolicyInput, Postmortem, PostmortemInput, RuleInput, SlaTarget,
+  AppLocale, BillingOverview, PaymentSortField, DisplayCalendar, FxTable, Plan, RegionalProfile, Statement,
 } from "@/types/api";
 
 export const authApi = {
   login: (email: string, password: string) => api<AuthResponse>("/auth/login", { method: "POST", body: { email, password }, auth: false }),
   verifyMfa: (challengeToken: string, code: string) => api<AuthResponse>("/auth/mfa/verify", { method: "POST", body: { challengeToken, code }, auth: false }),
   startEnrollment: (challengeToken: string) => api<MfaEnrollment>("/auth/mfa/enroll/start", { method: "POST", body: { challengeToken }, auth: false }),
-  confirmEnrollment: (challengeToken: string, code: string) => api<AuthResponse>("/auth/mfa/enroll/confirm", { method: "POST", body: { challengeToken, code }, auth: false }),
+  confirmEnrollment: (challengeToken: string, code: string, emailCode?: string) => api<AuthResponse>("/auth/mfa/enroll/confirm", { method: "POST", body: { challengeToken, code, emailCode }, auth: false }),
   logout: () => api<void>("/auth/logout", { method: "POST", auth: false }),
   config: () => api<AuthConfig>("/auth/config", { auth: false }),
   forgotPassword: (email: string) => api<Accepted>("/auth/password/forgot", { method: "POST", body: { email }, auth: false }),
@@ -28,10 +29,13 @@ export const authApi = {
 };
 
 export const accountApi = {
-  me: () => api<{ user: User; organizationName: string }>("/account/me"),
+  me: () => api<{ user: User; organizationName: string; preferences: RegionalProfile }>("/account/me"),
+  preferences: () => api<RegionalProfile>("/account/preferences"),
+  updatePreferences: (locale: AppLocale | null, calendar: DisplayCalendar) =>
+    api<RegionalProfile>("/account/preferences", { method: "PUT", body: { locale: locale ?? "", calendar } }),
   changePassword: (currentPassword: string, newPassword: string) => api<void>("/account/password", { method: "POST", body: { currentPassword, newPassword } }),
-  startMfa: () => api<MfaEnrollment>("/account/mfa/enroll/start", { method: "POST" }),
-  confirmMfa: (code: string) => api<{ recoveryCodes: string[] }>("/account/mfa/enroll/confirm", { method: "POST", body: { code } }),
+  startMfa: (password?: string) => api<MfaEnrollment>("/account/mfa/enroll/start", { method: "POST", body: { password } }),
+  confirmMfa: (code: string, emailCode?: string) => api<{ recoveryCodes: string[] }>("/account/mfa/enroll/confirm", { method: "POST", body: { code, emailCode } }),
   disableMfa: (password: string, code: string) => api<void>("/account/mfa/disable", { method: "POST", body: { password, code } }),
   regenerateRecoveryCodes: (code: string) => api<{ recoveryCodes: string[] }>("/account/mfa/recovery-codes", { method: "POST", body: { code } }),
   sessions: () => api<Session[]>("/account/sessions"),
@@ -43,7 +47,7 @@ export const usersApi = {
   create: (email: string, fullName: string, role: Role) => api<CreatedUser>("/users", { method: "POST", body: { email, fullName, role } }),
   changeRole: (id: string, role: Role) => api<User>(`/users/${id}/role`, { method: "PUT", body: { role } }),
   action: (id: string, action: "disable" | "enable" | "unlock" | "reset-mfa") => api<User>(`/users/${id}/${action}`, { method: "POST" }),
-  resetPassword: (id: string) => api<CreatedUser>(`/users/${id}/reset-password`, { method: "POST" }),
+  resetPassword: (id: string) => api<User>(`/users/${id}/reset-password`, { method: "POST" }),
   invite: (email: string, fullName: string, role: Role) => api<User>("/users/invitations", { method: "POST", body: { email, fullName, role } }),
   resendInvitation: (id: string) => api<User>(`/users/${id}/invitations/resend`, { method: "POST" }),
   revokeInvitation: (id: string) => api<void>(`/users/${id}/invitations`, { method: "DELETE" }),
@@ -58,10 +62,14 @@ export interface PaymentFilters {
   status?: PaymentStatus[]; provider?: string; method?: PaymentMethod; risk?: RiskLevel; currency?: string;
   minAmount?: number; maxAmount?: number; customer?: string; q?: string; country?: string; stuck?: boolean;
   from?: string; to?: string; page?: number; size?: number;
+  /** Server-side sort; default newest first. */
+  sort?: PaymentSortField; dir?: "asc" | "desc";
 }
 
 export const paymentsApi = {
   search: (f: PaymentFilters) => api<Page<Payment>>(`/payments${qs({ ...f })}`),
+  /** Every matching payment as CSV (server-side, up to 100,000 rows), not just the current page. */
+  exportCsv: (f: Omit<PaymentFilters, "page" | "size">) => apiDownload(`/payments/export${qs({ ...f })}`),
   get: (reference: string) => api<PaymentDetails>(`/payments/${encodeURIComponent(reference)}`),
   changeStatus: (reference: string, status: PaymentStatus, reason?: string) =>
     api<Payment>(`/payments/${encodeURIComponent(reference)}/status`, { method: "POST", body: { status, reason } }),
@@ -109,7 +117,7 @@ export const analyticsApi = {
 
 export const aiApi = {
   insights: () => api<Insights>("/ai/insights"),
-  copilot: (question: string, history: { role: string; content: string }[]) =>
+  copilot: (question: string, history: { role: string; content: string; seal?: string }[]) =>
     api<CopilotReply>("/ai/copilot", { method: "POST", body: { question, history } }),
   investigate: (reference: string) => api<Incident>(`/ai/incidents/${reference}/investigate`, { method: "POST" }),
   explainPayment: (reference: string) => api<PaymentInsight>(`/ai/payments/${encodeURIComponent(reference)}/explain`),
@@ -185,4 +193,23 @@ export const reconciliationApi = {
   writeOff: (reference: string, note: string) =>
     api<ReconException>(`/reconciliation/exceptions/${ref(reference)}/write-off`, { method: "POST", body: { note } }),
   explain: (reference: string) => api<ExceptionExplanation>(`/ai/reconciliation/exceptions/${ref(reference)}/explain`, { method: "POST" }),
+};
+
+export const organizationApi = {
+  settings: () => api<RegionalProfile>("/organization/settings"),
+  updateSettings: (baseCurrency: string, timeZone: string, defaultLocale: AppLocale) =>
+    api<RegionalProfile>("/organization/settings", { method: "PUT", body: { baseCurrency, timeZone, defaultLocale } }),
+};
+
+export const billingApi = {
+  plans: () => api<Plan[]>("/billing/plans"),
+  overview: () => api<BillingOverview>("/billing/overview"),
+  changePlan: (planCode: string) => api<BillingOverview>("/billing/subscription", { method: "PUT", body: { planCode } }),
+  history: () => api<Statement[]>("/billing/statements"),
+  statement: (month: string) => api<Statement>(`/billing/statements/${month}`),
+  exportStatement: (month: string) => apiDownload(`/billing/statements/${month}/export`),
+};
+
+export const fxApi = {
+  table: () => api<FxTable>("/analytics/fx"),
 };

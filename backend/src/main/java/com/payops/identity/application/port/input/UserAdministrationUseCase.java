@@ -23,7 +23,8 @@ public interface UserAdministrationUseCase {
 
     UserView unlock(Actor actor, UUID userId, RequestContext context);
 
-    CreatedUser resetPassword(Actor actor, UUID userId, RequestContext context);
+    /** Invalidates the current password and emails the user a single-use reset link; no password is returned. */
+    UserView resetPassword(Actor actor, UUID userId, RequestContext context);
 
     UserView resetMfa(Actor actor, UUID userId, RequestContext context);
 

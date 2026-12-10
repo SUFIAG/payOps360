@@ -1,0 +1,65 @@
+{
+  "loading": "Loading your workspace…",
+  "skipToContent": "Skip to main content",
+  "primaryNavigation": "Primary navigation",
+  "sections": {
+    "operate": "Operate",
+    "intelligence": "Intelligence",
+    "govern": "Govern"
+  },
+  "nav": {
+    "commandCenter": "Command Center",
+    "payments": "Payments",
+    "providers": "Providers",
+    "alerts": "Alerts",
+    "incidents": "Incidents",
+    "reconciliation": "Reconciliation",
+    "analytics": "Analytics",
+    "copilot": "AI Copilot",
+    "users": "Users & Roles",
+    "audit": "Audit Trail",
+    "notifications": "Notifications",
+    "billing": "Plan & Billing",
+    "refunds": "Refunds",
+    "disputes": "Disputes",
+    "screening": "Sanctions Screening",
+    "connectors": "Provider Connectors",
+    "sso": "Single Sign-On",
+    "preferences": "Language & Region",
+    "security": "Security",
+    "devMailbox": "Dev Mailbox",
+    "payouts": "Payouts",
+    "schedules": "Scheduled Payments",
+    "fraud": "Fraud Review",
+    "aml": "AML Monitoring",
+    "routing": "Smart Routing",
+    "operations": "Operations & Status",
+    "ledger": "Ledger",
+    "kyc": "KYC",
+    "developer": "Developers"
+  },
+  "copilotCard": {
+    "title": "AI Copilot",
+    "body": "Ask anything about your payments.",
+    "action": "Ask Copilot"
+  },
+  "searchPlaceholder": "Search payments, jump to pages, ask AI…",
+  "live": "Live",
+  "connecting": "Connecting",
+  "copilot": "Copilot",
+  "notifications": {
+    "label": "Notifications",
+    "title": "Live notifications",
+    "empty": "No new alerts or incidents."
+  },
+  "switchLanguage": "Switch the console to Arabic",
+  "toggleTheme": "Toggle theme",
+  "account": {
+    "menu": "Account menu",
+    "mfaOn": "MFA on",
+    "mfaOff": "MFA off",
+    "security": "Security settings",
+    "preferences": "Language & region",
+    "signOut": "Sign out"
+  }
+}

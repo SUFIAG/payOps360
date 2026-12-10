@@ -1,0 +1,258 @@
+{
+  "page": {
+    "title": "Notifications",
+    "subtitle": "Route alerts, incidents and provider health to e-mail, Slack, Teams, webhooks and PagerDuty — with escalation and SLA targets.",
+    "access": {
+      "title": "Access restricted",
+      "hint": "Managing notification channels, routing and escalation requires the NOTIFICATION_MANAGE permission (Admin or Operations Manager)."
+    },
+    "tabs": {
+      "channels": "Channels",
+      "rules": "Rules",
+      "escalation": "Escalation",
+      "deliveries": "Delivery log"
+    }
+  },
+  "channelTypes": {
+    "EMAIL": {
+      "label": "E-mail",
+      "targetLabel": "Recipients",
+      "placeholder": "oncall@acme.com, payments-ops@acme.com",
+      "hint": "Up to 20 addresses separated by commas. Delivered through the platform e-mail outbox."
+    },
+    "SLACK": {
+      "label": "Slack",
+      "targetLabel": "Incoming webhook URL",
+      "placeholder": "https://hooks.slack.com/services/…",
+      "hint": "Create an incoming webhook for the target channel in your Slack workspace."
+    },
+    "MS_TEAMS": {
+      "label": "Microsoft Teams",
+      "targetLabel": "Webhook URL",
+      "placeholder": "https://….webhook.office.com/…",
+      "hint": "Use an incoming webhook connector or a Workflows \"post to a channel when a webhook request is received\" URL."
+    },
+    "WEBHOOK": {
+      "label": "Webhook",
+      "targetLabel": "Endpoint URL",
+      "placeholder": "https://ops.acme.com/hooks/payops",
+      "hint": "JSON POST signed with HMAC-SHA256 in the header:"
+    },
+    "PAGERDUTY": {
+      "label": "PagerDuty",
+      "targetLabel": "Integration (routing) key",
+      "placeholder": "32-character Events API v2 key",
+      "hint": "Events API v2 integration key of a PagerDuty service. Incidents resolve automatically on INCIDENT_RESOLVED."
+    }
+  },
+  "events": {
+    "ALERT_RAISED": {
+      "label": "Alert raised",
+      "hint": "A new alert is detected"
+    },
+    "INCIDENT_OPENED": {
+      "label": "Incident opened",
+      "hint": "Declared or auto-correlated"
+    },
+    "INCIDENT_ESCALATED": {
+      "label": "Incident escalated",
+      "hint": "Severity was raised"
+    },
+    "INCIDENT_SLA_BREACHED": {
+      "label": "Incident SLA breached",
+      "hint": "Acknowledge or resolve target missed"
+    },
+    "INCIDENT_RESOLVED": {
+      "label": "Incident resolved",
+      "hint": "Incident closed"
+    },
+    "PROVIDER_DEGRADED": {
+      "label": "Provider degraded",
+      "hint": "Health turns degraded or critical"
+    },
+    "RECONCILIATION_EXCEPTIONS": {
+      "label": "Reconciliation exceptions",
+      "hint": "A settlement batch produced exceptions over the threshold"
+    }
+  },
+  "sources": {
+    "RULE": "Rule",
+    "ESCALATION": "Escalation",
+    "TEST": "Test"
+  },
+  "deliveryStatus": {
+    "PENDING": "Pending",
+    "SENT": "Sent",
+    "FAILED": "Failed"
+  },
+  "shared": {
+    "pickerEmpty": "Create a channel first (Channels tab).",
+    "off": "off",
+    "severityAndAbove": "{severity} and above"
+  },
+  "channels": {
+    "title": "Channels",
+    "subtitle": "Where notifications go. URLs, keys and secrets are encrypted at rest and never shown again.",
+    "add": "Add channel",
+    "emptyTitle": "No channels yet",
+    "emptyHint": "Add an e-mail list, Slack or Teams webhook, a signed webhook or a PagerDuty service.",
+    "active": "Active",
+    "disabled": "Disabled",
+    "signed": "Signed",
+    "test": "Test",
+    "testLabel": "Send a test notification to {name}",
+    "edit": "Edit",
+    "editLabel": "Edit {name}",
+    "deleteLabel": "Delete {name}",
+    "confirmDelete": {
+      "title": "Delete channel \"{name}\"?",
+      "description": "It is removed from every rule and escalation level.",
+      "confirm": "Delete channel"
+    },
+    "deleted": "Channel deleted",
+    "testSent": "Test sent: {detail}",
+    "testFailed": "Test failed: {detail}",
+    "dialog": {
+      "titleEdit": "Edit {name}",
+      "titleNew": "New {type} channel",
+      "titleAdd": "Add channel",
+      "choose": "Choose where notifications should be delivered.",
+      "name": "Name",
+      "namePlaceholderEmail": "Payments on-call",
+      "namePlaceholder": "{type} – #payments-alerts",
+      "keepPlaceholder": "{target} (leave blank to keep)",
+      "encryptedHint": "Stored value is encrypted; enter a new one only to replace it.",
+      "secret": "Signing secret",
+      "secretPlaceholderEdit": "Leave blank to keep the current secret",
+      "secretPlaceholder": "At least 16 characters",
+      "generate": "Generate",
+      "secretHint": "Copy it now — it is encrypted and cannot be displayed again.",
+      "enabled": "Channel enabled",
+      "save": "Save changes",
+      "create": "Create channel",
+      "created": "Channel created",
+      "saved": "Channel saved"
+    }
+  },
+  "rules": {
+    "title": "Routing rules",
+    "subtitle": "Event type + minimum severity (+ provider) → channels. The same event goes out at most once per rule every 10 minutes.",
+    "add": "Add rule",
+    "emptyTitle": "No routing rules",
+    "emptyHint": "Add a rule to start notifying channels about alerts, incidents and provider health.",
+    "emptyHintNoChannels": "Create a channel first, then route events to it.",
+    "caption": "Notification routing rules with event, minimum severity, provider filter and channels",
+    "columns": {
+      "rule": "Rule",
+      "event": "Event",
+      "minSeverity": "Min severity",
+      "provider": "Provider",
+      "channels": "Channels",
+      "actions": "Actions"
+    },
+    "disabled": "Disabled",
+    "any": "Any",
+    "editLabel": "Edit {name}",
+    "deleteLabel": "Delete {name}",
+    "confirmDelete": {
+      "title": "Delete rule \"{name}\"?",
+      "description": "Matching events will no longer be routed by this rule.",
+      "confirm": "Delete rule"
+    },
+    "deleted": "Rule deleted",
+    "dialog": {
+      "titleEdit": "Edit rule",
+      "titleNew": "New routing rule",
+      "description": "Notify channels when a matching event occurs.",
+      "name": "Name",
+      "namePlaceholder": "Critical incidents to on-call",
+      "event": "Event",
+      "minSeverity": "Minimum severity",
+      "provider": "Provider filter",
+      "anyProvider": "Any provider",
+      "channels": "Channels",
+      "enabled": "Rule enabled",
+      "save": "Save changes",
+      "create": "Create rule",
+      "created": "Rule created",
+      "saved": "Rule saved"
+    }
+  },
+  "escalation": {
+    "title": "Escalation policies",
+    "subtitle": "While an incident (or critical alert) stays unacknowledged, each level is notified after its delay. Checked every minute.",
+    "add": "Add policy",
+    "emptyTitle": "No escalation policies",
+    "emptyHint": "Without a policy, unacknowledged incidents are only surfaced in the console and through routing rules.",
+    "scope": "Incidents <badge></badge> and above · critical alerts",
+    "disabled": "Disabled",
+    "editLabel": "Edit {name}",
+    "deleteLabel": "Delete {name}",
+    "confirmDelete": {
+      "title": "Delete escalation policy \"{name}\"?",
+      "description": "Unacknowledged incidents will no longer be escalated by this policy.",
+      "confirm": "Delete policy"
+    },
+    "deleted": "Escalation policy deleted",
+    "levelBadge": "L{level}",
+    "after": "after {minutes} min",
+    "afterMore": "after {minutes} min more",
+    "levels": "Escalation levels of {name}",
+    "dialog": {
+      "titleEdit": "Edit escalation policy",
+      "titleNew": "New escalation policy",
+      "description": "Level 1 fires after its delay from opening; each next level after its delay from the previous one.",
+      "name": "Name",
+      "namePlaceholder": "Payments on-call",
+      "severity": "Incidents from",
+      "notifyAfter": "Notify after",
+      "minUnacknowledged": "min unacknowledged",
+      "minAfterLevel": "min after L{level}",
+      "removeLevel": "Remove level {level}",
+      "levelChannels": "Channels for level {level}",
+      "addLevel": "Add level",
+      "enabled": "Policy enabled",
+      "save": "Save changes",
+      "create": "Create policy",
+      "created": "Escalation policy created",
+      "saved": "Escalation policy saved"
+    }
+  },
+  "sla": {
+    "title": "Incident SLA targets",
+    "subtitle": "Time to acknowledge and to resolve, per severity. Breaches are flagged every minute and emit INCIDENT_SLA_BREACHED.",
+    "caption": "Acknowledge and resolve targets in minutes per incident severity",
+    "columns": {
+      "severity": "Severity",
+      "ack": "Acknowledge within (min)",
+      "resolve": "Resolve within (min)",
+      "source": "Source"
+    },
+    "ackLabel": "{severity}: acknowledge within, in minutes",
+    "resolveLabel": "{severity}: resolve within, in minutes",
+    "custom": "Custom",
+    "default": "Default",
+    "invalid": "Targets must be at least 1 minute and resolve must not be shorter than acknowledge.",
+    "hint": "New targets apply to incidents opened from now on (and tighten existing ones when severity is escalated).",
+    "save": "Save targets",
+    "saved": "SLA targets saved"
+  },
+  "deliveries": {
+    "title": "Delivery log",
+    "subtitle": "Every notification attempt. Failed deliveries are retried with exponential back-off, up to 5 attempts.",
+    "all": "All",
+    "emptyTitle": "No deliveries",
+    "emptyHint": "Notifications appear here once a rule, escalation or test sends one.",
+    "caption": "Notification delivery attempts with channel, event, message, status and attempts",
+    "columns": {
+      "when": "When",
+      "channel": "Channel",
+      "event": "Event",
+      "message": "Message",
+      "status": "Status",
+      "attempts": "Attempts"
+    },
+    "nextAttempt": "next {time}",
+    "attempts": "{attempts}/{max}"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "evt_6cnv3cnvh4oetkbbm7w3f2b7xa",
+  "type": "dispute_received",
+  "version": "2.0.0",
+  "created_on": "2026-12-10T12:00:00.000Z",
+  "data": {
+    "id": "dsp_rbhwd2qrg13uhrp2newf",
+    "category": "fraudulent",
+    "status": "evidence_required",
+    "amount": 25000,
+    "currency": "AED",
+    "reason_code": "10.4",
+    "payment_id": "pay_mbabizu24mvu3mela5njyhpit4",
+    "payment_reference": "ORD-5023-4E89",
+    "evidence_required_by": "2026-12-24T23:59:59Z"
+  }
+}

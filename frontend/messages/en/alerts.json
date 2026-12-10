@@ -1,0 +1,73 @@
+{
+  "page": {
+    "title": "Alerts",
+    "subtitle": "Rule-based and AI-detected signals across providers and payments."
+  },
+  "summary": {
+    "open": "Open",
+    "acknowledged": "Acknowledged",
+    "resolved24h": "Resolved (24h)",
+    "openBySeverity": "Open by severity"
+  },
+  "filters": {
+    "status": "Alert status",
+    "severity": "Severity",
+    "allSeverities": "All severities",
+    "sort": "Sort by"
+  },
+  "sort": {
+    "newest": "Newest first",
+    "oldest": "Oldest first",
+    "severity": "Severity (highest first)",
+    "status": "Status",
+    "lastSeen": "Recently seen"
+  },
+  "list": {
+    "label": "Alerts",
+    "count": "{count, plural, one {{formatted} alert} other {{formatted} alerts}}",
+    "aiDetected": "AI detected",
+    "rule": "Rule",
+    "provider": "Provider",
+    "payment": "Payment {reference}",
+    "incident": "Incident {reference}",
+    "metricVsThreshold": "vs threshold",
+    "detected": "Detected {time}",
+    "lastSeen": "Last seen {time}",
+    "resolved": "Resolved {time}",
+    "resolvedBy": "Resolved {time} by <name>{actor}</name>",
+    "acknowledgedBy": "Acknowledged by <name>{actor}</name> {time}"
+  },
+  "types": {
+    "PROVIDER_DEGRADED": "Provider degraded",
+    "PROVIDER_DOWN": "Provider down",
+    "FAILURE_RATE_SPIKE": "Failure rate spike",
+    "LATENCY_SPIKE": "Latency spike",
+    "VOLUME_DROP": "Volume drop",
+    "VOLUME_SURGE": "Volume surge",
+    "STUCK_PAYMENTS": "Stuck payments",
+    "HIGH_RISK_PAYMENT": "High-risk payment",
+    "FAILURE_CLUSTER": "Failure cluster"
+  },
+  "empty": {
+    "title": "No alerts match these filters",
+    "hint": "All quiet. New signals will appear here automatically."
+  },
+  "actions": {
+    "acknowledge": "Acknowledge",
+    "resolve": "Resolve",
+    "resolveAlert": "Resolve alert"
+  },
+  "dialogs": {
+    "resolveTitle": "Resolve alert",
+    "resolutionNote": "Resolution note",
+    "resolutionPlaceholder": "What was the cause and how was it addressed?",
+    "confirmResolveTitle": "Resolve alert {reference}?",
+    "confirmResolveDescription": "The alert will be closed with your resolution note."
+  },
+  "toast": {
+    "acknowledged": "Alert {reference} acknowledged",
+    "resolved": "Alert {reference} resolved",
+    "acknowledgeFailed": "Could not acknowledge the alert",
+    "resolveFailed": "Could not resolve the alert"
+  }
+}

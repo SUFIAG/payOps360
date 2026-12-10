@@ -18,9 +18,10 @@ public interface AccountUseCase {
     void changePassword(Actor actor, String currentPassword, String newPassword, UUID currentSessionId,
                         RequestContext context);
 
-    MfaEnrollment beginMfaEnrollment(Actor actor);
+    /** Requires the current password (step-up); password-less (SSO) users get an e-mailed code instead. */
+    MfaEnrollment beginMfaEnrollment(Actor actor, String password, RequestContext context);
 
-    List<String> confirmMfaEnrollment(Actor actor, String code, RequestContext context);
+    List<String> confirmMfaEnrollment(Actor actor, String code, String emailCode, RequestContext context);
 
     void disableMfa(Actor actor, String password, String code, RequestContext context);
 

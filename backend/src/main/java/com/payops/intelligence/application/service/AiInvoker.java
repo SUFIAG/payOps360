@@ -1,11 +1,13 @@
 package com.payops.intelligence.application.service;
 
+import com.payops.intelligence.application.port.output.AiAllowancePort;
 import com.payops.intelligence.application.port.output.AiGovernancePort;
 import com.payops.intelligence.application.port.output.GenerativeAiPort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+import java.time.Clock;
 import java.util.Optional;
 
 /**
@@ -29,9 +31,24 @@ class AiInvoker {
 
     private final GenerativeAiPort ai;
     private final AiGovernancePort governance;
+    private final AiAllowancePort allowance;
+    private final Clock clock;
 
+    /**
+     * Generative AI runs only when it is configured, the tenant allows it and the plan's
+     * monthly token allowance is not used up. Otherwise callers use the deterministic engine.
+     */
     boolean enabledFor(long organizationId) {
-        return ai.available() && governance.generativeAiEnabled(organizationId);
+        if (!ai.available() || !governance.generativeAiEnabled(organizationId)) {
+            return false;
+        }
+        long used = governance.tokensUsed(organizationId, allowance.periodStart(organizationId), clock.instant());
+        if (!allowance.allows(organizationId, used)) {
+            log.info("AI token allowance used up for organisation {} ({} tokens), using deterministic engine",
+                    organizationId, used);
+            return false;
+        }
+        return true;
     }
 
     String deterministicEngine() {

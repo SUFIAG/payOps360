@@ -31,6 +31,8 @@ class PaymentEntity {
     private String reference;
     @Column(name = "idempotency_key", updatable = false)
     private String idempotencyKey;
+    @Column(name = "idempotency_fingerprint", updatable = false)
+    private String idempotencyFingerprint;
     @Column(name = "merchant_reference", updatable = false)
     private String merchantReference;
     @Column(nullable = false, updatable = false)
@@ -68,6 +70,16 @@ class PaymentEntity {
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "risk_factors", columnDefinition = "jsonb")
     private List<String> riskFactors;
+    @Column(name = "screening_status")
+    private String screeningStatus;
+    @Column(name = "fraud_decision")
+    private String fraudDecision;
+    @Column(name = "fraud_score")
+    private Integer fraudScore;
+    @Column(name = "fraud_rule_version")
+    private Integer fraudRuleVersion;
+    @Column(name = "fraud_hold", nullable = false)
+    private boolean fraudHold;
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
     @Column(name = "updated_at", nullable = false)

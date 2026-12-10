@@ -101,8 +101,8 @@ class UserAdministrationController {
     }
 
     @PostMapping("/{userId}/reset-password")
-    ApiResponse<UserAdministrationUseCase.CreatedUser> resetPassword(@AuthenticationPrincipal AuthenticatedUser user,
-                                                                     @PathVariable UUID userId, HttpServletRequest http) {
+    ApiResponse<UserView> resetPassword(@AuthenticationPrincipal AuthenticatedUser user,
+                                        @PathVariable UUID userId, HttpServletRequest http) {
         return ApiResponse.ok(users.resetPassword(user.actor(), userId, context(http)));
     }
 
