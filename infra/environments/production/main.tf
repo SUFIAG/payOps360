@@ -48,14 +48,14 @@ module "environment" {
   az_count           = 3
   single_nat_gateway = false
 
-  domain_name     = var.domain_name
+  domain_name              = var.domain_name
   operator_organization_id = var.operator_organization_id
   waf_enforce              = var.waf_enforce
-  certificate_arn = var.certificate_arn
-  backend_image   = var.backend_image
-  frontend_image  = var.frontend_image
-  smtp_host       = var.smtp_host
-  alarm_email     = var.alarm_email
+  certificate_arn          = var.certificate_arn
+  backend_image            = var.backend_image
+  frontend_image           = var.frontend_image
+  smtp_host                = var.smtp_host
+  alarm_email              = var.alarm_email
 
   backend  = { cpu = 2048, memory = 4096, desired_count = 3 }
   frontend = { cpu = 512, memory = 1024, desired_count = 3 }

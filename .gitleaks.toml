@@ -8,6 +8,10 @@ description = "Published dev-only keys (refused at startup outside the dev profi
 paths = [
   '''backend/src/main/resources/application-dev\.yml''',
   '''backend/src/test/resources/application-test\.yml''',
+  # Test fixtures: fake keys, self-signed SAML keystores, sample webhook payloads
+  '''backend/src/test/.*''',
+  # Smoke test sends a deliberately invalid JWT to check rejection
+  '''scripts/smoke-test\.mjs''',
 ]
 regexes = [
   # base64("dev-only-..."): the marker every dev key starts with
