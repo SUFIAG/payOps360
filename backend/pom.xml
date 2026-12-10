@@ -24,7 +24,7 @@
         <jjwt.version>0.12.6</jjwt.version>
         <shedlock.version>7.12.0</shedlock.version>
         <archunit.version>1.4.1</archunit.version>
-        <aws-sdk.version>2.60.0</aws-sdk.version>
+        <aws-sdk.version>2.60.1</aws-sdk.version>
         <jedis-mock.version>1.1.11</jedis-mock.version>
         <!-- Override with -Dpayops.build.dir=target-x to run builds side by side -->
         <payops.build.dir>${project.basedir}/target</payops.build.dir>
