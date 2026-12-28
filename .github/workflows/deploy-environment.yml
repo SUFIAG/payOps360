@@ -47,7 +47,7 @@ jobs:
       - name: Current migrate task definition
         run: aws ecs describe-task-definition --task-definition "$CLUSTER-migrate" --query taskDefinition > migrate-td.json
       - id: migrate-td
-        uses: aws-actions/amazon-ecs-render-task-definition@8d79160660ad39c402a16e5fc7cd2a32e8f7d6b7 # v1.9.1
+        uses: aws-actions/amazon-ecs-render-task-definition@312c0ac6c469114106a46ec75c89d84f232c0ddc # v1.9.2
         with:
           task-definition: migrate-td.json
           container-name: migrate
@@ -88,7 +88,7 @@ jobs:
       - name: Current backend task definition
         run: aws ecs describe-task-definition --task-definition "$CLUSTER-backend" --query taskDefinition > backend-td.json
       - id: backend-td
-        uses: aws-actions/amazon-ecs-render-task-definition@8d79160660ad39c402a16e5fc7cd2a32e8f7d6b7 # v1.9.1
+        uses: aws-actions/amazon-ecs-render-task-definition@312c0ac6c469114106a46ec75c89d84f232c0ddc # v1.9.2
         with:
           task-definition: backend-td.json
           container-name: backend
@@ -104,7 +104,7 @@ jobs:
       - name: Current frontend task definition
         run: aws ecs describe-task-definition --task-definition "$CLUSTER-frontend" --query taskDefinition > frontend-td.json
       - id: frontend-td
-        uses: aws-actions/amazon-ecs-render-task-definition@8d79160660ad39c402a16e5fc7cd2a32e8f7d6b7 # v1.9.1
+        uses: aws-actions/amazon-ecs-render-task-definition@312c0ac6c469114106a46ec75c89d84f232c0ddc # v1.9.2
         with:
           task-definition: frontend-td.json
           container-name: frontend
